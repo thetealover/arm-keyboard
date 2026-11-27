@@ -1,0 +1,45 @@
+import Foundation
+
+/// Settings shared between the app and the keyboard extension through an App Group.
+/// With no readable store (`defaults == nil`) every getter returns its default and every write is a no-op.
+public struct SharedSettings: @unchecked Sendable {
+    public static let appGroup = "group.com.example.armkeyboard"
+
+    private enum Key {
+        static let haptics = "hapticsEnabled"
+        static let sound = "soundEnabled"
+        static let onboarding = "onboardingCompleted"
+        static let keyboardSeen = "keyboardLastSeen"
+        static let fullAccessSeen = "fullAccessLastSeen"
+    }
+
+    private let defaults: UserDefaults?
+
+    public init(defaults: UserDefaults? = UserDefaults(suiteName: SharedSettings.appGroup)) {
+        self.defaults = defaults
+    }
+
+    private func bool(_ key: String, default value: Bool) -> Bool {
+        defaults?.object(forKey: key) as? Bool ?? value
+    }
+
+    public var hapticsEnabled: Bool {
+        get { bool(Key.haptics, default: true) }
+        nonmutating set { defaults?.set(newValue, forKey: Key.haptics) }
+    }
+    public var soundEnabled: Bool {
+        get { bool(Key.sound, default: true) }
+        nonmutating set { defaults?.set(newValue, forKey: Key.sound) }
+    }
+    public var onboardingCompleted: Bool {
+        get { bool(Key.onboarding, default: false) }
+        nonmutating set { defaults?.set(newValue, forKey: Key.onboarding) }
+    }
+    public var keyboardLastSeen: Date? { defaults?.object(forKey: Key.keyboardSeen) as? Date }
+    public var fullAccessLastSeen: Date? { defaults?.object(forKey: Key.fullAccessSeen) as? Date }
+
+    public func recordKeyboardSeen(hasFullAccess: Bool, at date: Date) {
+        defaults?.set(date, forKey: Key.keyboardSeen)
+        if hasFullAccess { defaults?.set(date, forKey: Key.fullAccessSeen) }
+    }
+}
