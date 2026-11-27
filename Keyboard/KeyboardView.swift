@@ -51,6 +51,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     private var heldOutput: KeyAction?
     private var systemSwitchTouches: Set<UITouch> = []
 
+    /// Bumped by `cancelInteraction()`. Touch handling compares it across delegate calls, because a delegate
+    /// (the controller switching pages on a rollover commit) can cancel everything re-entrantly mid-touch.
+    private var interactionGeneration = 0
+
     private let overlay = OverlayView()
     /// Everything the cached key caps depend on; the caps are re-rendered only when this changes.
     private struct CapsState: Equatable {
@@ -137,6 +141,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
     /// Cancels every touch and stops every timer. Nothing is committed.
     func cancelInteraction() {
+        interactionGeneration += 1
         apply(tracker.cancelAll())
         touchIDs.removeAll()
         systemSwitchTouches.removeAll()
@@ -155,19 +160,39 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
-            guard let hit = KeyGeometry.nearest(to: touch.location(in: self), in: frames) else { continue }
             let id = nextTouchID
             nextTouchID += 1
             touchIDs[touch] = id
-            apply(tracker.began(id, on: hit.key), touchID: id, x: touch.location(in: self).x)
-            delegate?.keyboardView(self, didPress: hit.key)
-            if hit.key.action.isSystemKeyboardSwitch, let event {
+            guard let hit = began(touchID: id, at: touch.location(in: self)) else { continue }
+            if hit.action.isSystemKeyboardSwitch, let event {
                 systemSwitchTouches.insert(touch)
                 delegate?.keyboardView(self, forwardSystemSwitchTouch: event)
             }
-            scheduleHold(for: id)
-            if hit.key.action == .backspace { startDeleteRepeat(for: id) }
         }
+    }
+
+    /// The touch-down work for one touch, by id (internal so tests can drive it without UITouch).
+    /// Returns the key it landed on, or nil if there is none.
+    @discardableResult
+    func began(touchID id: Int, at point: CGPoint) -> Key? {
+        guard let hit = KeyGeometry.nearest(to: point, in: frames) else { return nil }
+        let generation = interactionGeneration
+        apply(tracker.began(id, on: hit.key), touchID: id, x: point.x)
+        delegate?.keyboardView(self, didPress: hit.key)
+        // A commit above may have torn the interaction down; then this touch is no longer tracked
+        // and must not start timers that nothing would stop.
+        guard generation == interactionGeneration else { return nil }
+        scheduleHold(for: id)
+        if hit.key.action == .backspace { startDeleteRepeat(for: id) }
+        return hit.key
+    }
+
+    /// True while backspace is auto-repeating (for tests).
+    var isRepeatingDelete: Bool { deleteTimer != nil }
+
+    /// The centre of the first key whose action matches (for tests).
+    func center(of action: KeyAction) -> CGPoint? {
+        frames.first { $0.key.action == action }.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
