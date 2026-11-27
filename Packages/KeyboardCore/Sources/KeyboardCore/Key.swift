@@ -14,11 +14,11 @@ public enum KeyAction: Equatable, Hashable, Sendable {
     case letter(Letter)                     // output depends on shift
     case symbol(String)                     // fixed output
     case shift, backspace, space, returnKey, nextKeyboard, dismissKeyboard
-    case emojiKeyboard                      // hands over to the system keyboard list
+    case emojiKeyboard                      // opens the emoji page
     case switchPage(Page)
 
     /// Keys whose touches go to the system's input-mode handling instead of being committed.
-    public var isSystemKeyboardSwitch: Bool { self == .nextKeyboard || self == .emojiKeyboard }
+    public var isSystemKeyboardSwitch: Bool { self == .nextKeyboard }
 }
 
 public enum LongPress: Equatable, Hashable, Sendable {

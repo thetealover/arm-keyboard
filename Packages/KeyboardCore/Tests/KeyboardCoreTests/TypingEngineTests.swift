@@ -61,8 +61,9 @@ let ev = Letter(lower: "և", title: "Եվ", upper: "ԵՎ")
     var e = TypingEngine(); _ = e.handle(.shift, at: 0)
     #expect(e.handle(.letter(Letter("ւ")), at: 1) == [.insert("Ւ")]); #expect(e.state.shift == .off)
 }
-@Test func emojiKeyAdvancesAndIsASystemSwitch() {
-    var e = TypingEngine(); #expect(e.handle(.emojiKeyboard, at: 0) == [.advanceToNextKeyboard])
-    #expect(KeyAction.emojiKeyboard.isSystemKeyboardSwitch && KeyAction.nextKeyboard.isSystemKeyboardSwitch)
-    #expect(!KeyAction.space.isSystemKeyboardSwitch)
+@Test func smileyOpensEmojiPageAndABCClosesIt() {
+    var e = TypingEngine(); #expect(e.handle(.emojiKeyboard, at: 0) == []); #expect(e.state.showsEmoji)
+    #expect(e.handle(.symbol("😀"), at: 1) == [.insert("😀")])
+    _ = e.handle(.switchPage(.letters), at: 2); #expect(!e.state.showsEmoji)
+    #expect(!KeyAction.emojiKeyboard.isSystemKeyboardSwitch && KeyAction.nextKeyboard.isSystemKeyboardSwitch)
 }

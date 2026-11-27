@@ -5,7 +5,11 @@ public enum ShiftState: Equatable, Sendable { case off, on, locked }
 public struct KeyboardState: Equatable, Sendable {
     public var page: Page
     public var shift: ShiftState
-    public init(page: Page, shift: ShiftState) { self.page = page; self.shift = shift }
+    /// The emoji page is open (over whatever `page` was).
+    public var showsEmoji: Bool
+    public init(page: Page, shift: ShiftState, showsEmoji: Bool = false) {
+        self.page = page; self.shift = shift; self.showsEmoji = showsEmoji
+    }
 }
 
 public enum Effect: Equatable, Sendable {
@@ -50,12 +54,16 @@ public struct TypingEngine: Sendable {
             return [.insert("\n")]
         case .backspace:
             return [.deleteBackward]
-        case .nextKeyboard, .emojiKeyboard:
+        case .nextKeyboard:
             return [.advanceToNextKeyboard]
+        case .emojiKeyboard:
+            state.showsEmoji = true
+            return []
         case .dismissKeyboard:
             return [.dismissKeyboard]
         case .switchPage(let page):
             state.page = page
+            state.showsEmoji = false
             return []
         case .shift:
             return []   // handled above

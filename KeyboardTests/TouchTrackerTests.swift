@@ -82,7 +82,7 @@ let backspace = Key(id: "backspace", action: .backspace, width: .units(1.4))
 
 let k1 = Key(id: "letter.է", action: .letter(Letter("է")), longPress: .immediate(.symbol("1")), hint: "1")
 let kSha = Key(id: "letter.շ", action: .letter(Letter("շ")), longPress: .menu([.symbol("-"), .symbol("+")]), hint: "-+")
-let emoji = Key(id: "emojiKeyboard", action: .emojiKeyboard, width: .units(1.2))
+let globe = Key(id: "nextKeyboard", action: .nextKeyboard, width: .units(1.2))
 
 @Test func holdTypesDigitAndLiftAddsNothing() {
     var t = TouchTracker(); _ = t.began(1, on: k1)
@@ -101,9 +101,9 @@ let emoji = Key(id: "emojiKeyboard", action: .emojiKeyboard, width: .units(1.2))
     #expect(t.ended(1) == [.commitAlternate(.symbol("+")), .hideAlternates, .highlight(nil)])
 }
 @Test func systemSwitchKeysNeverCommit() {                        // Review Focus 5
-    var t = TouchTracker(); #expect(t.began(1, on: emoji) == [.highlight(emoji)])
+    var t = TouchTracker(); #expect(t.began(1, on: globe) == [.highlight(globe)])
     #expect(t.heldLongEnough(1) == []); #expect(t.ended(1) == [.highlight(nil)])
-    _ = t.began(1, on: emoji)
+    _ = t.began(1, on: globe)
     #expect(t.began(2, on: ka) == [.highlight(ka)])
     #expect(t.ended(1) == []); #expect(t.ended(2) == [.commit(ka), .highlight(nil)])
 }
