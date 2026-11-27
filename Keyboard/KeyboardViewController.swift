@@ -1,10 +1,124 @@
 import UIKit
+import KeyboardCore
 
-final class KeyboardViewController: UIInputViewController {
+final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
+    private var engine = TypingEngine()
+    private let keyboardView = KeyboardView()
+    private var heightConstraint: NSLayoutConstraint?
+
+    private var isPad: Bool { traitCollection.userInterfaceIdiom == .pad }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        let height = view.heightAnchor.constraint(equalToConstant: 270)
-        height.priority = .required - 1
+        keyboardView.delegate = self
+        keyboardView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(keyboardView)
+        NSLayoutConstraint.activate([
+            keyboardView.topAnchor.constraint(equalTo: view.topAnchor),
+            keyboardView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            keyboardView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            keyboardView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+        let height = view.heightAnchor.constraint(equalToConstant: currentMetrics().height(rows: 5))
+        height.priority = UILayoutPriority(999)
         height.isActive = true
+        heightConstraint = height
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.reload() }
+        reload()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        syncContext()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let height = currentMetrics().height(rows: 5)
+        if heightConstraint?.constant != height {
+            heightConstraint?.constant = height
+            reload()
+        }
+    }
+
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        syncContext()
+    }
+
+    // MARK: Engine <-> proxy
+
+    func keyboardView(_ view: KeyboardView, didPress key: Key) {}
+
+    func keyboardView(_ view: KeyboardView, didCommit key: Key) {
+        let effects = engine.handle(key.action, at: CACurrentMediaTime())
+        for effect in effects {
+            switch effect {
+            case .insert(let text): textDocumentProxy.insertText(text)
+            case .deleteBackward: textDocumentProxy.deleteBackward()
+            case .advanceToNextKeyboard: advanceToNextInputMode()
+            case .dismissKeyboard: dismissKeyboard()
+            }
+        }
+        syncContext()
+    }
+
+    private func syncContext() {
+        engine.contextDidChange(currentContext())
+        reload()
+    }
+
+    private func currentContext() -> TextContext {
+        let mode: CapitalizationMode
+        switch textDocumentProxy.autocapitalizationType {
+        case .some(.none): mode = .none
+        case .some(.words): mode = .words
+        case .some(.allCharacters): mode = .allCharacters
+        case .some(.sentences), nil: mode = .sentences
+        @unknown default: mode = .sentences
+        }
+        return TextContext(before: textDocumentProxy.documentContextBeforeInput, mode: mode)
+    }
+
+    private var returnKind: ReturnKeyKind {
+        switch textDocumentProxy.returnKeyType {
+        case .search, .google, .yahoo: .search
+        case .go: .go
+        case .send: .send
+        case .done: .done
+        case .next, .continue: .next
+        case .join: .join
+        default: .default
+        }
+    }
+
+    private var isDark: Bool {
+        textDocumentProxy.keyboardAppearance == .dark || traitCollection.userInterfaceStyle == .dark
+    }
+
+    // MARK: View
+
+    private func currentMetrics() -> KeyboardMetrics {
+        // iPhone landscape is the only compact-height case; an iPad's orientation comes from its screen.
+        let landscape: Bool
+        if isPad {
+            let bounds = (view.window?.screen ?? UIScreen.main).bounds
+            landscape = bounds.width > bounds.height
+        } else {
+            landscape = traitCollection.verticalSizeClass == .compact
+        }
+        return .standard(device: isPad ? .pad : .phone, isLandscape: landscape)
+    }
+
+    private func reload() {
+        let options = LayoutOptions(showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad)
+        let engine = self.engine
+        keyboardView.configure(
+            layout: ArmenianLayout.layout(for: engine.state.page, options: options),
+            metrics: currentMetrics(),
+            labels: { engine.label(for: $0) },
+            shift: engine.state.shift,
+            returnLabel: ReturnKeyLabel.text(for: returnKind),
+            isDark: isDark)
     }
 }

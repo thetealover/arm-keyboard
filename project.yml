@@ -60,6 +60,18 @@ targets:
         INFOPLIST_FILE: Keyboard/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Armenian Phonetic
         GENERATE_INFOPLIST_FILE: NO
+  KeyboardExtensionTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Keyboard/TouchTracker.swift
+      - KeyboardTests
+    dependencies:
+      - package: KeyboardCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.armkeyboard.keyboardtests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   ArmenianKeyboard:
     build:
@@ -68,3 +80,5 @@ schemes:
         KeyboardExtension: all
     run:
       config: Debug
+    test:
+      targets: [KeyboardExtensionTests]
