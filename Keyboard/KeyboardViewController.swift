@@ -32,6 +32,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         syncContext()
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        keyboardView.cancelInteraction()   // stops delete repeat and any open menu; nothing is committed
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let height = currentMetrics().height(rows: 5)
@@ -51,7 +56,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     func keyboardView(_ view: KeyboardView, didPress key: Key) {}
 
     func keyboardView(_ view: KeyboardView, didCommit key: Key) {
-        let effects = engine.handle(key.action, at: CACurrentMediaTime())
+        perform(engine.handle(key.action, at: CACurrentMediaTime()))
+    }
+
+    func keyboardView(_ view: KeyboardView, didCommit letter: Letter) {
+        perform(engine.handle(letter: letter, at: CACurrentMediaTime()))
+    }
+
+    func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int) {
+        textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
+    }
+
+    func keyboardViewDidRepeatDelete(_ view: KeyboardView) {
+        perform(engine.handle(.backspace, at: CACurrentMediaTime()))
+    }
+
+    private func perform(_ effects: [Effect]) {
         for effect in effects {
             switch effect {
             case .insert(let text): textDocumentProxy.insertText(text)

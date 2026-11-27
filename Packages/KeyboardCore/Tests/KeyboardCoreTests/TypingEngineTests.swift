@@ -50,3 +50,11 @@ let ev = Letter(lower: "և", title: "Եվ", upper: "ԵՎ")
     var e = TypingEngine(); let k = Key(id: "letter.ու", action: .letter(u), width: .unit, alternates: [])
     #expect(e.label(for: k) == "ու"); _ = e.handle(.shift, at: 0); #expect(e.label(for: k) == "Ու")
 }
+
+@Test func handleLetterBehavesLikeLetterAction() {
+    var viaAction = TypingEngine(); var viaLetter = TypingEngine()
+    _ = viaAction.handle(.shift, at: 0); _ = viaLetter.handle(.shift, at: 0)
+    #expect(viaLetter.handle(letter: u, at: 1) == viaAction.handle(.letter(u), at: 1))
+    #expect(viaLetter.state == viaAction.state)
+    #expect(viaLetter.state.shift == .off)
+}

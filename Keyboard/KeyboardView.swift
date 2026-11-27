@@ -4,6 +4,9 @@ import KeyboardCore
 protocol KeyboardViewDelegate: AnyObject {
     func keyboardView(_ view: KeyboardView, didCommit key: Key)
     func keyboardView(_ view: KeyboardView, didPress key: Key)    // touch-down, for feedback
+    func keyboardView(_ view: KeyboardView, didCommit letter: Letter)
+    func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int)
+    func keyboardViewDidRepeatDelete(_ view: KeyboardView)
 }
 
 /// One touch surface that draws every key itself. It knows nothing about Armenian:
@@ -24,6 +27,18 @@ final class KeyboardView: UIView {
     private var touchIDs: [UITouch: Int] = [:]
     private var nextTouchID = 0
     private var lastBoundsSize: CGSize = .zero
+
+    // Long press, delete repeat, cursor drag, alternates menu
+    private static let holdDelay: TimeInterval = 0.4
+    private static let cursorStep: CGFloat = 9
+    private var holdTimers: [Int: Timer] = [:]
+    private var deleteTimer: Timer?
+    private var deleteTouchID: Int?
+    private var deleteStart: CFTimeInterval = 0
+    private var cursorDragTouchID: Int?
+    private var cursorAnchorX: CGFloat = 0
+    private var alternatesTouchID: Int?
+    private var alternates: (letters: [Letter], cells: [CGRect], selection: Int?)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -60,8 +75,7 @@ final class KeyboardView: UIView {
         super.layoutSubviews()
         if bounds.size != lastBoundsSize {
             lastBoundsSize = bounds.size
-            apply(tracker.cancelAll())
-            touchIDs.removeAll()
+            cancelInteraction()
         }
         recomputeFrames()
         setNeedsDisplay()
@@ -69,10 +83,22 @@ final class KeyboardView: UIView {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        if window == nil {
-            apply(tracker.cancelAll())
-            touchIDs.removeAll()
-        }
+        if window == nil { cancelInteraction() }
+    }
+
+    /// Cancels every touch and stops every timer. Nothing is committed.
+    func cancelInteraction() {
+        apply(tracker.cancelAll())
+        touchIDs.removeAll()
+        stopAllTimers()
+    }
+
+    private func stopAllTimers() {
+        holdTimers.values.forEach { $0.invalidate() }
+        holdTimers.removeAll()
+        deleteTimer?.invalidate()
+        deleteTimer = nil
+        deleteTouchID = nil
     }
 
     // MARK: Touches
@@ -83,43 +109,142 @@ final class KeyboardView: UIView {
             let id = nextTouchID
             nextTouchID += 1
             touchIDs[touch] = id
-            apply(tracker.began(id, on: hit.key))
+            apply(tracker.began(id, on: hit.key), touchID: id, x: touch.location(in: self).x)
             delegate?.keyboardView(self, didPress: hit.key)
+            scheduleHold(for: id)
+            if hit.key.action == .backspace { startDeleteRepeat(for: id) }
         }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
-            guard let id = touchIDs[touch],
-                  let hit = KeyGeometry.nearest(to: touch.location(in: self), in: frames) else { continue }
-            apply(tracker.moved(id, to: hit.key))
+            guard let id = touchIDs[touch] else { continue }
+            let point = touch.location(in: self)
+            if id == alternatesTouchID {
+                apply(tracker.movedOverAlternate(id, index: alternateIndex(at: point)), touchID: id)
+            } else if id == cursorDragTouchID {
+                dragCursor(to: point.x)
+            } else if let hit = KeyGeometry.nearest(to: point, in: frames) {
+                let outputs = tracker.moved(id, to: hit.key)
+                apply(outputs, touchID: id)
+                if !outputs.isEmpty { scheduleHold(for: id) }   // restart the long-press clock on the new key
+            }
         }
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
             guard let id = touchIDs.removeValue(forKey: touch) else { continue }
-            apply(tracker.ended(id))
+            stopTimers(for: id)
+            apply(tracker.ended(id), touchID: id)
         }
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
             guard let id = touchIDs.removeValue(forKey: touch) else { continue }
-            apply(tracker.cancelled(id))
+            stopTimers(for: id)
+            apply(tracker.cancelled(id), touchID: id)
         }
     }
 
-    private func apply(_ outputs: [TouchTracker.Output]) {
+    private func apply(_ outputs: [TouchTracker.Output], touchID: Int? = nil, x: CGFloat = 0) {
         for output in outputs {
             switch output {
             case .highlight(let key):
                 highlighted = key
-                setNeedsDisplay()
             case .commit(let key):
                 delegate?.keyboardView(self, didCommit: key)
+            case .commitLetter(let letter):
+                delegate?.keyboardView(self, didCommit: letter)
+            case .showAlternates(let key, let letters):
+                showAlternates(for: key, letters: letters, touchID: touchID)
+            case .selectAlternate(let index):
+                alternates?.selection = index
+            case .hideAlternates:
+                alternates = nil
+                alternatesTouchID = nil
+            case .beginCursorDrag:
+                cursorDragTouchID = touchID
+                cursorAnchorX = x
+            case .endCursorDrag:
+                cursorDragTouchID = nil
             }
         }
+        setNeedsDisplay()
+    }
+
+    // MARK: Timers
+
+    private func scheduleHold(for id: Int) {
+        holdTimers[id]?.invalidate()
+        let timer = Timer(timeInterval: Self.holdDelay, repeats: false) { [weak self] _ in
+            guard let self else { return }
+            self.holdTimers[id] = nil
+            // The tracker ignores the call unless this touch is still active on a key that cares.
+            self.apply(self.tracker.heldLongEnough(id), touchID: id, x: self.lastX(of: id))
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        holdTimers[id] = timer
+    }
+
+    private func lastX(of id: Int) -> CGFloat {
+        touchIDs.first { $0.value == id }?.key.location(in: self).x ?? 0
+    }
+
+    private func stopTimers(for id: Int) {
+        holdTimers[id]?.invalidate()
+        holdTimers[id] = nil
+        if deleteTouchID == id {
+            deleteTimer?.invalidate()
+            deleteTimer = nil
+            deleteTouchID = nil
+        }
+    }
+
+    private func startDeleteRepeat(for id: Int) {
+        deleteTimer?.invalidate()
+        deleteTouchID = id
+        deleteStart = CACurrentMediaTime()
+        scheduleDeleteTick(after: DeleteRepeat.initialDelay)
+    }
+
+    private func scheduleDeleteTick(after delay: TimeInterval) {
+        let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
+            guard let self, self.deleteTouchID != nil else { return }
+            self.delegate?.keyboardViewDidRepeatDelete(self)
+            let held = CACurrentMediaTime() - self.deleteStart
+            self.scheduleDeleteTick(after: DeleteRepeat.interval(heldFor: held))
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        deleteTimer = timer
+    }
+
+    // MARK: Cursor drag and alternates
+
+    private func dragCursor(to x: CGFloat) {
+        while abs(x - cursorAnchorX) >= Self.cursorStep {
+            let direction: CGFloat = x > cursorAnchorX ? 1 : -1
+            cursorAnchorX += direction * Self.cursorStep
+            delegate?.keyboardView(self, didMoveCursorBy: Int(direction))
+        }
+    }
+
+    private func showAlternates(for key: Key, letters: [Letter], touchID: Int?) {
+        guard let keyFrame = frames.first(where: { $0.key == key }) else { return }
+        let cellWidth = max(keyFrame.frame.width, 40)
+        let cellHeight = keyFrame.frame.height
+        let totalWidth = cellWidth * CGFloat(letters.count)
+        let x = min(max(keyFrame.frame.midX - totalWidth / 2, 0), max(bounds.width - totalWidth, 0))
+        let y = max(keyFrame.frame.minY - cellHeight - 8, 0)
+        let cells = letters.indices.map { CGRect(x: x + cellWidth * CGFloat($0), y: y, width: cellWidth, height: cellHeight) }
+        alternates = (letters, cells, nil)
+        alternatesTouchID = touchID
+    }
+
+    private func alternateIndex(at point: CGPoint) -> Int? {
+        guard let cells = alternates?.cells else { return nil }
+        return cells.firstIndex { $0.insetBy(dx: 0, dy: -12).contains(point) }
     }
 
     // MARK: Drawing
@@ -142,6 +267,43 @@ final class KeyboardView: UIView {
 
     override func draw(_ rect: CGRect) {
         for keyFrame in frames { drawKey(keyFrame) }
+        drawPopup()
+        drawAlternates()
+    }
+
+    /// Enlarged preview above the pressed key. Phone only; none for function keys, space or while a menu is open.
+    private func drawPopup() {
+        guard !isPad, alternates == nil, let key = highlighted, !isFunctionKey(key), key.action != .space,
+              let keyFrame = frames.first(where: { $0.key == key }), let text = labels(key) else { return }
+        let cap = keyFrame.frame
+        let size = CGSize(width: cap.width * 1.3, height: cap.height * 1.6)
+        let x = min(max(cap.midX - size.width / 2, 0), max(bounds.width - size.width, 0))
+        let y = max(cap.minY - size.height, 0)       // row 0 has no room above: overlap the key instead
+        let rect = CGRect(origin: CGPoint(x: x, y: y), size: size)
+        shadowColor.setFill()
+        UIBezierPath(roundedRect: rect.offsetBy(dx: 0, dy: 1), cornerRadius: 8).fill()
+        letterColor.setFill()
+        UIBezierPath(roundedRect: rect, cornerRadius: 8).fill()
+        drawText(text, in: rect, size: 32, color: textColor)
+    }
+
+    private func drawAlternates() {
+        guard let menu = alternates, let first = menu.cells.first, let last = menu.cells.last else { return }
+        let strip = first.union(last)
+        shadowColor.setFill()
+        UIBezierPath(roundedRect: strip.offsetBy(dx: 0, dy: 1), cornerRadius: 8).fill()
+        letterColor.setFill()
+        UIBezierPath(roundedRect: strip, cornerRadius: 8).fill()
+        for (index, cell) in menu.cells.enumerated() {
+            let selected = menu.selection == index
+            if selected {
+                UIColor.systemBlue.setFill()
+                UIBezierPath(roundedRect: cell.insetBy(dx: 3, dy: 3), cornerRadius: 6).fill()
+            }
+            let probe = Key(id: "alternate.\(index)", action: .letter(menu.letters[index]))
+            drawText(labels(probe) ?? menu.letters[index].lower, in: cell, size: 24,
+                     color: selected ? .white : textColor)
+        }
     }
 
     private func drawKey(_ keyFrame: KeyFrame) {
@@ -153,6 +315,7 @@ final class KeyboardView: UIView {
         var fill = function ? functionColor : letterColor
         if highlighted == key { fill = function ? letterColor : functionColor }
         if isShiftOn { fill = .white }
+        if key.action == .space, cursorDragTouchID != nil { fill = functionColor }   // dimmed while dragging the cursor
 
         shadowColor.setFill()
         UIBezierPath(roundedRect: cap.offsetBy(dx: 0, dy: 1), cornerRadius: 5).fill()

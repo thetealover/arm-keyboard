@@ -93,3 +93,10 @@ public struct TypingEngine: Sendable {
         }
     }
 }
+
+extension TypingEngine {
+    /// Behaves exactly like `handle(.letter(letter), at:)`; used for letters chosen from an alternates menu.
+    public mutating func handle(letter: Letter, at time: TimeInterval) -> [Effect] {
+        handle(.letter(letter), at: time)
+    }
+}
