@@ -58,7 +58,7 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 }
 @Test func numbersPageHasArmenianMarks() {
     #expect(Set(outputs(.numbers)).isSuperset(of: ["՞","՜","՛","՝","«","»"]))
-    #expect(Set(outputs(.symbols)).isSuperset(of: ["֏","․"]))
+    #expect(Set(outputs(.symbols)).isSuperset(of: ["֏"]))
 }
 
 @Test func topRowHoldsDigitsAndShaHoldsMinusPlus() {
@@ -93,7 +93,22 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 @Test func digitsSitUnderTheirLettersWithDashUnderSha() {      // owner: 1 where է is … 0 where ժ is, - where շ is
     let top = ArmenianLayout.layout(for: .numbers, options: opts).rows[0]
     #expect(outputs(top) == ["1","2","3","4","5","6","7","8","9","0","-"])
-    #expect(key("symbol.-", .numbers).longPress == .menu([.symbol("+"), .symbol("֊"), .symbol("–"), .symbol("—")]))
+    #expect(key("symbol.-", .numbers).longPress == LongPress.none)
     #expect(outputs(.numbers).filter { $0 == "-" }.count == 1)
     #expect(outputs(ArmenianLayout.layout(for: .numbers, options: opts).rows[2]) == [".",",",":",";","?","!","+"])
+}
+/// Every string a page can type: key outputs plus everything held behind them.
+private func everything(_ page: Page) -> [String] {
+    ArmenianLayout.layout(for: page, options: opts).rows.flatMap(\.keys).flatMap { k -> [KeyAction] in
+        switch k.longPress {
+        case .none: [k.action]
+        case .immediate(let a): [k.action, a]
+        case .menu(let items): [k.action] + items
+        }
+    }.compactMap { if case .symbol(let s) = $0 { s } else { nil } }
+}
+@Test func oneDashAndOneEllipsisAcrossTheKeyboard() {             // owner: no look-alike variants
+    let all = Page.allCases.flatMap(everything)
+    for variant in ["֊", "–", "—", "․"] { #expect(!all.contains(variant)) }
+    for page in Page.allCases { #expect(everything(page).filter { $0 == "…" }.count == 1) }   // the shared . menu
 }

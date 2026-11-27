@@ -39,8 +39,6 @@ public enum ArmenianLayout {
 
     /// Held behind the bottom-row `.`: Armenian marks first, then everyday punctuation.
     private static let periodMenu: [KeyAction] = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";", "…"].map(KeyAction.symbol)
-    /// Held behind the 123 page's `-`: plus, Armenian hyphen, en dash, em dash.
-    private static let dashMenu: [KeyAction] = ["+", "֊", "–", "—"].map(KeyAction.symbol)
     private static let digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 
     // MARK: Pages
@@ -67,7 +65,7 @@ public enum ArmenianLayout {
     private static func numbersPage(_ o: LayoutOptions) -> PageLayout {
         // Each digit sits where the letter that holds it does (1 under է … 0 under ժ); - sits under շ.
         numberLikePage(
-            digits.map { symbol($0) } + [symbol("-", longPress: .menu(dashMenu))],
+            digits.map { symbol($0) } + [symbol("-")],
             ["՞","՜","՛","՝","«","»","(",")","₽","£"].map { symbol($0) },
             third: [".",",",":",";","?","!","+"],
             switchTo: .symbols, o)
@@ -77,7 +75,7 @@ public enum ArmenianLayout {
         numberLikePage(
             ["[","]","{","}","#","%","^","*","+","="].map { symbol($0) },
             ["_","\\","|","~","<",">","֏","$","€","@"].map { symbol($0) },
-            third: ["&","/","'","\"","…","•","․"],
+            third: ["&","/","'","\"","•"],   // one dash and one ellipsis (held on .) across the keyboard
             switchTo: .numbers, o)
     }
 
