@@ -1,0 +1,206 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "A phonetic Armenian keyboard for iPhone and iPad.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հայերեն հնչյունային ստեղնաշար iPhone-ի և iPad-ի համար։"
+          }
+        }
+      }
+    },
+    "Armenian Phonetic": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հայերեն հնչյունային"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պատրաստ"
+          }
+        }
+      }
+    },
+    "Follows the system Keyboard Clicks setting": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հետևում է համակարգի «Keyboard Clicks» կարգավորմանը"
+          }
+        }
+      }
+    },
+    "Full Access — not seen yet": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Լիարժեք հասանելիություն — դեռ չի նկատվել"
+          }
+        }
+      }
+    },
+    "Full Access — on when last used": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Լիարժեք հասանելիություն — միացված էր վերջին օգտագործման ժամանակ"
+          }
+        }
+      }
+    },
+    "Key sound": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ստեղների ձայն"
+          }
+        }
+      }
+    },
+    "Keyboard added": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ստեղնաշարն ավելացված է"
+          }
+        }
+      }
+    },
+    "Keyboard settings": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ստեղնաշարի կարգավորումներ"
+          }
+        }
+      }
+    },
+    "Needs Allow Full Access": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահանջում է «Allow Full Access»"
+          }
+        }
+      }
+    },
+    "Open the keyboard once in the field below": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մեկ անգամ բացեք ստեղնաշարը ներքևի դաշտում"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գաղտնիություն"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կարգավորումներ"
+          }
+        }
+      }
+    },
+    "Settings › Armenian Phonetic › Keyboards › Allow Full Access": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կարգավորումներ › Armenian Phonetic › Ստեղնաշարեր › Allow Full Access"
+          }
+        }
+      }
+    },
+    "Setup": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կարգավորում"
+          }
+        }
+      }
+    },
+    "Show setup guide": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ցույց տալ կարգավորման ուղեցույցը"
+          }
+        }
+      }
+    },
+    "This keyboard never connects to the internet and never stores what you type.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս ստեղնաշարը երբեք չի միանում ինտերնետին և երբեք չի պահում այն, ինչ գրում եք։"
+          }
+        }
+      }
+    },
+    "Try it here": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Փորձեք այստեղ"
+          }
+        }
+      }
+    },
+    "Type something": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գրեք որևէ բան"
+          }
+        }
+      }
+    },
+    "Vibration": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Թրթռում"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
