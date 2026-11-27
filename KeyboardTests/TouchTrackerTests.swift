@@ -77,3 +77,38 @@ let backspace = Key(id: "backspace", action: .backspace, width: .units(1.4))
     var t = TouchTracker(); _ = t.began(1, on: ku); _ = t.heldLongEnough(1)
     #expect(t.moved(1, to: ka) == [])
 }
+
+// MARK: Revisions — digit holds, system-switch keys, highlight ownership
+
+let k1 = Key(id: "letter.է", action: .letter(Letter("է")), longPress: .immediate(.symbol("1")), hint: "1")
+let kSha = Key(id: "letter.շ", action: .letter(Letter("շ")), longPress: .menu([.symbol("-"), .symbol("+")]), hint: "-+")
+let emoji = Key(id: "emojiKeyboard", action: .emojiKeyboard, width: .units(1.2))
+
+@Test func holdTypesDigitAndLiftAddsNothing() {
+    var t = TouchTracker(); _ = t.began(1, on: k1)
+    #expect(t.heldLongEnough(1) == [.commitAlternate(.symbol("1")), .showHeldOutput(.symbol("1"))])
+    #expect(t.moved(1, to: ka) == []); #expect(t.ended(1) == [.highlight(nil)])
+}
+@Test func rolloverBeforeHoldTypesLetterNotDigit() {              // Review Focus 1
+    var t = TouchTracker(); _ = t.began(1, on: k1)
+    #expect(t.began(2, on: ka) == [.commit(k1), .highlight(ka)])
+    #expect(t.heldLongEnough(1) == [])
+}
+@Test func shaMenuCommitsChosenSymbol() {
+    var t = TouchTracker(); _ = t.began(1, on: kSha)
+    #expect(t.heldLongEnough(1) == [.showAlternates(kSha, [.symbol("-"), .symbol("+")])])
+    _ = t.movedOverAlternate(1, index: 1)
+    #expect(t.ended(1) == [.commitAlternate(.symbol("+")), .hideAlternates, .highlight(nil)])
+}
+@Test func systemSwitchKeysNeverCommit() {                        // Review Focus 5
+    var t = TouchTracker(); #expect(t.began(1, on: emoji) == [.highlight(emoji)])
+    #expect(t.heldLongEnough(1) == []); #expect(t.ended(1) == [.highlight(nil)])
+    _ = t.began(1, on: emoji)
+    #expect(t.began(2, on: ka) == [.highlight(ka)])
+    #expect(t.ended(1) == []); #expect(t.ended(2) == [.commit(ka), .highlight(nil)])
+}
+@Test func liftingOlderTouchKeepsNewerHighlight() {               // Review Focus 2
+    var t = TouchTracker(); _ = t.began(1, on: backspace); _ = t.began(2, on: ka)
+    #expect(t.ended(1) == []); #expect(t.activeKey == ka)
+    #expect(t.ended(2) == [.commit(ka), .highlight(nil)])
+}

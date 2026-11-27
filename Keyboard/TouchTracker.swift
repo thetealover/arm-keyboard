@@ -6,24 +6,30 @@ struct TouchTracker {
         case highlight(Key?), commit(Key)
         case showAlternates(Key, [KeyAction]), selectAlternate(Int?), commitAlternate(KeyAction), hideAlternates
         case beginCursorDrag, endCursorDrag
+        /// A hold typed this action; the view shows it in the pop-up until the highlight clears.
+        case showHeldOutput(KeyAction)
     }
 
     private enum Mode: Equatable {
         case normal
         case alternates(selection: Int?)
         case cursorDrag
+        /// A hold already typed this touch's output; nothing more happens until it lifts.
+        case spent
     }
 
     private struct Touch {
         var key: Key
-        /// True once the key was delivered early: by rollover, or on touch-down for backspace.
+        /// True once the key needs no commit on lift: delivered by rollover, on touch-down (backspace),
+        /// or never committed by us at all (system keyboard switches, which the view hands to the system).
         var committed = false
         var mode = Mode.normal
     }
     private var touches: [Int: Touch] = [:]
+    /// The touch whose key is drawn highlighted. Only it may clear the highlight.
+    private var highlightOwner: Int?
 
-    /// The key under the one finger that has not yet been committed.
-    var activeKey: Key? { touches.values.first { !$0.committed }?.key }
+    var activeKey: Key? { highlightOwner.flatMap { touches[$0]?.key } }
 
     mutating func began(_ id: Int, on key: Key) -> [Output] {
         var out: [Output] = []
@@ -36,8 +42,11 @@ struct TouchTracker {
         if key.action == .backspace {
             touch.committed = true
             out.append(.commit(key))
+        } else if key.action.isSystemKeyboardSwitch {
+            touch.committed = true
         }
         touches[id] = touch
+        highlightOwner = id
         out.append(.highlight(key))
         return out
     }
@@ -46,7 +55,7 @@ struct TouchTracker {
         guard var touch = touches[id], !touch.committed, touch.mode == .normal, touch.key != key else { return [] }
         touch.key = key
         touches[id] = touch
-        return [.highlight(key)]
+        return highlightOwner == id ? [.highlight(key)] : []
     }
 
     /// Called by the view 0.4 s after a touch lands, if that touch is still the active one on the same key.
@@ -57,10 +66,19 @@ struct TouchTracker {
             touches[id] = touch
             return [.beginCursorDrag]
         }
-        guard case .menu(let items) = touch.key.longPress, !items.isEmpty else { return [] }
-        touch.mode = .alternates(selection: nil)
-        touches[id] = touch
-        return [.showAlternates(touch.key, items)]
+        switch touch.key.longPress {
+        case .none:
+            return []
+        case .immediate(let action):
+            touch.mode = .spent
+            touches[id] = touch
+            return [.commitAlternate(action), .showHeldOutput(action)]
+        case .menu(let items):
+            guard !items.isEmpty else { return [] }
+            touch.mode = .alternates(selection: nil)
+            touches[id] = touch
+            return [.showAlternates(touch.key, items)]
+        }
     }
 
     /// While alternates are shown, moves report the index under the finger (nil when outside the menu).
@@ -79,23 +97,29 @@ struct TouchTracker {
             if let selection, case .menu(let items) = touch.key.longPress, items.indices.contains(selection) {
                 out.append(.commitAlternate(items[selection]))
             }
-            return out + [.hideAlternates, .highlight(nil)]
+            return out + [.hideAlternates] + releaseHighlight(id)
         case .cursorDrag:
-            return [.endCursorDrag, .highlight(nil)]
+            return [.endCursorDrag] + releaseHighlight(id)
+        case .spent:
+            return releaseHighlight(id)
         case .normal:
-            if !touch.committed { return [.commit(touch.key), .highlight(nil)] }
-            return ownsHighlight(touch) ? [.highlight(nil)] : []
+            return (touch.committed ? [] : [.commit(touch.key)]) + releaseHighlight(id)
         }
     }
 
     mutating func cancelled(_ id: Int) -> [Output] {
         guard let touch = touches.removeValue(forKey: id) else { return [] }
-        return teardown(touch)
+        switch touch.mode {
+        case .alternates: return [.hideAlternates] + releaseHighlight(id)
+        case .cursorDrag: return [.endCursorDrag] + releaseHighlight(id)
+        case .normal, .spent: return releaseHighlight(id)
+        }
     }
 
     mutating func cancelAll() -> [Output] {
         let all = Array(touches.values)
         touches.removeAll()
+        highlightOwner = nil
         guard !all.isEmpty else { return [] }
         var out: [Output] = []
         if all.contains(where: { if case .alternates = $0.mode { true } else { false } }) { out.append(.hideAlternates) }
@@ -103,17 +127,9 @@ struct TouchTracker {
         return out + [.highlight(nil)]
     }
 
-    private func teardown(_ touch: Touch) -> [Output] {
-        switch touch.mode {
-        case .alternates: [.hideAlternates, .highlight(nil)]
-        case .cursorDrag: [.endCursorDrag, .highlight(nil)]
-        case .normal: !touch.committed || ownsHighlight(touch) ? [.highlight(nil)] : []
-        }
-    }
-
-    /// A touch committed on touch-down (backspace) still owns the highlight when it lifts;
-    /// one committed by rollover has already lost it to the newer finger.
-    private func ownsHighlight(_ touch: Touch) -> Bool {
-        touch.committed && touch.key.action == .backspace
+    private mutating func releaseHighlight(_ id: Int) -> [Output] {
+        guard highlightOwner == id else { return [] }
+        highlightOwner = nil
+        return [.highlight(nil)]
     }
 }

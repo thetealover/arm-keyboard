@@ -171,6 +171,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
                 cursorAnchorX = x
             case .endCursorDrag:
                 cursorDragTouchID = nil
+            case .showHeldOutput:
+                break
             }
         }
         setNeedsDisplay()
