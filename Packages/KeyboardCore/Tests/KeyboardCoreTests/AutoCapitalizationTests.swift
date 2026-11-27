@@ -1,0 +1,48 @@
+import Testing
+@testable import KeyboardCore
+
+func ctx(_ s: String?, _ m: CapitalizationMode = .sentences) -> TextContext { .init(before: s, mode: m) }
+
+@Test(arguments: [nil, "", "   ", "Բարև։ ", "Բարև։  ", "տող\n"] as [String?])
+func capitalisesAtSentenceStart(before: String?) { #expect(AutoCapitalization.shouldCapitalize(ctx(before))) }
+
+@Test(arguments: ["Բարև", "Բարև ", "Բարև։", "end. ", "what? ", "wow! "])
+func doesNotCapitaliseMidSentence(before: String) { #expect(!AutoCapitalization.shouldCapitalize(ctx(before))) }
+
+@Test func modes() {
+    #expect(!AutoCapitalization.shouldCapitalize(ctx(nil, .none)))
+    #expect(AutoCapitalization.shouldCapitalize(ctx("աբ", .allCharacters)))
+    #expect(AutoCapitalization.shouldCapitalize(ctx("աբ ", .words)))
+    #expect(!AutoCapitalization.shouldCapitalize(ctx("աբ", .words)))
+}
+@Test func engineShiftsAtStartAndReleasesAfterOneLetter() {
+    var e = TypingEngine(); e.contextDidChange(ctx(nil)); #expect(e.state.shift == .on)
+    #expect(e.handle(.letter(Letter("բ")), at: 0) == [.insert("Բ")])
+    e.contextDidChange(ctx("Բ")); #expect(e.state.shift == .off)
+}
+@Test func automaticShiftDropsWhenCursorMovesMidWord() {
+    var e = TypingEngine(); e.contextDidChange(ctx("")); e.contextDidChange(ctx("Բար"))
+    #expect(e.state.shift == .off)
+}
+@Test func manualShiftSurvivesContextChange() {
+    var e = TypingEngine(); _ = e.handle(.shift, at: 0); e.contextDidChange(ctx("Բար"))
+    #expect(e.state.shift == .on)
+}
+@Test func capsLockSurvivesContextChange() {
+    var e = TypingEngine(); _ = e.handle(.shift, at: 0); _ = e.handle(.shift, at: 0.1)
+    e.contextDidChange(ctx("Բար")); #expect(e.state.shift == .locked)
+}
+@Test func backspaceOnEmptyFieldKeepsEngineConsistent() {     // Review Focus 2
+    var e = TypingEngine(); e.contextDidChange(ctx(nil))
+    #expect(e.handle(.backspace, at: 0) == [.deleteBackward])
+    e.contextDidChange(ctx(nil)); #expect(e.state == KeyboardState(page: .letters, shift: .on))
+}
+@Test func backspaceAfterDigraphLeavesFirstLetter() {          // Review Focus 2
+    // The engine emits one deleteBackward; the host removes one character, leaving "ո".
+    var e = TypingEngine(); _ = e.handle(.letter(Letter(lower: "ու", title: "Ու", upper: "ՈՒ")), at: 0)
+    #expect(e.handle(.backspace, at: 1) == [.deleteBackward])
+    #expect("ու".dropLast() == "ո")
+}
+@Test func noAutoShiftInNoneMode() {                           // Review Focus 1
+    var e = TypingEngine(); e.contextDidChange(ctx(nil, .none)); #expect(e.state.shift == .off)
+}

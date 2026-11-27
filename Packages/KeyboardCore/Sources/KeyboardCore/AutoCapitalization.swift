@@ -1,0 +1,41 @@
+public enum CapitalizationMode: Sendable { case none, words, sentences, allCharacters }
+
+public struct TextContext: Equatable, Sendable {
+    public var before: String?              // text before the cursor; nil when the host gives none
+    public var mode: CapitalizationMode
+    public init(before: String?, mode: CapitalizationMode) { self.before = before; self.mode = mode }
+}
+
+public enum AutoCapitalization {
+    public static func shouldCapitalize(_ context: TextContext) -> Bool {
+        switch context.mode {
+        case .none: return false
+        case .allCharacters: return true
+        case .words, .sentences: break
+        }
+        guard let before = context.before, !before.allSatisfy(\.isWhitespace) else { return true }
+        guard let last = before.last else { return true }
+        switch context.mode {
+        case .words:
+            return last.isWhitespace
+        default:
+            if last.isNewline { return true }
+            // `։` followed by one or more spaces
+            let trailing = before.reversed().prefix { $0 == " " }
+            guard !trailing.isEmpty else { return false }
+            return before.dropLast(trailing.count).last == "։"
+        }
+    }
+}
+
+extension TypingEngine {
+    /// Call after every applied edit and whenever the host reports a text or selection change.
+    public mutating func contextDidChange(_ context: TextContext) {
+        guard state.shift != .locked else { return }
+        if AutoCapitalization.shouldCapitalize(context) {
+            if state.shift == .off { setAutomaticShift(true) }
+        } else if state.shift == .on, isShiftAutomatic {
+            setAutomaticShift(false)
+        }
+    }
+}

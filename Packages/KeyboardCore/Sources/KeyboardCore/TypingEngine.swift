@@ -18,6 +18,13 @@ public struct TypingEngine: Sendable {
     public private(set) var state = KeyboardState(page: .letters, shift: .off)
     /// Time of the previous shift tap, while no other action has happened since.
     private var lastShiftTap: TimeInterval?
+    /// True while `.on` was set by auto-capitalisation rather than by a user tap.
+    private(set) var isShiftAutomatic = false
+
+    mutating func setAutomaticShift(_ on: Bool) {
+        state.shift = on ? .on : .off
+        isShiftAutomatic = on
+    }
 
     public init() {}
 
@@ -30,7 +37,7 @@ public struct TypingEngine: Sendable {
         switch action {
         case .letter(let letter):
             let out = output(for: letter)
-            if state.shift == .on { state.shift = .off }
+            if state.shift == .on { state.shift = .off; isShiftAutomatic = false }
             return [.insert(out)]
         case .symbol(let s):
             return [.insert(s)]
@@ -54,6 +61,7 @@ public struct TypingEngine: Sendable {
     }
 
     private mutating func tapShift(at time: TimeInterval) {
+        isShiftAutomatic = false
         if state.shift == .locked {
             state.shift = .off
             lastShiftTap = nil
