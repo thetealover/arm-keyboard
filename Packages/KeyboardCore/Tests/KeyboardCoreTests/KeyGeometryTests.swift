@@ -7,7 +7,12 @@ let letters = ArmenianLayout.layout(for: .letters, options: .init(showsGlobe: fa
 let size = CGSize(width: 393, height: m.height(rows: 5))
 var frames: [KeyFrame] { KeyGeometry.frames(for: letters, in: size, metrics: m) }
 
-@Test func phonePortraitHeightIs270() { #expect(m.height(rows: 5) == 270); #expect(m.rowPitch - m.gap == 46) }
+@Test func keysAreFifteenPercentShorter() {
+    #expect(m.height(rows: 5) == 235); #expect(m.rowPitch - m.gap == 39)
+    #expect(KeyboardMetrics.standard(device: .phone, isLandscape: true).height(rows: 5) == 175)
+    #expect(KeyboardMetrics.standard(device: .pad, isLandscape: false).height(rows: 5) == 280)
+    #expect(KeyboardMetrics.standard(device: .pad, isLandscape: true).height(rows: 5) == 330)
+}
 @Test func everyKeyGetsAFrameInsideBounds() {
     #expect(frames.count == letters.rows.flatMap(\.keys).count)
     for f in frames { #expect(CGRect(origin: .zero, size: size).contains(f.frame)) }

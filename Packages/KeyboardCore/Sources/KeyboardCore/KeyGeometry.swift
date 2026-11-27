@@ -17,10 +17,11 @@ public struct KeyboardMetrics: Equatable, Sendable {
 
     public static func standard(device: DeviceClass, isLandscape: Bool) -> KeyboardMetrics {
         let pitch: CGFloat = switch (device, isLandscape) {
-        case (.phone, false): 52
-        case (.phone, true): 38
-        case (.pad, false): 62
-        case (.pad, true): 74
+        // Key heights are 15% below the first device build (46/32/56/68 pt keys); gaps stay 6 pt.
+        case (.phone, false): 45
+        case (.phone, true): 33
+        case (.pad, false): 54
+        case (.pad, true): 64
         }
         return KeyboardMetrics(rowPitch: pitch, gap: 6, topMargin: 8, bottomMargin: 2)
     }
