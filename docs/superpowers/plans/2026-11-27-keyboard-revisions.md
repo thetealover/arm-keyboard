@@ -364,6 +364,7 @@ struct OnboardingView: View   // stub until Task 7: a "Done" button that sets on
 **Files:**
 - Create: `App/Onboarding/OnboardingView.swift` (replaces the stub), `App/Onboarding/LayoutPreview.swift`
 - Modify: `App/Localizable.xcstrings`, `App/Home/HomeView.swift` ("Show setup guide" presents it)
+- Amended 2026-11-27: the emoji step is dropped. Option B was rejected; the smiley key opens our own emoji page (`docs/superpowers/plans/2026-11-27-emoji-page.md`) and needs no setup.
 
 **Interfaces:**
 - Consumes: `SetupStatus`, `SharedSettings.onboardingCompleted`, `ArmenianLayout`, `KeyGeometry`.
@@ -376,11 +377,7 @@ struct OnboardingView: View   // stub until Task 7: a "Done" button that sets on
      - iOS shows a warning that applies to all keyboards.
      - The step is optional.
      - "Open Settings" and "Skip" buttons.
-  4. **Emoji:**
-     - The smiley key switches to Apple's Emoji keyboard when Emoji comes right after Armenian Phonetic (Settings › General › Keyboard › Keyboards › Edit).
-     - Holding the smiley key lists all keyboards.
-     - The Emoji keyboard's ABC key comes back.
-  5. **Try it:** "hold the globe key and choose Armenian Phonetic", and a field that takes focus. `refresh()` runs as the text changes. "Done" sets `onboardingCompleted` and shows Home.
+  4. **Try it:** "hold the globe key and choose Armenian Phonetic", and a field that takes focus. `refresh()` runs as the text changes. "Done" sets `onboardingCompleted` and shows Home.
 
 - [ ] **Step 1:** Implement the screens and their strings in both languages.
 - [ ] **Step 2:** Run the build command. Expected: `TEST BUILD SUCCEEDED`, no localisation warnings.
