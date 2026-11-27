@@ -3,7 +3,7 @@ import Foundation
 /// Settings shared between the app and the keyboard extension through an App Group.
 /// With no readable store (`defaults == nil`) every getter returns its default and every write is a no-op.
 public struct SharedSettings: @unchecked Sendable {
-    public static let appGroup = "group.com.example.armkeyboard"
+    public static let appGroup = "group.dev.armphonetic.k1b9daa00"
 
     private enum Key {
         static let haptics = "hapticsEnabled"

@@ -1,12 +1,12 @@
 name: ArmenianKeyboard
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: dev.armphonetic
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: en
 settings:
   base:
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: 6MHVYY8X2K
     SWIFT_VERSION: "5.10"
     TARGETED_DEVICE_FAMILY: "1,2"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
@@ -26,6 +26,9 @@ targets:
       - package: KeyboardCore
     entitlements:
       path: App/App.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.dev.armphonetic.k1b9daa00
     info:
       path: App/Info.plist
       properties:
@@ -42,7 +45,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.armkeyboard
+        PRODUCT_BUNDLE_IDENTIFIER: dev.armphonetic.k1b9daa00
         PRODUCT_NAME: ArmenianKeyboard
         GENERATE_INFOPLIST_FILE: YES
   KeyboardExtension:
@@ -53,9 +56,12 @@ targets:
       - package: KeyboardCore
     entitlements:
       path: Keyboard/Keyboard.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.dev.armphonetic.k1b9daa00
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.armkeyboard.keyboard
+        PRODUCT_BUNDLE_IDENTIFIER: dev.armphonetic.k1b9daa00.keyboard
         PRODUCT_NAME: KeyboardExtension
         INFOPLIST_FILE: Keyboard/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Armenian Phonetic
@@ -70,7 +76,7 @@ targets:
       - package: KeyboardCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.armkeyboard.keyboardtests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.armphonetic.k1b9daa00.keyboardtests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   ArmenianKeyboard:

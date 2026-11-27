@@ -172,6 +172,13 @@ These rest on iOS behaviour that should be confirmed on a device before much is 
 - Full Access detection. The extension records "seen with Full Access on" and a timestamp in the shared container whenever it appears. It probably cannot record "off" (no write access without Full Access), so the app shows Full Access as "on when last used" rather than a live status **(call)**.
 - That the system key click plays from the extension with Full Access off.
 
+Results so far (iPhone 15 Pro, 2026-11-27):
+
+- A free Personal Team build signs and installs with the App Group entitlement.
+- Haptics fire from the extension with Full Access on.
+- Detection is decided in `2026-11-27-keyboard-revisions-design.md`: "Keyboard added" from `keyboardLastSeen`, Full Access as "on when last used" from `fullAccessLastSeen`.
+- Still open, to check in the acceptance run: whether the App Group write (`keyboardLastSeen`) and the key click work with Full Access off.
+
 ## Left to the builder
 
 - Exact colours, corner radii, fonts and pop-up shape, staying close to the system keyboard.
