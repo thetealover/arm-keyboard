@@ -128,6 +128,10 @@ The companion app's home and settings screens (revisions plan, Tasks 6–7) are 
 - Settings gains the "Remember recent emoji" switch, the "Clear" button and the new privacy note.
 - The walkthrough's emoji step (written for the rejected option B: "put Emoji right after Armenian Phonetic") is dropped. The smiley key needs no setup.
 
-## To verify on device
+## Verified on device (2026-11-27)
+
+- With Full Access off, App Group writes do not persist. Frequently Used and tones are kept in memory for the keyboard session (`EmojiSession`: it writes, reads back, and stops trusting a store that kept nothing). They are gone after the keyboard closes. With Full Access on, they persist.
+
+## To verify on device (original note)
 
 - App Group writes with Full Access off. If they fail, recents and tones last only for the session when Full Access is off. The switch and Clear in the app still work, because the app can write.

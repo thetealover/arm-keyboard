@@ -177,7 +177,7 @@ Results so far (iPhone 15 Pro, 2026-11-27):
 - A free Personal Team build signs and installs with the App Group entitlement.
 - Haptics fire from the extension with Full Access on.
 - Detection is decided in `2026-11-27-keyboard-revisions-design.md`: "Keyboard added" from `keyboardLastSeen`, Full Access as "on when last used" from `fullAccessLastSeen`.
-- Still open, to check in the acceptance run: whether the App Group write (`keyboardLastSeen`) and the key click work with Full Access off.
+- With Full Access off (acceptance run, 2026-11-27): the key click plays, and typing, holds, pages and the emoji page all work. App Group writes do not persist: recent emoji typed with Full Access off were gone after the keyboard closed. So `keyboardLastSeen` is only recorded with Full Access on, and the app's "Keyboard added" tick appears once the keyboard has been used with Full Access on. The row's wording ("Open the keyboard once in the field below") still holds for users who keep Full Access off; the tick simply never appears for them.
 
 ## Left to the builder
 

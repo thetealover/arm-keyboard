@@ -6,8 +6,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private let keyboardView = KeyboardView()
     private let emojiView = EmojiView()
     private var settings = SharedSettings(defaults: nil)
-    /// Kept in memory for the session; saved to `settings` when remembering is on and the store exists.
-    private var emojiMemory = EmojiMemory()
+    /// Frequently Used and tones; falls back to memory for the session when the store keeps nothing.
+    private var emojiSession = EmojiSession(settings: SharedSettings(defaults: nil))
     private var heightConstraint: NSLayoutConstraint?
     private var feedback = Feedback(settings: SharedSettings(defaults: nil), hasFullAccess: { false })
 
@@ -49,6 +49,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         // Settings are re-read here, so toggles changed in the app apply the next time the keyboard opens.
         settings = SharedSettings()
         settings.recordKeyboardSeen(hasFullAccess: hasFullAccess, at: .now)
+        emojiSession = EmojiSession(settings: settings)
         feedback = Feedback(settings: settings, hasFullAccess: { [weak self] in self?.hasFullAccess ?? false })
         feedback.prepare()
         syncContext()
@@ -195,11 +196,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 // MARK: Emoji page
 
 extension KeyboardViewController: EmojiViewDelegate {
-    /// Re-reads the stored memory each time the page opens, so a Clear done in the app applies here.
-    /// With no store at all, the in-memory copy carries the session.
     private func openEmojiPage() {
-        if settings.isAvailable { emojiMemory = settings.rememberEmoji ? settings.emojiMemory : EmojiMemory() }
-        emojiView.configure(memory: emojiMemory,
+        emojiView.configure(memory: emojiSession.open(),
                             maxVersion: EmojiCatalog.maxEmojiVersion(iOS: ProcessInfo.processInfo.operatingSystemVersion),
                             showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad, isDark: isDark,
                             metrics: currentMetrics())
@@ -207,17 +205,13 @@ extension KeyboardViewController: EmojiViewDelegate {
 
     func emojiView(_ view: EmojiView, didPick text: String, base: String) {
         perform(engine.handle(.symbol(text), at: CACurrentMediaTime()))
-        guard settings.rememberEmoji else { return }
-        emojiMemory.recordUse(of: base)
-        settings.emojiMemory = emojiMemory
-        emojiView.memoryDidChange(emojiMemory)
+        emojiSession.recordUse(of: base)
+        emojiView.memoryDidChange(emojiSession.current)
     }
 
     func emojiView(_ view: EmojiView, didChooseTone tone: SkinTone, for base: String) {
-        guard settings.rememberEmoji else { return }
-        emojiMemory.setTone(tone, for: base)
-        settings.emojiMemory = emojiMemory
-        emojiView.memoryDidChange(emojiMemory)
+        emojiSession.setTone(tone, for: base)
+        emojiView.memoryDidChange(emojiSession.current)
     }
 
     func emojiViewDidPress(_ view: EmojiView) { feedback.keyPressed() }
