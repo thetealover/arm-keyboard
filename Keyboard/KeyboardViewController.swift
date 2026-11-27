@@ -4,6 +4,10 @@ import KeyboardCore
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
     private var engine = TypingEngine()
     private let keyboardView = KeyboardView()
+    private let emojiView = EmojiView()
+    private var settings = SharedSettings(defaults: nil)
+    /// Kept in memory for the session; saved to `settings` when remembering is on and the store exists.
+    private var emojiMemory = EmojiMemory()
     private var heightConstraint: NSLayoutConstraint?
     private var feedback = Feedback(settings: SharedSettings(defaults: nil), hasFullAccess: { false })
 
@@ -20,14 +24,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     override func viewDidLoad() {
         super.viewDidLoad()
         keyboardView.delegate = self
-        keyboardView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(keyboardView)
-        NSLayoutConstraint.activate([
-            keyboardView.topAnchor.constraint(equalTo: view.topAnchor),
-            keyboardView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            keyboardView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            keyboardView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-        ])
+        emojiView.delegate = self
+        emojiView.isHidden = true
+        for page in [keyboardView, emojiView] as [UIView] {
+            page.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(page)
+            NSLayoutConstraint.activate([
+                page.topAnchor.constraint(equalTo: view.topAnchor),
+                page.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                page.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                page.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            ])
+        }
         let height = view.heightAnchor.constraint(equalToConstant: currentMetrics().height(rows: 5))
         height.priority = UILayoutPriority(999)
         height.isActive = true
@@ -39,7 +47,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // Settings are re-read here, so toggles changed in the app apply the next time the keyboard opens.
-        let settings = SharedSettings()
+        settings = SharedSettings()
         settings.recordKeyboardSeen(hasFullAccess: hasFullAccess, at: .now)
         feedback = Feedback(settings: settings, hasFullAccess: { [weak self] in self?.hasFullAccess ?? false })
         feedback.prepare()
@@ -56,6 +64,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         keyboardView.cancelInteraction()   // stops delete repeat and any open menu; nothing is committed
+        emojiView.cancelInteraction()
     }
 
     override func viewDidLayoutSubviews() {
@@ -159,6 +168,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func reload() {
+        if engine.state.showsEmoji {
+            if emojiView.isHidden { openEmojiPage() }
+            keyboardView.cancelInteraction()
+            keyboardView.isHidden = true
+            emojiView.isHidden = false
+            return
+        }
+        if !emojiView.isHidden {
+            emojiView.cancelInteraction()
+            emojiView.isHidden = true
+            keyboardView.isHidden = false
+        }
         let options = LayoutOptions(showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad)
         let engine = self.engine
         keyboardView.configure(
@@ -168,6 +189,51 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             shift: engine.state.shift,
             returnLabel: ReturnKeyLabel.text(for: returnKind),
             isDark: isDark)
+    }
+}
+
+// MARK: Emoji page
+
+extension KeyboardViewController: EmojiViewDelegate {
+    /// Re-reads the stored memory each time the page opens, so a Clear done in the app applies here.
+    /// With no store at all, the in-memory copy carries the session.
+    private func openEmojiPage() {
+        if settings.isAvailable { emojiMemory = settings.rememberEmoji ? settings.emojiMemory : EmojiMemory() }
+        emojiView.configure(memory: emojiMemory,
+                            maxVersion: EmojiCatalog.maxEmojiVersion(iOS: ProcessInfo.processInfo.operatingSystemVersion),
+                            showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad, isDark: isDark,
+                            metrics: currentMetrics())
+    }
+
+    func emojiView(_ view: EmojiView, didPick text: String, base: String) {
+        perform(engine.handle(.symbol(text), at: CACurrentMediaTime()))
+        guard settings.rememberEmoji else { return }
+        emojiMemory.recordUse(of: base)
+        settings.emojiMemory = emojiMemory
+        emojiView.memoryDidChange(emojiMemory)
+    }
+
+    func emojiView(_ view: EmojiView, didChooseTone tone: SkinTone, for base: String) {
+        guard settings.rememberEmoji else { return }
+        emojiMemory.setTone(tone, for: base)
+        settings.emojiMemory = emojiMemory
+        emojiView.memoryDidChange(emojiMemory)
+    }
+
+    func emojiViewDidPress(_ view: EmojiView) { feedback.keyPressed() }
+
+    func emojiViewDidTapABC(_ view: EmojiView) {
+        perform(engine.handle(.switchPage(.letters), at: CACurrentMediaTime()))
+    }
+
+    func emojiViewDidDelete(_ view: EmojiView) {
+        perform(engine.handle(.backspace, at: CACurrentMediaTime()))
+    }
+
+    func emojiViewDidTapDismiss(_ view: EmojiView) { dismissKeyboard() }
+
+    func emojiView(_ view: EmojiView, forwardSystemSwitchTouch event: UIEvent) {
+        handleInputModeList(from: view, with: event)
     }
 }
 

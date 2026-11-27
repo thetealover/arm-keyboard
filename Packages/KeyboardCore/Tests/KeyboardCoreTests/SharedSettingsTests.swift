@@ -24,3 +24,6 @@ func temp() -> UserDefaults { UserDefaults(suiteName: "test.\(UUID().uuidString)
     #expect(s.keyboardLastSeen == t && s.fullAccessLastSeen == nil)
     s.recordKeyboardSeen(hasFullAccess: true, at: t); #expect(s.fullAccessLastSeen == t)
 }
+@Test func availabilityReflectsTheStore() {
+    #expect(!SharedSettings(defaults: nil).isAvailable); #expect(SharedSettings(defaults: temp()).isAvailable)
+}
