@@ -71,6 +71,15 @@ public enum LongPress: Equatable, Hashable, Sendable {
 - For a tap to land on Emoji, Emoji must come right after Armenian Phonetic in Settings › General › Keyboard › Keyboards (Edit to reorder). The app's setup text says so. Apple's emoji keyboard returns with its ABC key.
 - If this does not feel right in use, the fallback is our own emoji page drawn with the system emoji font (approach A from the conversation): a separate design.
 
+## Changes from the second device check (owner feedback, 2026-11-27)
+
+- **Top strip (owner's choice):** the top margin grows from 8 to 40 pt, a 32 pt strip above the top row. Pop-ups and menus on the top row now appear straight above their key, as on the system keyboard. Five-row heights: iPhone portrait 267, landscape 207, iPad 312 / 362 pt. The strip is where word suggestions go later. Pop-ups may overlap the upper half of their key. A key with no room above still gets its pop-up beside it, toward the centre, pinned to the top.
+- **Letter size:** 22 pt on iPhone and 26 pt on iPad (was 24 / 28). Any label shrinks to keep 3 pt clear of its key's sides, so shifted `Եվ` fits.
+- **Held digits:** the pop-up shows the digit that was typed, on iPad too.
+- **Speed:** the resting key caps are rendered once into a cached image. A light overlay redraws only the pressed key, the pop-up and any menu. Measured on the iPhone 15 Pro, the median main-thread stall per touch went from 20 ms to 2 ms.
+- **Shift:** auto-capitalisation reacts only to changes in the text. A shift tap at the start of a sentence is no longer undone straight away.
+- **Edge keys:** the extension turns off the window's delayed touch delivery, so holds and taps on keys at the screen edges (`է`, `շ`) arrive on time.
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

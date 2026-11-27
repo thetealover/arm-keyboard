@@ -45,6 +45,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         syncContext()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // iOS holds back touches near the screen edges while it checks for a system edge swipe, so keys at
+        // the left and right edges received their touch late (holds on է failed, edge taps felt laggy).
+        view.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+    }
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         keyboardView.cancelInteraction()   // stops delete repeat and any open menu; nothing is committed
@@ -79,6 +86,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int) {
         textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
+    }
+
+    func keyboardView(_ view: KeyboardView, forwardSystemSwitchTouch event: UIEvent) {
+        // Tap: next keyboard. Hold: the system list of keyboards (where Emoji is chosen).
+        handleInputModeList(from: view, with: event)
     }
 
     func keyboardViewDidRepeatDelete(_ view: KeyboardView) {

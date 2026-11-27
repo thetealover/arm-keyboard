@@ -46,3 +46,10 @@ func doesNotCapitaliseMidSentence(before: String) { #expect(!AutoCapitalization.
 @Test func noAutoShiftInNoneMode() {                           // Review Focus 1
     var e = TypingEngine(); e.contextDidChange(ctx(nil, .none)); #expect(e.state.shift == .off)
 }
+@Test func userCanTurnOffAutomaticShift() {
+    var e = TypingEngine(); e.contextDidChange(ctx(""))               // automatic shift on
+    _ = e.handle(.shift, at: 0); #expect(e.state.shift == .off)
+    e.contextDidChange(ctx("")); #expect(e.state.shift == .off)      // same text: the tap wins
+    e.contextDidChange(ctx("ա")); #expect(e.state.shift == .off)
+    e.contextDidChange(ctx("")); #expect(e.state.shift == .on)       // text changed back: auto-cap again
+}

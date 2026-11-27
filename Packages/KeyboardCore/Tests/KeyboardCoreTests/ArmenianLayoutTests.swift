@@ -79,3 +79,6 @@ func allLetterKeys(_ page: Page) -> [Letter] {
         #expect(Array(bottom.dropFirst()) == ["nextKeyboard", "emojiKeyboard", "space", "period", "return"])
     }
 }
+@Test func tsaHoldsQuestionMark() {
+    #expect(key("letter.ծ").longPress == .immediate(.symbol("?"))); #expect(key("letter.ծ").hint == "?")
+}

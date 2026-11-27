@@ -30,7 +30,11 @@ public enum AutoCapitalization {
 
 extension TypingEngine {
     /// Call after every applied edit and whenever the host reports a text or selection change.
+    /// Auto-capitalisation reacts to changes only: re-reporting the same text (as happens right after the
+    /// user taps shift) leaves the user's choice alone.
     public mutating func contextDidChange(_ context: TextContext) {
+        guard context != lastContext else { return }
+        lastContext = context
         guard state.shift != .locked else { return }
         if AutoCapitalization.shouldCapitalize(context) {
             if state.shift == .off { setAutomaticShift(true) }

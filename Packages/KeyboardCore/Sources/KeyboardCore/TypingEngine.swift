@@ -20,6 +20,8 @@ public struct TypingEngine: Sendable {
     private var lastShiftTap: TimeInterval?
     /// True while `.on` was set by auto-capitalisation rather than by a user tap.
     private(set) var isShiftAutomatic = false
+    /// The context last passed to `contextDidChange`.
+    var lastContext: TextContext?
 
     mutating func setAutomaticShift(_ on: Bool) {
         state.shift = on ? .on : .off
