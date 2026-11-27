@@ -48,6 +48,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.armphonetic.k1b9daa00
         PRODUCT_NAME: ArmenianKeyboard
         GENERATE_INFOPLIST_FILE: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
   KeyboardExtension:
     type: app-extension
     platform: iOS

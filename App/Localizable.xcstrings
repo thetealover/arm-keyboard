@@ -21,6 +21,46 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Չեղարկել"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մաքրել"
+          }
+        }
+      }
+    },
+    "Clear recent emoji": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մաքրել վերջին էմոջիները"
+          }
+        }
+      }
+    },
+    "Clear recent emoji?": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մաքրե՞լ վերջին էմոջիները"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "hy": {
@@ -57,6 +97,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Լիարժեք հասանելիություն — միացված էր վերջին օգտագործման ժամանակ"
+          }
+        }
+      }
+    },
+    "Kept only on this phone.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահվում են միայն այս հեռախոսում։"
           }
         }
       }
@@ -121,6 +171,16 @@
         }
       }
     },
+    "Remember recent emoji": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հիշել վերջին էմոջիները"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "hy": {
@@ -161,12 +221,12 @@
         }
       }
     },
-    "This keyboard never connects to the internet and never stores what you type.": {
+    "This keyboard never connects to the internet and never stores what you type, except your recent emoji, kept only on this phone.": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս ստեղնաշարը երբեք չի միանում ինտերնետին և երբեք չի պահում այն, ինչ գրում եք։"
+            "value": "Այս ստեղնաշարը երբեք չի միանում ինտերնետին և երբեք չի պահում այն, ինչ գրում եք, բացի ձեր վերջին էմոջիներից, որոնք պահվում են միայն այս հեռախոսում։"
           }
         }
       }

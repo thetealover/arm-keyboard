@@ -5,6 +5,8 @@ struct SettingsView: View {
     let status: SetupStatus
     @State private var haptics = SharedSettings().hapticsEnabled
     @State private var sound = SharedSettings().soundEnabled
+    @State private var rememberEmoji = SharedSettings().rememberEmoji
+    @State private var confirmingClear = false
 
     var body: some View {
         Form {
@@ -21,10 +23,22 @@ struct SettingsView: View {
                 Text("Follows the system Keyboard Clicks setting")
             }
             Section {
+                Toggle("Remember recent emoji", isOn: $rememberEmoji)
+                    .onChange(of: rememberEmoji) { SharedSettings().rememberEmoji = rememberEmoji }
+                Button("Clear recent emoji", role: .destructive) { confirmingClear = true }
+                    .disabled(!rememberEmoji)
+            } footer: {
+                Text("Kept only on this phone.")
+            }
+            .alert("Clear recent emoji?", isPresented: $confirmingClear) {
+                Button("Clear", role: .destructive) { SharedSettings().clearEmojiMemory() }
+                Button("Cancel", role: .cancel) {}
+            }
+            Section {
                 KeyboardSettingsButton(status: status)
             }
             Section("Privacy") {
-                Label("This keyboard never connects to the internet and never stores what you type.",
+                Label("This keyboard never connects to the internet and never stores what you type, except your recent emoji, kept only on this phone.",
                       systemImage: "lock.shield")
                     .font(.callout)
             }
