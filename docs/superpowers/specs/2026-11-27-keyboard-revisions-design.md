@@ -1,0 +1,80 @@
+# Keyboard revisions after first device use — Design
+
+Date: 2026-11-27
+Amends: `2026-11-27-armenian-keyboard-design.md`
+
+## Intent
+
+The owner installed the keyboard on an iPhone 15 Pro. Typing and haptics work. From that first use:
+
+1. The keys look unnecessarily big. Make them 15% smaller.
+2. The app opens on a developer screen. Give it a real interface.
+3. Put the digits on the top letter row; holding a key types its digit.
+4. Make the keyboard's permission settings reachable quickly from the app.
+5. Put more symbols behind the `.` key, chosen by holding and sliding.
+6. Add an emoji key left of the space bar that reaches Apple's emoji keyboard.
+
+## Decided by the owner
+
+- Key size: 15% smaller, because the keys look too big (appearance, not accuracy).
+- Top row holds: `է թ փ ձ ջ և ր չ ճ ժ` hold `1 2 3 4 5 6 7 8 9 0`. `շ` holds a menu with `-` and `+`.
+- `.` hold menu: `՞ ՜ ՛ ՝ « » ? ! : ; …`, Armenian marks first.
+
+## Approaches
+
+- **A. One long-press rule per key — chosen (builder's call; the owner handed over the how).** Each key has `none`, `immediate(action)` (typed as soon as the hold registers) or `menu([actions])`. Menu items are `KeyAction`s, so letters follow shift and symbols do not touch it.
+- B. Keep `alternates: [Letter]` and add a `holdDigit` field. Rejected: two fields that can conflict, and the `-`/`+` and `.` menus still need symbol items.
+- C. A single alternate means "type immediately". Rejected: `ու` has a single alternate and must show a menu.
+
+## Design
+
+**Size (builder's call on the numbers).** Key height shrinks 15%, gaps stay 6 pt, margins unchanged:
+
+| | key | row pitch | 5-row height |
+|---|---|---|---|
+| iPhone portrait | 46 → 39 | 52 → 45 | 270 → 235 |
+| iPhone landscape | 32 → 27 | 38 → 33 | 200 → 175 |
+| iPad portrait | 56 → 48 | 62 → 54 | 320 → 280 |
+| iPad landscape | 68 → 58 | 74 → 64 | 380 → 330 |
+
+Width stays set by the screen. Touch targets still reach the neighbouring keys, so they shrink with the row pitch; a key-height setting remains out of scope.
+
+**Long press (replaces `Key.alternates`).**
+
+```swift
+public enum LongPress: Equatable, Hashable, Sendable {
+    case none
+    case immediate(KeyAction)   // typed when the hold registers; lifting adds nothing
+    case menu([KeyAction])      // hold-and-slide strip
+}
+```
+
+- `ու`: `.menu([.letter(Letter("ւ"))])` — unchanged behaviour.
+- `է`…`ժ`: `.immediate(.symbol("1"))` … `.immediate(.symbol("0"))`.
+- `շ`: `.menu([.symbol("-"), .symbol("+")])`.
+- `.` (bottom row, all pages): `.menu` of `՞ ՜ ՛ ՝ « » ? ! : ; …`.
+- Hold delay stays 0.4 s. An immediate hold fires a haptic tap and, on iPhone, the pop-up switches to show the digit until the finger lifts.
+- Menu items are committed with `TypingEngine.handle(_:at:)`, so a symbol from a menu never releases shift. `handle(letter:at:)` is removed.
+- Menus wrap onto a second row when one row would not fit the view width at a minimum cell width of 32 pt. They are clamped to the view's bounds.
+
+**Digit hints (builder's call).** Each top-row key draws its digit small (about 11 pt, secondary colour) in its top-right corner. `շ` draws `-+` there.
+
+**Companion app.** Plan Tasks 11–12 as written (home, settings, walkthrough, English and Armenian), with these changes:
+
+- Home always shows a prominent "Keyboard settings" button, not only when something is missing. Under it, one line gives the path: Settings › Armenian Phonetic › Keyboards › Allow Full Access. It opens `UIApplication.openSettingsURLString`; iOS allows no deeper link with public APIs. The Settings screen has the same button.
+- Detection (closes Task 10 Step 5, builder's call): "Keyboard added" ticks when `keyboardLastSeen != nil`. If it is not ticked, the row reads "Open the keyboard once in the field below". `activeInputModes` cannot tell this keyboard from the system Armenian one, since both report `hy`. Full Access shows "on when last used" from `fullAccessLastSeen`. Nothing claims a status it has not seen.
+
+**Emoji key (owner's request; trial of the cheap option).** A third-party keyboard cannot open Apple's emoji panel, so the owner chose to try handing over to the system Emoji keyboard first:
+
+- A key with the SF Symbol `face.smiling` sits immediately left of the space bar on every page (`.units(1.2)`). Bottom row: `123`, globe (only when the system requires it), emoji, space, `.`, return, and dismiss on iPad.
+- Touches on it are forwarded to `UIInputViewController.handleInputModeList(from:with:)`, the public API made for this. A tap switches to the next keyboard, and a hold shows the system list of keyboards. The globe key, when present, uses the same path. The tracker never commits these keys itself, so no switch happens twice.
+- For a tap to land on Emoji, Emoji must come right after Armenian Phonetic in Settings › General › Keyboard › Keyboards (Edit to reorder). The app's setup text says so. Apple's emoji keyboard returns with its ABC key.
+- If this does not feel right in use, the fallback is our own emoji page drawn with the system emoji font (approach A from the conversation): a separate design.
+
+## Left to confirm on device
+
+- With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.
+
+## Out of scope
+
+- A key-height setting. Long-press menus on other keys. Digit hints on the numbers and symbols pages.
