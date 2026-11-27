@@ -88,6 +88,12 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 @Test func oneDashKeyHoldsTheOtherDashesAndCurrenciesTakeTheirPlace() {
     let row = ArmenianLayout.layout(for: .numbers, options: opts).rows[1]
     #expect(outputs(row) == ["՞","՜","՛","՝","«","»","(",")","₽","£"])
-    #expect(key("symbol.row3.-", .numbers).longPress == .menu([.symbol("֊"), .symbol("–"), .symbol("—")]))
     #expect(!outputs(.numbers).contains("֊") && !outputs(.numbers).contains("—"))
+}
+@Test func digitsSitUnderTheirLettersWithDashUnderSha() {      // owner: 1 where է is … 0 where ժ is, - where շ is
+    let top = ArmenianLayout.layout(for: .numbers, options: opts).rows[0]
+    #expect(outputs(top) == ["1","2","3","4","5","6","7","8","9","0","-"])
+    #expect(key("symbol.-", .numbers).longPress == .menu([.symbol("+"), .symbol("֊"), .symbol("–"), .symbol("—")]))
+    #expect(outputs(.numbers).filter { $0 == "-" }.count == 1)
+    #expect(outputs(ArmenianLayout.layout(for: .numbers, options: opts).rows[2]) == [".",",",":",";","?","!","+"])
 }

@@ -133,3 +133,9 @@ let secondRowKey = CGRect(x: 180, y: 56, width: 30, height: 39)
         #expect(f.filter { $0.row == 3 }.map(\.frame) == letterBottom)      // bottom row does not move
     }
 }
+@Test func digitKeysLineUpWithTopRowLetters() {
+    let numbers = ArmenianLayout.layout(for: .numbers, options: .init(showsGlobe: false, showsDismiss: false))
+    let f = KeyGeometry.frames(for: numbers, in: size, metrics: m)
+    let letterTop = frames.filter { $0.row == 0 }.map(\.frame.minX)
+    #expect(f.filter { $0.row == 0 }.map(\.frame.minX) == letterTop)
+}

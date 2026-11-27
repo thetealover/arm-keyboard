@@ -85,7 +85,7 @@ public enum LongPress: Equatable, Hashable, Sendable {
 - **Key size:** keys are 42 pt on iPhone in portrait (pitch 48; landscape 35, iPad 58 / 68), up from 39, so the digit hints clear the letters. Keys with a hint draw their letter 2 pt lower and the hint at 10 pt. The keyboard is 282 pt in portrait.
 - `ծ` holds `?`, typed immediately, with a `?` hint.
 - **Numbers and symbols pages, same keys (owner: "don't rearrange"):** the keys and their order are unchanged. The pages use the letters page's 11-column grid, and every key is capped at the letter key height. The extra height becomes space between rows, with each key at the bottom of its row, so the bottom row sits exactly where it does on the letters page.
-- **Dashes:** the `123` page keeps one `-` key that holds `֊ – —`. The two places they used to take now hold `₽` and `£`.
+- **Digits and dashes (owner):** the `123` page's top row lines up with the letters: each digit sits under the letter that holds it (1 under `է` … 0 under `ժ`), and a `-` sits under `շ`. Holding that `-` offers `+ ֊ – —`. It is the page's only dash; its old place in row 3 is now `+`. The places `֊` and `—` used to take now hold `₽` and `£`.
 - **Emoji:** the system hand-over (option B) was rejected in use. Approach A, our own emoji page, gets a design of its own.
 
 ## Left to confirm on device

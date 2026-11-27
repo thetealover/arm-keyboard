@@ -39,8 +39,8 @@ public enum ArmenianLayout {
 
     /// Held behind the bottom-row `.`: Armenian marks first, then everyday punctuation.
     private static let periodMenu: [KeyAction] = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";", "…"].map(KeyAction.symbol)
-    /// Held behind `-`: Armenian hyphen, en dash, em dash.
-    private static let dashMenu: [KeyAction] = ["֊", "–", "—"].map(KeyAction.symbol)
+    /// Held behind the 123 page's `-`: plus, Armenian hyphen, en dash, em dash.
+    private static let dashMenu: [KeyAction] = ["+", "֊", "–", "—"].map(KeyAction.symbol)
     private static let digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 
     // MARK: Pages
@@ -65,31 +65,31 @@ public enum ArmenianLayout {
     }
 
     private static func numbersPage(_ o: LayoutOptions) -> PageLayout {
+        // Each digit sits where the letter that holds it does (1 under է … 0 under ժ); - sits under շ.
         numberLikePage(
-            ["1","2","3","4","5","6","7","8","9","0"],
-            ["՞","՜","՛","՝","«","»","(",")","₽","£"],   // ֊ and — are held on the - key
-            third: [".",",",":",";","?","!","-"],
+            digits.map { symbol($0) } + [symbol("-", longPress: .menu(dashMenu))],
+            ["՞","՜","՛","՝","«","»","(",")","₽","£"].map { symbol($0) },
+            third: [".",",",":",";","?","!","+"],
             switchTo: .symbols, o)
     }
 
     private static func symbolsPage(_ o: LayoutOptions) -> PageLayout {
         numberLikePage(
-            ["[","]","{","}","#","%","^","*","+","="],
-            ["_","\\","|","~","<",">","֏","$","€","@"],
+            ["[","]","{","}","#","%","^","*","+","="].map { symbol($0) },
+            ["_","\\","|","~","<",">","֏","$","€","@"].map { symbol($0) },
             third: ["&","/","'","\"","…","•","․"],
             switchTo: .numbers, o)
     }
 
-    private static func numberLikePage(_ r1: [String], _ r2: [String], third: [String],
+    private static func numberLikePage(_ r1: [Key], _ r2: [Key], third: [String],
                                        switchTo: Page, _ o: LayoutOptions) -> PageLayout {
         let row3 = KeyRow(leading: [fn("switchPage.\(switchTo)", .switchPage(switchTo), .units(1.4))],
-                          center: third.map { symbol($0, id: "symbol.row3.\($0)",
-                                                     longPress: $0 == "-" ? .menu(dashMenu) : .none) },
+                          center: third.map { symbol($0, id: "symbol.row3.\($0)") },
                           trailing: [fn("backspace", .backspace, .units(1.4))])
         // The letters page's 11-column grid, so every key is the size it is on the letters page.
         return PageLayout(columns: 11, rows: [
-            KeyRow(center: r1.map { symbol($0) }),
-            KeyRow(center: r2.map { symbol($0) }),
+            KeyRow(center: r1),
+            KeyRow(center: r2),
             row3,
             bottomRow(first: fn("switchPage.letters", .switchPage(.letters), .units(1.5)), o),
         ])
