@@ -54,7 +54,8 @@ public enum ArmenianLayout {
         let row2 = letters("քոեռտը") + [u] + letters("իօպխ")
         let row3 = letters("ասդֆգհյկլ") + [symbol(","), symbol("։")]
         let row4 = KeyRow(leading: [fn("shift", .shift, .units(1.4))],
-                          center: letters("զղցվբնմ") + [letter("ծ", longPress: .immediate(.symbol("?")), hint: "?")],
+                          center: letters("զղցվբն") + [letter("մ", longPress: .immediate(.symbol("?")), hint: "?"),
+                                                     letter("ծ", longPress: .immediate(.symbol("!")), hint: "!")],
                           trailing: [fn("backspace", .backspace, .units(1.4))])
         return PageLayout(columns: 11, rows: [
             KeyRow(center: row1), KeyRow(center: row2), KeyRow(center: row3), row4,

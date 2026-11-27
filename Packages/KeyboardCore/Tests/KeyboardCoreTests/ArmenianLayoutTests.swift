@@ -79,8 +79,9 @@ func allLetterKeys(_ page: Page) -> [Letter] {
         #expect(Array(bottom.dropFirst()) == ["nextKeyboard", "emojiKeyboard", "space", "period", "return"])
     }
 }
-@Test func tsaHoldsQuestionMark() {
-    #expect(key("letter.ծ").longPress == .immediate(.symbol("?"))); #expect(key("letter.ծ").hint == "?")
+@Test func menHoldsQuestionMarkAndTsaHoldsExclamation() {      // owner
+    #expect(key("letter.մ").longPress == .immediate(.symbol("?"))); #expect(key("letter.մ").hint == "?")
+    #expect(key("letter.ծ").longPress == .immediate(.symbol("!"))); #expect(key("letter.ծ").hint == "!")
 }
 @Test func numberPagesUseTheLetterGrid() {
     for page in [Page.numbers, .symbols] { #expect(ArmenianLayout.layout(for: page, options: opts).columns == 11) }
