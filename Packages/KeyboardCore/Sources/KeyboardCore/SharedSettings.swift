@@ -14,6 +14,8 @@ public struct SharedSettings: @unchecked Sendable {
     }
 
     private let defaults: UserDefaults?
+    /// The backing store for extensions in other files; nil when unreadable.
+    var defaultsStore: UserDefaults? { defaults }
 
     public init(defaults: UserDefaults? = UserDefaults(suiteName: SharedSettings.appGroup)) {
         self.defaults = defaults
