@@ -39,6 +39,8 @@ public enum ArmenianLayout {
 
     /// Held behind the bottom-row `.`: Armenian marks first, then everyday punctuation.
     private static let periodMenu: [KeyAction] = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";", "…"].map(KeyAction.symbol)
+    /// Held behind `-`: Armenian hyphen, en dash, em dash.
+    private static let dashMenu: [KeyAction] = ["֊", "–", "—"].map(KeyAction.symbol)
     private static let digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 
     // MARK: Pages
@@ -65,7 +67,7 @@ public enum ArmenianLayout {
     private static func numbersPage(_ o: LayoutOptions) -> PageLayout {
         numberLikePage(
             ["1","2","3","4","5","6","7","8","9","0"],
-            ["՞","՜","՛","՝","«","»","(",")","֊","—"],
+            ["՞","՜","՛","՝","«","»","(",")","₽","£"],   // ֊ and — are held on the - key
             third: [".",",",":",";","?","!","-"],
             switchTo: .symbols, o)
     }
@@ -81,9 +83,11 @@ public enum ArmenianLayout {
     private static func numberLikePage(_ r1: [String], _ r2: [String], third: [String],
                                        switchTo: Page, _ o: LayoutOptions) -> PageLayout {
         let row3 = KeyRow(leading: [fn("switchPage.\(switchTo)", .switchPage(switchTo), .units(1.4))],
-                          center: third.map { symbol($0, id: "symbol.row3.\($0)") },
+                          center: third.map { symbol($0, id: "symbol.row3.\($0)",
+                                                     longPress: $0 == "-" ? .menu(dashMenu) : .none) },
                           trailing: [fn("backspace", .backspace, .units(1.4))])
-        return PageLayout(columns: 10, rows: [
+        // The letters page's 11-column grid, so every key is the size it is on the letters page.
+        return PageLayout(columns: 11, rows: [
             KeyRow(center: r1.map { symbol($0) }),
             KeyRow(center: r2.map { symbol($0) }),
             row3,

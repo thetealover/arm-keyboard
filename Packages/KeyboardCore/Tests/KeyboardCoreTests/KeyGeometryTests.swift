@@ -117,3 +117,19 @@ let secondRowKey = CGRect(x: 180, y: 56, width: 30, height: 39)
     #expect(cells.count == 2); #expect(cells.allSatisfy { phoneBounds.contains($0) && !$0.intersects(topRightKey) })
     #expect(cells.allSatisfy { $0.maxX <= topRightKey.minX - topRightKey.width / 2 && $0.minY == phoneBounds.minY })
 }
+
+// MARK: Numbers and symbols pages use the letter keys' size (owner: same keys, spaces left between)
+
+@Test func numberPagesKeepLetterKeySizeAndBottomRow() {
+    let stretched = KeyboardMetrics(rowPitch: (size.height - m.topMargin - m.bottomMargin) / 4, gap: m.gap,
+                                    topMargin: m.topMargin, bottomMargin: m.bottomMargin)
+    let letterCap = frames.first { $0.key.id == "letter.է" }!.frame.size
+    let letterBottom = frames.filter { $0.row == 4 }.map(\.frame)
+    for page in [Page.numbers, .symbols] {
+        let l = ArmenianLayout.layout(for: page, options: .init(showsGlobe: false, showsDismiss: false))
+        let f = KeyGeometry.frames(for: l, in: size, metrics: stretched, maxKeyHeight: m.rowPitch - m.gap)
+        for k in f where k.key.width == .unit { #expect(abs(k.frame.width - letterCap.width) < 0.01) }
+        #expect(f.allSatisfy { abs($0.frame.height - letterCap.height) < 0.01 })
+        #expect(f.filter { $0.row == 3 }.map(\.frame) == letterBottom)      // bottom row does not move
+    }
+}

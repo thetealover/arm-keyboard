@@ -57,7 +57,7 @@ func allLetterKeys(_ page: Page) -> [Letter] {
     for page in Page.allCases { let i = ids(page, opts); #expect(Set(i).count == i.count) }
 }
 @Test func numbersPageHasArmenianMarks() {
-    #expect(Set(outputs(.numbers)).isSuperset(of: ["՞","՜","՛","՝","«","»","֊"]))
+    #expect(Set(outputs(.numbers)).isSuperset(of: ["՞","՜","՛","՝","«","»"]))
     #expect(Set(outputs(.symbols)).isSuperset(of: ["֏","․"]))
 }
 
@@ -81,4 +81,13 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 }
 @Test func tsaHoldsQuestionMark() {
     #expect(key("letter.ծ").longPress == .immediate(.symbol("?"))); #expect(key("letter.ծ").hint == "?")
+}
+@Test func numberPagesUseTheLetterGrid() {
+    for page in [Page.numbers, .symbols] { #expect(ArmenianLayout.layout(for: page, options: opts).columns == 11) }
+}
+@Test func oneDashKeyHoldsTheOtherDashesAndCurrenciesTakeTheirPlace() {
+    let row = ArmenianLayout.layout(for: .numbers, options: opts).rows[1]
+    #expect(outputs(row) == ["՞","՜","՛","՝","«","»","(",")","₽","£"])
+    #expect(key("symbol.row3.-", .numbers).longPress == .menu([.symbol("֊"), .symbol("–"), .symbol("—")]))
+    #expect(!outputs(.numbers).contains("֊") && !outputs(.numbers).contains("—"))
 }

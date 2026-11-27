@@ -80,6 +80,14 @@ public enum LongPress: Equatable, Hashable, Sendable {
 - **Shift:** auto-capitalisation reacts only to changes in the text. A shift tap at the start of a sentence is no longer undone straight away.
 - **Edge keys:** the extension turns off the window's delayed touch delivery, so holds and taps on keys at the screen edges (`է`, `շ`) arrive on time.
 
+## Changes from the third device check (owner, 2026-11-27)
+
+- **Key size:** keys are 42 pt on iPhone in portrait (pitch 48; landscape 35, iPad 58 / 68), up from 39, so the digit hints clear the letters. Keys with a hint draw their letter 2 pt lower and the hint at 10 pt. The keyboard is 282 pt in portrait.
+- `ծ` holds `?`, typed immediately, with a `?` hint.
+- **Numbers and symbols pages, same keys (owner: "don't rearrange"):** the keys and their order are unchanged. The pages use the letters page's 11-column grid, and every key is capped at the letter key height. The extra height becomes space between rows, with each key at the bottom of its row, so the bottom row sits exactly where it does on the letters page.
+- **Dashes:** the `123` page keeps one `-` key that holds `֊ – —`. The two places they used to take now hold `₽` and `£`.
+- **Emoji:** the system hand-over (option B) was rejected in use. Approach A, our own emoji page, gets a design of its own.
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

@@ -38,7 +38,10 @@ public struct KeyFrame: Equatable, Sendable {
 }
 
 public enum KeyGeometry {
-    public static func frames(for layout: PageLayout, in size: CGSize, metrics: KeyboardMetrics) -> [KeyFrame] {
+    /// `maxKeyHeight` caps a key's visible height when rows are spread out (pages with fewer rows than the
+    /// letters page); the cap sits at the bottom of its slot, so the bottom row lines up on every page.
+    public static func frames(for layout: PageLayout, in size: CGSize, metrics: KeyboardMetrics,
+                              maxKeyHeight: CGFloat? = nil) -> [KeyFrame] {
         guard size.width > 0, layout.columns > 0 else { return [] }
         let unit = size.width / CGFloat(layout.columns)
         var result: [KeyFrame] = []
@@ -74,9 +77,12 @@ public enum KeyGeometry {
                 for key in keys {
                     let w = slotWidth(key)
                     let slot = CGRect(x: x, y: y, width: w, height: metrics.rowPitch)
-                    result.append(KeyFrame(key: key,
-                                           frame: slot.insetBy(dx: metrics.gap / 2, dy: metrics.gap / 2),
-                                           row: rowIndex))
+                    var cap = slot.insetBy(dx: metrics.gap / 2, dy: metrics.gap / 2)
+                    if let maxKeyHeight, cap.height > maxKeyHeight {
+                        cap.origin.y = cap.maxY - maxKeyHeight
+                        cap.size.height = maxKeyHeight
+                    }
+                    result.append(KeyFrame(key: key, frame: cap, row: rowIndex))
                     x += w
                 }
             }

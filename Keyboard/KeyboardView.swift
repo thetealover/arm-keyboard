@@ -97,7 +97,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         var m = metrics
         let available = bounds.height - m.topMargin - m.bottomMargin
         if available > 0, !layout.rows.isEmpty { m.rowPitch = available / CGFloat(layout.rows.count) }
-        frames = KeyGeometry.frames(for: layout, in: bounds.size, metrics: m)
+        frames = KeyGeometry.frames(for: layout, in: bounds.size, metrics: m,
+                                    maxKeyHeight: metrics.rowPitch - metrics.gap)
     }
 
     override func layoutSubviews() {
