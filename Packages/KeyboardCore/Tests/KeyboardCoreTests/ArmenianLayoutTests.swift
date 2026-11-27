@@ -1,0 +1,62 @@
+import Testing
+@testable import KeyboardCore
+
+let opts = LayoutOptions(showsGlobe: false, showsDismiss: false)
+
+private func rows(_ page: Page, _ o: LayoutOptions = opts) -> [KeyRow] {
+    ArmenianLayout.layout(for: page, options: o).rows
+}
+private func allKeys(_ page: Page, _ o: LayoutOptions = opts) -> [Key] { rows(page, o).flatMap(\.keys) }
+
+/// Lowercase text of the letter keys in a row (non-letter keys skipped).
+func lowers(_ row: KeyRow) -> [String] {
+    row.keys.compactMap { if case .letter(let l) = $0.action { l.lower } else { nil } }
+}
+/// Output text of letter and symbol keys in a row (function keys skipped).
+func outputs(_ row: KeyRow) -> [String] {
+    row.keys.compactMap {
+        switch $0.action {
+        case .letter(let l): l.lower
+        case .symbol(let s): s
+        default: nil
+        }
+    }
+}
+func outputs(_ page: Page) -> [String] { rows(page).flatMap(outputs) }
+func ids(_ page: Page, _ o: LayoutOptions = opts) -> [String] { allKeys(page, o).map(\.id) }
+func key(_ id: String, _ page: Page = .letters) -> Key { allKeys(page).first { $0.id == id }! }
+func allLetterKeys(_ page: Page) -> [Letter] {
+    allKeys(page).compactMap { if case .letter(let l) = $0.action { l } else { nil } }
+}
+
+@Test func lettersPageMatchesReference() {
+    let rows = ArmenianLayout.layout(for: .letters, options: opts).rows
+    #expect(rows.count == 5)
+    #expect(lowers(rows[0]) == ["է","թ","փ","ձ","ջ","և","ր","չ","ճ","ժ","շ"])
+    #expect(lowers(rows[1]) == ["ք","ո","ե","ռ","տ","ը","ու","ի","օ","պ","խ"])
+    #expect(outputs(rows[2]) == ["ա","ս","դ","ֆ","գ","հ","յ","կ","լ",",","։"])
+    #expect(lowers(rows[3]) == ["զ","ղ","ց","վ","բ","ն","մ","ծ"])
+}
+@Test func everyArmenianLetterExceptBareYiwnHasAKey() {
+    // U+0561...U+0586 is ա...ֆ; U+0582 (ւ) is reachable only via ու and its alternate
+    let typed = Set(allLetterKeys(.letters).map(\.lower).joined().unicodeScalars)
+    for v in 0x0561...0x0586 { #expect(typed.contains(Unicode.Scalar(v)!)) }
+    #expect(allLetterKeys(.letters).filter { $0.lower == "ւ" }.isEmpty)
+}
+@Test func specialLetters() {
+    #expect(key("letter.և").action == .letter(Letter(lower: "և", title: "Եվ", upper: "ԵՎ")))
+    #expect(key("letter.ու").alternates == [Letter("ւ")])
+    #expect(Letter("ւ").upper == "Ւ")
+}
+@Test func globeAndDismissAreOptional() {
+    #expect(!ids(.letters, opts).contains("nextKeyboard"))
+    #expect(Set(ids(.letters, LayoutOptions(showsGlobe: true, showsDismiss: true)))
+        .isSuperset(of: ["nextKeyboard", "dismissKeyboard"]))
+}
+@Test func keyIDsAreUniquePerPage() {
+    for page in Page.allCases { let i = ids(page, opts); #expect(Set(i).count == i.count) }
+}
+@Test func numbersPageHasArmenianMarks() {
+    #expect(Set(outputs(.numbers)).isSuperset(of: ["՞","՜","՛","՝","«","»","֊"]))
+    #expect(Set(outputs(.symbols)).isSuperset(of: ["֏","․"]))
+}

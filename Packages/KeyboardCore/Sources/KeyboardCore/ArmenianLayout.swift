@@ -1,0 +1,82 @@
+public enum ArmenianLayout {
+    public static func layout(for page: Page, options: LayoutOptions) -> PageLayout {
+        switch page {
+        case .letters: lettersPage(options)
+        case .numbers: numbersPage(options)
+        case .symbols: symbolsPage(options)
+        }
+    }
+
+    // MARK: Key builders
+
+    private static func letter(_ lower: String, title: String? = nil, upper: String? = nil,
+                               alternates: [Letter] = []) -> Key {
+        let l = (title == nil && upper == nil)
+            ? Letter(lower)
+            : Letter(lower: lower, title: title ?? lower.uppercased(), upper: upper ?? lower.uppercased())
+        return Key(id: "letter.\(lower)", action: .letter(l), width: .unit, alternates: alternates)
+    }
+    private static func letters(_ s: String) -> [Key] { s.map { letter(String($0)) } }
+    private static func symbol(_ s: String, id: String? = nil, width: KeyWidth = .unit) -> Key {
+        Key(id: id ?? "symbol.\(s)", action: .symbol(s), width: width)
+    }
+    private static func symbols(_ s: String) -> [Key] { s.map { symbol(String($0)) } }
+    private static func fn(_ id: String, _ action: KeyAction, _ width: KeyWidth = .unit) -> Key {
+        Key(id: id, action: action, width: width)
+    }
+
+    /// Bottom row shared by all pages; `first` is the page-switch key.
+    private static func bottomRow(first: Key, _ o: LayoutOptions) -> KeyRow {
+        var lead = [first]
+        if o.showsGlobe { lead.append(fn("nextKeyboard", .nextKeyboard, .units(1.2))) }
+        var trail = [symbol(".", id: "period", width: .units(1.2)), fn("return", .returnKey, .units(2))]
+        if o.showsDismiss { trail.append(fn("dismissKeyboard", .dismissKeyboard, .units(1.2))) }
+        return KeyRow(leading: lead, center: [fn("space", .space, .flexible)], trailing: trail)
+    }
+
+    // MARK: Pages
+
+    private static func lettersPage(_ o: LayoutOptions) -> PageLayout {
+        let ev = letter("և", title: "Եվ", upper: "ԵՎ")
+        let u = letter("ու", title: "Ու", upper: "ՈՒ", alternates: [Letter("ւ")])
+        let row1 = letters("էթփձջ") + [ev] + letters("րչճժշ")
+        let row2 = letters("քոեռտը") + [u] + letters("իօպխ")
+        let row3 = letters("ասդֆգհյկլ") + [symbol(","), symbol("։")]
+        let row4 = KeyRow(leading: [fn("shift", .shift, .units(1.4))],
+                          center: letters("զղցվբնմծ"),
+                          trailing: [fn("backspace", .backspace, .units(1.4))])
+        return PageLayout(columns: 11, rows: [
+            KeyRow(center: row1), KeyRow(center: row2), KeyRow(center: row3), row4,
+            bottomRow(first: fn("switchPage.numbers", .switchPage(.numbers), .units(1.5)), o),
+        ])
+    }
+
+    private static func numbersPage(_ o: LayoutOptions) -> PageLayout {
+        numberLikePage(
+            ["1","2","3","4","5","6","7","8","9","0"],
+            ["՞","՜","՛","՝","«","»","(",")","֊","—"],
+            third: [".",",",":",";","?","!","-"],
+            switchTo: .symbols, o)
+    }
+
+    private static func symbolsPage(_ o: LayoutOptions) -> PageLayout {
+        numberLikePage(
+            ["[","]","{","}","#","%","^","*","+","="],
+            ["_","\\","|","~","<",">","֏","$","€","@"],
+            third: ["&","/","'","\"","…","•","․"],
+            switchTo: .numbers, o)
+    }
+
+    private static func numberLikePage(_ r1: [String], _ r2: [String], third: [String],
+                                       switchTo: Page, _ o: LayoutOptions) -> PageLayout {
+        let row3 = KeyRow(leading: [fn("switchPage.\(switchTo)", .switchPage(switchTo), .units(1.4))],
+                          center: third.map { symbol($0, id: "symbol.row3.\($0)") },
+                          trailing: [fn("backspace", .backspace, .units(1.4))])
+        return PageLayout(columns: 10, rows: [
+            KeyRow(center: r1.map { symbol($0) }),
+            KeyRow(center: r2.map { symbol($0) }),
+            row3,
+            bottomRow(first: fn("switchPage.letters", .switchPage(.letters), .units(1.5)), o),
+        ])
+    }
+}
