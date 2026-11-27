@@ -7,9 +7,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private var heightConstraint: NSLayoutConstraint?
     private var feedback = Feedback(settings: SharedSettings(defaults: nil), hasFullAccess: { false })
 
-    /// A UIInputView root is what lets the system play key clicks for this keyboard.
+    /// The root view must be a UIInputView that itself adopts UIInputViewAudioFeedback for
+    /// `UIDevice.playInputClick()` to make a sound; adopting it on a subview is not enough.
     override func loadView() {
-        let inputView = UIInputView(frame: .zero, inputViewStyle: .keyboard)
+        let inputView = ClickingInputView(frame: .zero, inputViewStyle: .keyboard)
         inputView.allowsSelfSizing = true
         view = inputView
     }
@@ -168,4 +169,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             returnLabel: ReturnKeyLabel.text(for: returnKind),
             isDark: isDark)
     }
+}
+
+/// Root view of the keyboard: opts in to the system key click.
+final class ClickingInputView: UIInputView, UIInputViewAudioFeedback {
+    var enableInputClicksWhenVisible: Bool { true }
 }
