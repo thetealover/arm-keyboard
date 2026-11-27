@@ -11,7 +11,9 @@ protocol KeyboardViewDelegate: AnyObject {
 
 /// One touch surface that draws every key itself. It knows nothing about Armenian:
 /// it draws the layout it is given and reports key actions.
-final class KeyboardView: UIView {
+final class KeyboardView: UIView, UIInputViewAudioFeedback {
+    var enableInputClicksWhenVisible: Bool { true }
+
     weak var delegate: KeyboardViewDelegate?
 
     private var layout = PageLayout(columns: 11, rows: [])

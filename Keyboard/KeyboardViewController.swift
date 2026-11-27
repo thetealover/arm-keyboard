@@ -5,6 +5,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private var engine = TypingEngine()
     private let keyboardView = KeyboardView()
     private var heightConstraint: NSLayoutConstraint?
+    private var feedback = Feedback(settings: SharedSettings(defaults: nil), hasFullAccess: { false })
+
+    /// A UIInputView root is what lets the system play key clicks for this keyboard.
+    override func loadView() {
+        let inputView = UIInputView(frame: .zero, inputViewStyle: .keyboard)
+        inputView.allowsSelfSizing = true
+        view = inputView
+    }
 
     private var isPad: Bool { traitCollection.userInterfaceIdiom == .pad }
 
@@ -29,6 +37,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // Settings are re-read here, so toggles changed in the app apply the next time the keyboard opens.
+        let settings = SharedSettings()
+        settings.recordKeyboardSeen(hasFullAccess: hasFullAccess, at: .now)
+        feedback = Feedback(settings: settings, hasFullAccess: { [weak self] in self?.hasFullAccess ?? false })
+        feedback.prepare()
         syncContext()
     }
 
@@ -53,13 +66,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     // MARK: Engine <-> proxy
 
-    func keyboardView(_ view: KeyboardView, didPress key: Key) {}
+    func keyboardView(_ view: KeyboardView, didPress key: Key) { feedback.keyPressed() }
 
     func keyboardView(_ view: KeyboardView, didCommit key: Key) {
         perform(engine.handle(key.action, at: CACurrentMediaTime()))
     }
 
     func keyboardView(_ view: KeyboardView, didCommit letter: Letter) {
+        feedback.keyPressed()   // an alternate was chosen from the menu
         perform(engine.handle(letter: letter, at: CACurrentMediaTime()))
     }
 
@@ -68,6 +82,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     func keyboardViewDidRepeatDelete(_ view: KeyboardView) {
+        feedback.keyPressed()
         perform(engine.handle(.backspace, at: CACurrentMediaTime()))
     }
 
