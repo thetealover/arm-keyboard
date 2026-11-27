@@ -50,6 +50,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         settings = SharedSettings()
         settings.recordKeyboardSeen(hasFullAccess: hasFullAccess, at: .now)
         emojiSession = EmojiSession(settings: settings)
+        // The emoji page may still be showing from before the keyboard was dismissed: rebuild it from the
+        // current store and settings (a Clear or switch change in the app, appearance, size).
+        if engine.state.showsEmoji { openEmojiPage() }
         feedback = Feedback(settings: settings, hasFullAccess: { [weak self] in self?.hasFullAccess ?? false })
         feedback.prepare()
         syncContext()

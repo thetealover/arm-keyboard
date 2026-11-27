@@ -32,7 +32,7 @@ Columns: **T** automated tests (`scripts/test-all.sh`, and Xcode tests on the iO
 | Space: hold and drag moves the cursor, no space inserted | ✓ | · | | |
 | Return key: symbol by default; Armenian label for search / go / send / done / next / join | ✓ | · | | |
 | Haptics on every press only with Full Access on and the setting on | · | · | none expected | |
-| Key click follows system Keyboard Clicks and the app setting | · | · | | ✓ (owner) |
+| Key click follows system Keyboard Clicks and the app setting | · | · | ✓ (owner) | ✓ (owner) |
 | Light and dark appearance | · | ✓ light | | |
 | No visible lag (median main-thread burst ≤ 2 ms typing, ≤ 5 ms on emoji page; Time Profiler) | · | · | | ✓ |
 
@@ -65,7 +65,7 @@ Columns: **T** automated tests (`scripts/test-all.sh`, and Xcode tests on the iO
 | Home status: "Keyboard added" ticks after the keyboard is used; Full Access "on when last used" | · | · | | |
 | Settings toggles persist across relaunch | · | · | | ✓ (owner) |
 | Every string Armenian with the system language set to Armenian | ✓ (`scripts/check-localization.py`) | ✓ welcome | | |
-| "Show setup guide" reopens the walkthrough | · | · | | |
+| "Show setup guide" reopens the walkthrough | · | · | | ✓ (owner) |
 
 ## Anti-goals
 
@@ -73,12 +73,12 @@ Columns: **T** automated tests (`scripts/test-all.sh`, and Xcode tests on the iO
 |---|---|
 | `grep -rn "URLSession\|import Network\|print(\|os_log\|Logger(" App Keyboard Packages/KeyboardCore/Sources` returns nothing | ✓ (2026-11-27) |
 | Nothing typed is stored except ≤ 30 recent emoji and ≤ 30 tone choices, only while "Remember recent emoji" is on | ✓ (tests) |
-| Everything except haptics works with Full Access off | |
+| Everything except haptics works with Full Access off | ✓ (owner, 2026-11-27); recent emoji last only for the session |
 
 ## Open device questions (record answers in the original spec)
 
 | Question | Answer |
 |---|---|
-| With Full Access off, does `keyboardLastSeen` update (App Group write)? | |
-| With Full Access off, does the key click play? | |
-| With Full Access off, does Frequently Used persist (App Group write)? | |
+| With Full Access off, does `keyboardLastSeen` update (App Group write)? | No: App Group writes do not persist without Full Access |
+| With Full Access off, does the key click play? | Yes |
+| With Full Access off, does Frequently Used persist (App Group write)? | No; kept for the session only (`EmojiSession`) |

@@ -27,3 +27,10 @@ private func writable() -> UserDefaults { UserDefaults(suiteName: "test.\(UUID()
     _ = session.open(); session.recordUse(of: "🦒"); session.setTone(.dark, for: "👍")
     #expect(session.open() == EmojiMemory())
 }
+@Test func freshSessionNeverOverwritesStoredHistory() {         // final review I-1
+    let settings = SharedSettings(defaults: writable())
+    var stored = EmojiMemory(); stored.recordUse(of: "😀"); stored.setTone(.dark, for: "👍"); settings.emojiMemory = stored
+    var session = EmojiSession(settings: settings)                // keyboard reappeared; page not re-opened
+    session.recordUse(of: "🦒")
+    #expect(Set(settings.emojiMemory.frequent) == ["😀", "🦒"]); #expect(settings.emojiMemory.tone(for: "👍") == .dark)
+}

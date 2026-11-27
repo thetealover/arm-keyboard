@@ -9,6 +9,9 @@ public struct EmojiSession {
     private let settings: SharedSettings
     private var memory = EmojiMemory()
     private var storeWorks: Bool
+    /// Whether `memory` reflects the store yet; a change before the first `open()` loads it first,
+    /// so a fresh session can never write a near-empty memory over the stored history.
+    private var loaded = false
 
     public init(settings: SharedSettings) {
         self.settings = settings
@@ -19,6 +22,7 @@ public struct EmojiSession {
     public mutating func open() -> EmojiMemory {
         guard settings.rememberEmoji else { memory = EmojiMemory(); return memory }
         if storeWorks { memory = settings.emojiMemory }
+        loaded = true
         return memory
     }
 
@@ -26,12 +30,14 @@ public struct EmojiSession {
 
     public mutating func recordUse(of base: String) {
         guard settings.rememberEmoji else { return }
+        if !loaded { _ = open() }
         memory.recordUse(of: base)
         save()
     }
 
     public mutating func setTone(_ tone: SkinTone, for base: String) {
         guard settings.rememberEmoji else { return }
+        if !loaded { _ = open() }
         memory.setTone(tone, for: base)
         save()
     }
