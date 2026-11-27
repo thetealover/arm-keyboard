@@ -47,14 +47,22 @@ let ev = Letter(lower: "և", title: "Եվ", upper: "ԵՎ")
     #expect(e.handle(.dismissKeyboard, at: 0) == [.dismissKeyboard])
 }
 @Test func labelsFollowShift() {
-    var e = TypingEngine(); let k = Key(id: "letter.ու", action: .letter(u), width: .unit, alternates: [])
+    var e = TypingEngine(); let k = Key(id: "letter.ու", action: .letter(u), width: .unit)
     #expect(e.label(for: k) == "ու"); _ = e.handle(.shift, at: 0); #expect(e.label(for: k) == "Ու")
 }
 
-@Test func handleLetterBehavesLikeLetterAction() {
-    var viaAction = TypingEngine(); var viaLetter = TypingEngine()
-    _ = viaAction.handle(.shift, at: 0); _ = viaLetter.handle(.shift, at: 0)
-    #expect(viaLetter.handle(letter: u, at: 1) == viaAction.handle(.letter(u), at: 1))
-    #expect(viaLetter.state == viaAction.state)
-    #expect(viaLetter.state.shift == .off)
+@Test func menuAndHoldSymbolsLeaveShiftAlone() {                  // Review Focus 4
+    var e = TypingEngine(); _ = e.handle(.shift, at: 0)
+    #expect(e.handle(.symbol("+"), at: 1) == [.insert("+")]); #expect(e.state.shift == .on)
+    var l = TypingEngine(); _ = l.handle(.shift, at: 0); _ = l.handle(.shift, at: 0.1)        // locked
+    #expect(l.handle(.symbol("1"), at: 1) == [.insert("1")]); #expect(l.state.shift == .locked)
+}
+@Test func menuLetterFollowsAndReleasesOneShotShift() {          // Review Focus 4
+    var e = TypingEngine(); _ = e.handle(.shift, at: 0)
+    #expect(e.handle(.letter(Letter("ւ")), at: 1) == [.insert("Ւ")]); #expect(e.state.shift == .off)
+}
+@Test func emojiKeyAdvancesAndIsASystemSwitch() {
+    var e = TypingEngine(); #expect(e.handle(.emojiKeyboard, at: 0) == [.advanceToNextKeyboard])
+    #expect(KeyAction.emojiKeyboard.isSystemKeyboardSwitch && KeyAction.nextKeyboard.isSystemKeyboardSwitch)
+    #expect(!KeyAction.space.isSystemKeyboardSwitch)
 }

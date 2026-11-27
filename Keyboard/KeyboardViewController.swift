@@ -72,9 +72,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         perform(engine.handle(key.action, at: CACurrentMediaTime()))
     }
 
-    func keyboardView(_ view: KeyboardView, didCommit letter: Letter) {
-        feedback.keyPressed()   // an alternate was chosen from the menu
-        perform(engine.handle(letter: letter, at: CACurrentMediaTime()))
+    func keyboardView(_ view: KeyboardView, didCommitAlternate action: KeyAction) {
+        feedback.keyPressed()   // chosen from a menu, or typed by a hold
+        perform(engine.handle(action, at: CACurrentMediaTime()))
     }
 
     func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int) {

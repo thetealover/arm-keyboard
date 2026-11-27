@@ -14,7 +14,17 @@ public enum KeyAction: Equatable, Hashable, Sendable {
     case letter(Letter)                     // output depends on shift
     case symbol(String)                     // fixed output
     case shift, backspace, space, returnKey, nextKeyboard, dismissKeyboard
+    case emojiKeyboard                      // hands over to the system keyboard list
     case switchPage(Page)
+
+    /// Keys whose touches go to the system's input-mode handling instead of being committed.
+    public var isSystemKeyboardSwitch: Bool { self == .nextKeyboard || self == .emojiKeyboard }
+}
+
+public enum LongPress: Equatable, Hashable, Sendable {
+    case none
+    case immediate(KeyAction)   // typed when the hold registers; lifting adds nothing
+    case menu([KeyAction])      // hold-and-slide strip
 }
 
 public enum KeyWidth: Equatable, Hashable, Sendable { case unit, units(Double), flexible }
@@ -23,9 +33,11 @@ public struct Key: Equatable, Hashable, Identifiable, Sendable {
     public let id: String                   // unique within a page, e.g. "letter.ու", "shift"
     public let action: KeyAction
     public let width: KeyWidth
-    public let alternates: [Letter]         // long-press menu; empty for most keys
-    public init(id: String, action: KeyAction, width: KeyWidth = .unit, alternates: [Letter] = []) {
-        self.id = id; self.action = action; self.width = width; self.alternates = alternates
+    public let longPress: LongPress
+    public let hint: String?                // small corner text, e.g. "1", "-+"
+    public init(id: String, action: KeyAction, width: KeyWidth = .unit,
+                longPress: LongPress = .none, hint: String? = nil) {
+        self.id = id; self.action = action; self.width = width; self.longPress = longPress; self.hint = hint
     }
 }
 

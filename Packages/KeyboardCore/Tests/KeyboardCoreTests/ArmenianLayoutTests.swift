@@ -45,7 +45,7 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 }
 @Test func specialLetters() {
     #expect(key("letter.և").action == .letter(Letter(lower: "և", title: "Եվ", upper: "ԵՎ")))
-    #expect(key("letter.ու").alternates == [Letter("ւ")])
+    #expect(key("letter.ու").longPress == .menu([.letter(Letter("ւ"))]))
     #expect(Letter("ւ").upper == "Ւ")
 }
 @Test func globeAndDismissAreOptional() {
@@ -59,4 +59,23 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 @Test func numbersPageHasArmenianMarks() {
     #expect(Set(outputs(.numbers)).isSuperset(of: ["՞","՜","՛","՝","«","»","֊"]))
     #expect(Set(outputs(.symbols)).isSuperset(of: ["֏","․"]))
+}
+
+@Test func topRowHoldsDigitsAndShaHoldsMinusPlus() {
+    let row = ArmenianLayout.layout(for: .letters, options: opts).rows[0].keys
+    for (k, d) in zip(row.prefix(10), ["1","2","3","4","5","6","7","8","9","0"]) {
+        #expect(k.longPress == .immediate(.symbol(d))); #expect(k.hint == d)
+    }
+    #expect(row[10].longPress == .menu([.symbol("-"), .symbol("+")])); #expect(row[10].hint == "-+")
+}
+@Test func periodMenuOnEveryPage() {
+    let marks = ["՞","՜","՛","՝","«","»","?","!",":",";","…"].map(KeyAction.symbol)
+    for page in Page.allCases { #expect(key("period", page).longPress == .menu(marks)) }
+}
+@Test func emojiKeySitsLeftOfSpace() {
+    let globe = LayoutOptions(showsGlobe: true, showsDismiss: false)
+    for page in Page.allCases {
+        let bottom = ArmenianLayout.layout(for: page, options: globe).rows.last!.keys.map(\.id)
+        #expect(Array(bottom.dropFirst()) == ["nextKeyboard", "emojiKeyboard", "space", "period", "return"])
+    }
 }

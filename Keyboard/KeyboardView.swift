@@ -4,7 +4,7 @@ import KeyboardCore
 protocol KeyboardViewDelegate: AnyObject {
     func keyboardView(_ view: KeyboardView, didCommit key: Key)
     func keyboardView(_ view: KeyboardView, didPress key: Key)    // touch-down, for feedback
-    func keyboardView(_ view: KeyboardView, didCommit letter: Letter)
+    func keyboardView(_ view: KeyboardView, didCommitAlternate action: KeyAction)
     func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int)
     func keyboardViewDidRepeatDelete(_ view: KeyboardView)
 }
@@ -40,7 +40,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     private var cursorDragTouchID: Int?
     private var cursorAnchorX: CGFloat = 0
     private var alternatesTouchID: Int?
-    private var alternates: (letters: [Letter], cells: [CGRect], selection: Int?)?
+    private var alternates: (items: [KeyAction], cells: [CGRect], selection: Int?)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -157,10 +157,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
                 highlighted = key
             case .commit(let key):
                 delegate?.keyboardView(self, didCommit: key)
-            case .commitLetter(let letter):
-                delegate?.keyboardView(self, didCommit: letter)
-            case .showAlternates(let key, let letters):
-                showAlternates(for: key, letters: letters, touchID: touchID)
+            case .commitAlternate(let action):
+                delegate?.keyboardView(self, didCommitAlternate: action)
+            case .showAlternates(let key, let items):
+                showAlternates(for: key, items: items, touchID: touchID)
             case .selectAlternate(let index):
                 alternates?.selection = index
             case .hideAlternates:
@@ -232,15 +232,15 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         }
     }
 
-    private func showAlternates(for key: Key, letters: [Letter], touchID: Int?) {
+    private func showAlternates(for key: Key, items: [KeyAction], touchID: Int?) {
         guard let keyFrame = frames.first(where: { $0.key == key }) else { return }
         let cellWidth = max(keyFrame.frame.width, 40)
         let cellHeight = keyFrame.frame.height
-        let totalWidth = cellWidth * CGFloat(letters.count)
+        let totalWidth = cellWidth * CGFloat(items.count)
         let x = min(max(keyFrame.frame.midX - totalWidth / 2, 0), max(bounds.width - totalWidth, 0))
         let y = max(keyFrame.frame.minY - cellHeight - 8, 0)
-        let cells = letters.indices.map { CGRect(x: x + cellWidth * CGFloat($0), y: y, width: cellWidth, height: cellHeight) }
-        alternates = (letters, cells, nil)
+        let cells = items.indices.map { CGRect(x: x + cellWidth * CGFloat($0), y: y, width: cellWidth, height: cellHeight) }
+        alternates = (items, cells, nil)
         alternatesTouchID = touchID
     }
 
@@ -255,7 +255,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
     private func isFunctionKey(_ key: Key) -> Bool {
         switch key.action {
-        case .shift, .backspace, .switchPage, .nextKeyboard, .returnKey, .dismissKeyboard: true
+        case .shift, .backspace, .switchPage, .nextKeyboard, .emojiKeyboard, .returnKey, .dismissKeyboard: true
         case .letter, .symbol, .space: false
         }
     }
@@ -302,8 +302,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
                 UIColor.systemBlue.setFill()
                 UIBezierPath(roundedRect: cell.insetBy(dx: 3, dy: 3), cornerRadius: 6).fill()
             }
-            let probe = Key(id: "alternate.\(index)", action: .letter(menu.letters[index]))
-            drawText(labels(probe) ?? menu.letters[index].lower, in: cell, size: 24,
+            let probe = Key(id: "alternate.\(index)", action: menu.items[index])
+            drawText(labels(probe) ?? "", in: cell, size: 24,
                      color: selected ? .white : textColor)
         }
     }

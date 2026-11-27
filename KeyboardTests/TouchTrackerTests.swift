@@ -1,8 +1,8 @@
 import Testing
 import KeyboardCore
 
-let ka = Key(id: "a", action: .symbol("a"), width: .unit, alternates: [])
-let kb = Key(id: "b", action: .symbol("b"), width: .unit, alternates: [])
+let ka = Key(id: "a", action: .symbol("a"), width: .unit)
+let kb = Key(id: "b", action: .symbol("b"), width: .unit)
 
 @Test func tapCommitsOnLift() {
     var t = TouchTracker()
@@ -31,15 +31,15 @@ let kb = Key(id: "b", action: .symbol("b"), width: .unit, alternates: [])
 // MARK: Task 8
 
 let ku = Key(id: "letter.ու", action: .letter(Letter(lower: "ու", title: "Ու", upper: "ՈՒ")),
-             width: .unit, alternates: [Letter("ւ")])
-let space = Key(id: "space", action: .space, width: .flexible, alternates: [])
-let backspace = Key(id: "backspace", action: .backspace, width: .units(1.4), alternates: [])
+             width: .unit, longPress: .menu([.letter(Letter("ւ"))]))
+let space = Key(id: "space", action: .space, width: .flexible)
+let backspace = Key(id: "backspace", action: .backspace, width: .units(1.4))
 
 @Test func longPressShowsAlternatesAndCommitsSelection() {
     var t = TouchTracker(); _ = t.began(1, on: ku)
-    #expect(t.heldLongEnough(1) == [.showAlternates(ku, [Letter("ւ")])])
+    #expect(t.heldLongEnough(1) == [.showAlternates(ku, [.letter(Letter("ւ"))])])
     #expect(t.movedOverAlternate(1, index: 0) == [.selectAlternate(0)])
-    #expect(t.ended(1) == [.commitLetter(Letter("ւ")), .hideAlternates, .highlight(nil)])
+    #expect(t.ended(1) == [.commitAlternate(.letter(Letter("ւ"))), .hideAlternates, .highlight(nil)])
 }
 @Test func liftingOutsideMenuCommitsNothing() {
     var t = TouchTracker(); _ = t.began(1, on: ku); _ = t.heldLongEnough(1)

@@ -4,7 +4,7 @@ import KeyboardCore
 struct TouchTracker {
     enum Output: Equatable {
         case highlight(Key?), commit(Key)
-        case showAlternates(Key, [Letter]), selectAlternate(Int?), commitLetter(Letter), hideAlternates
+        case showAlternates(Key, [KeyAction]), selectAlternate(Int?), commitAlternate(KeyAction), hideAlternates
         case beginCursorDrag, endCursorDrag
     }
 
@@ -57,10 +57,10 @@ struct TouchTracker {
             touches[id] = touch
             return [.beginCursorDrag]
         }
-        guard !touch.key.alternates.isEmpty else { return [] }
+        guard case .menu(let items) = touch.key.longPress, !items.isEmpty else { return [] }
         touch.mode = .alternates(selection: nil)
         touches[id] = touch
-        return [.showAlternates(touch.key, touch.key.alternates)]
+        return [.showAlternates(touch.key, items)]
     }
 
     /// While alternates are shown, moves report the index under the finger (nil when outside the menu).
@@ -76,8 +76,8 @@ struct TouchTracker {
         switch touch.mode {
         case .alternates(let selection):
             var out: [Output] = []
-            if let selection, touch.key.alternates.indices.contains(selection) {
-                out.append(.commitLetter(touch.key.alternates[selection]))
+            if let selection, case .menu(let items) = touch.key.longPress, items.indices.contains(selection) {
+                out.append(.commitAlternate(items[selection]))
             }
             return out + [.hideAlternates, .highlight(nil)]
         case .cursorDrag:

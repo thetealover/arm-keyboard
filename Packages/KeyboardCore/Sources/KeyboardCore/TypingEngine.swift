@@ -48,7 +48,7 @@ public struct TypingEngine: Sendable {
             return [.insert("\n")]
         case .backspace:
             return [.deleteBackward]
-        case .nextKeyboard:
+        case .nextKeyboard, .emojiKeyboard:
             return [.advanceToNextKeyboard]
         case .dismissKeyboard:
             return [.dismissKeyboard]
@@ -91,12 +91,5 @@ public struct TypingEngine: Sendable {
         case .switchPage(.letters): "ԱԲԳ"
         default: nil
         }
-    }
-}
-
-extension TypingEngine {
-    /// Behaves exactly like `handle(.letter(letter), at:)`; used for letters chosen from an alternates menu.
-    public mutating func handle(letter: Letter, at time: TimeInterval) -> [Effect] {
-        handle(.letter(letter), at: time)
     }
 }
