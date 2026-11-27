@@ -11,21 +11,21 @@ protocol EmojiViewDelegate: AnyObject {
     func emojiView(_ view: EmojiView, forwardSystemSwitchTouch event: UIEvent)   // the globe, when shown
 }
 
-/// Apple-style emoji page: category name in the header strip, a horizontally scrolling grid, and a bottom bar
-/// with ABC, the category symbols and delete. Long press on an emoji with skin tones shows the tone strip.
+/// Apple-style emoji page: a horizontally scrolling grid and a bottom bar with ABC, the category symbols
+/// (the current one highlighted) and delete. Long press on an emoji with skin tones shows the tone strip.
 final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDelegate, UIGestureRecognizerDelegate {
     weak var delegate: EmojiViewDelegate?
 
     private struct Section { let category: EmojiCategory; let items: [Emoji] }
     private static let cellSize: CGFloat = 40
-    private static let headerHeight: CGFloat = 40
+    /// Space above the grid. The owner had the category title removed, so the grid starts near the top.
+    private static let gridTop: CGFloat = 10
 
     private var sections: [Section] = []
     private var memory = EmojiMemory()
     private var metrics = KeyboardMetrics.standard(device: .phone, isLandscape: false)
     private var rows = 5
-
-    private let header = UILabel()
+    private var rowHeight: CGFloat = 40
     private let bar = UIStackView()
     private lazy var collection = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
     private var categoryButtons: [EmojiCategory: UIButton] = [:]
@@ -39,12 +39,13 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         super.init(frame: frame)
         backgroundColor = .clear
 
-        header.font = .systemFont(ofSize: 13, weight: .semibold)
-        header.textColor = .secondaryLabel
-        addSubview(header)
-
         collection.backgroundColor = .clear
         collection.showsHorizontalScrollIndicator = false
+        if #available(iOS 26.0, *) {
+            // The default soft edge fade covered the top row of emoji.
+            for effect in [collection.topEdgeEffect, collection.bottomEdgeEffect,
+                           collection.leftEdgeEffect, collection.rightEdgeEffect] { effect.isHidden = true }
+        }
         collection.dataSource = self
         collection.delegate = self
         collection.register(EmojiCell.self, forCellWithReuseIdentifier: EmojiCell.id)
@@ -114,15 +115,15 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
     override func layoutSubviews() {
         super.layoutSubviews()
         let barHeight = metrics.rowPitch
-        header.frame = CGRect(x: 12, y: 0, width: bounds.width - 24, height: Self.headerHeight)
         bar.frame = CGRect(x: 4, y: bounds.height - barHeight - metrics.bottomMargin,
                            width: bounds.width - 8, height: barHeight)
-        let gridTop = Self.headerHeight - 8
-        let gridHeight = max(bar.frame.minY - gridTop, Self.cellSize)
+        let gridHeight = max(bar.frame.minY - Self.gridTop, Self.cellSize)
         let newRows = max(1, Int(gridHeight / Self.cellSize))
-        collection.frame = CGRect(x: 0, y: gridTop, width: bounds.width, height: CGFloat(newRows) * Self.cellSize)
-        if newRows != rows {
+        let newRowHeight = (gridHeight / CGFloat(newRows)).rounded(.down)
+        collection.frame = CGRect(x: 0, y: Self.gridTop, width: bounds.width, height: CGFloat(newRows) * newRowHeight)
+        if newRows != rows || newRowHeight != rowHeight {
             rows = newRows
+            rowHeight = newRowHeight
             collection.setCollectionViewLayout(makeLayout(), animated: false)
         }
     }
@@ -130,13 +131,14 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
     private func makeLayout() -> UICollectionViewLayout {
         let config = UICollectionViewCompositionalLayoutConfiguration()
         config.scrollDirection = .horizontal
-        let size = Self.cellSize
+        let width = Self.cellSize
         return UICollectionViewCompositionalLayout(sectionProvider: { [weak self] _, _ in
             let rows = self?.rows ?? 5
-            let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .absolute(size),
-                                                                heightDimension: .absolute(size)))
+            let height = self?.rowHeight ?? width
+            let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .absolute(width),
+                                                                heightDimension: .absolute(height)))
             let group = NSCollectionLayoutGroup.vertical(
-                layoutSize: .init(widthDimension: .absolute(size), heightDimension: .absolute(size * CGFloat(rows))),
+                layoutSize: .init(widthDimension: .absolute(width), heightDimension: .absolute(height * CGFloat(rows))),
                 repeatingSubitem: item, count: rows)
             let section = NSCollectionLayoutSection(group: group)
             section.contentInsets = .init(top: 0, leading: 6, bottom: 0, trailing: 6)
@@ -169,7 +171,9 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         let categories = UIStackView()
         categories.axis = .horizontal
         categories.distribution = .fillEqually
-        for category in EmojiCategory.allCases {
+        // The clock appears only when Frequently Used has emoji (never while remembering is off).
+        let shown = EmojiCategory.allCases.filter { c in sections.contains { $0.category == c && !$0.items.isEmpty } }
+        for category in shown {
             let button = symbolButton(category.symbolName)
             button.tag = category.rawValue
             button.addTarget(self, action: #selector(tapCategory(_:)), for: .touchUpInside)
@@ -268,16 +272,15 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) { updateCurrentCategory() }
 
-    /// The header and the tinted bar symbol follow the category under the leftmost visible column.
+    /// The highlighted bar symbol follows the category under the leftmost visible column.
     private func updateCurrentCategory() {
-        let probe = CGPoint(x: collection.contentOffset.x + 10, y: Self.cellSize / 2)
+        let probe = CGPoint(x: collection.contentOffset.x + 10, y: rowHeight / 2)
         let section = collection.indexPathForItem(at: probe)?.section
             ?? collection.indexPathsForVisibleItems.min()?.section
         guard let section, sections.indices.contains(section) else { return }
         let category = sections[section].category
         guard category != currentCategory else { return }
         currentCategory = category
-        header.text = category.title
         for (c, button) in categoryButtons { button.tintColor = c == category ? .label : .secondaryLabel }
     }
 

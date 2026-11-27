@@ -116,6 +116,12 @@ The table is reviewed with each new emoji release.
 - The emoji-availability method (see "Which emoji show").
 - The internal storage format for counts and tones.
 
+## Changes from the device check (owner, 2026-11-27)
+
+- **No category title:** the header text is removed. The grid starts 10 pt from the top and its rows share the freed height. The highlighted bar symbol alone shows the current category.
+- **No edge fade:** iOS 26's default scroll-edge fade covered the top row, so it is turned off on every edge.
+- **The clock symbol** appears only when Frequently Used has emoji, so it is never shown while "Remember recent emoji" is off.
+
 ## Where the app parts go
 
 The companion app's home and settings screens (revisions plan, Tasks 6–7) are not built yet. They are built first, unchanged except as noted here.
