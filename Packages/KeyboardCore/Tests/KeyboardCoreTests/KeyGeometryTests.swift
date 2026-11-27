@@ -139,3 +139,21 @@ let secondRowKey = CGRect(x: 180, y: 56, width: 30, height: 39)
     let letterTop = frames.filter { $0.row == 0 }.map(\.frame.minX)
     #expect(f.filter { $0.row == 0 }.map(\.frame.minX) == letterTop)
 }
+
+// MARK: Acceptance — every page at every real keyboard width (iPhone, iPad 11"/13" both ways, floating)
+
+@Test(arguments: [(CGFloat(320), DeviceClass.phone, false), (402, .phone, false), (874, .phone, true),
+                  (834, .pad, false), (1210, .pad, true), (1032, .pad, false), (1376, .pad, true)])
+func everyPageFitsAtRealKeyboardWidths(width: CGFloat, device: DeviceClass, landscape: Bool) {
+    let metrics = KeyboardMetrics.standard(device: device, isLandscape: landscape)
+    let bounds = CGRect(x: 0, y: 0, width: width, height: metrics.height(rows: 5))
+    for page in Page.allCases {
+        let layout = ArmenianLayout.layout(for: page, options: .init(showsGlobe: device == .phone, showsDismiss: device == .pad))
+        var m = metrics
+        m.rowPitch = (bounds.height - m.topMargin - m.bottomMargin) / CGFloat(layout.rows.count)
+        let f = KeyGeometry.frames(for: layout, in: bounds.size, metrics: m, maxKeyHeight: metrics.rowPitch - metrics.gap)
+        #expect(f.count == layout.rows.flatMap(\.keys).count)
+        #expect(f.allSatisfy { bounds.contains($0.frame) && $0.frame.width > 10 })
+        for (i, a) in f.enumerated() { for b in f.dropFirst(i + 1) { #expect(!a.frame.intersects(b.frame)) } }
+    }
+}
