@@ -154,25 +154,55 @@ struct OnboardingView: View {
                 primaryButton("Continue", id: "walkthrough.continue") { step += 1 }
             }
 
-            HStack {
-                if step > 0 {
-                    Button("Back") { step -= 1 }.accessibilityIdentifier("walkthrough.back")
+            // One row when it fits; stacked at large text sizes.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    backLink
+                    Spacer()
+                    settingsLink
+                    skipLink.padding(.leading, 12)
                 }
-                Spacer()
-                if step == 1 || step == 2 {
-                    Button("Open Settings") { status.openSettings() }
-                }
-                if step == 2 {
-                    Button("Skip") { step += 1 }
-                        .padding(.leading, 12)
-                        .accessibilityIdentifier("walkthrough.skip")
+                VStack(spacing: 10) {
+                    settingsLink
+                    skipLink
+                    backLink
                 }
             }
             .font(.subheadline.weight(.medium))
             .frame(minHeight: 22)
         }
         .padding(.horizontal, 24)
+        .padding(.top, 10)
         .padding(.bottom, 12)
+        // Solid, with a short fade above: scrolled content slides under it cleanly and the fade hints at more.
+        .background(alignment: .top) {
+            LinearGradient(
+                colors: [Color(.systemBackground).opacity(0), Color(.systemBackground)],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: 28)
+            .offset(y: -28)
+            .allowsHitTesting(false)
+        }
+        .background(Color(.systemBackground))
+    }
+
+    @ViewBuilder private var backLink: some View {
+        if step > 0 {
+            Button("Back") { step -= 1 }.accessibilityIdentifier("walkthrough.back")
+        }
+    }
+
+    @ViewBuilder private var settingsLink: some View {
+        if step == 1 || step == 2 {
+            Button("Open Settings") { status.openSettings() }
+        }
+    }
+
+    @ViewBuilder private var skipLink: some View {
+        if step == 2 {
+            Button("Skip") { step += 1 }.accessibilityIdentifier("walkthrough.skip")
+        }
     }
 
     private func primaryButton(_ title: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {

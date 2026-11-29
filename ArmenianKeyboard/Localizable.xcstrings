@@ -1,42 +1,22 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "1. Tap Open Settings.": {
-      "localizations": {
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1. Սեղմեք «Բացել կարգավորումները»։"
-          }
-        }
-      }
-    },
-    "2. Tap Keyboards.": {
-      "localizations": {
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2. Սեղմեք «Keyboards»։"
-          }
-        }
-      }
-    },
-    "3. Turn on Armenian Phonetic.": {
-      "localizations": {
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3. Միացրեք «Armenian Phonetic»-ը։"
-          }
-        }
-      }
-    },
     "A phonetic Armenian keyboard for iPhone and iPad.": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
             "value": "Հայերեն հնչյունային ստեղնաշար iPhone-ի և iPad-ի համար։"
+          }
+        }
+      }
+    },
+    "About the warning": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Զգուշացման մասին"
           }
         }
       }
@@ -51,12 +31,12 @@
         }
       }
     },
-    "Allow Full Access (optional)": {
+    "Allow Full Access": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Լիարժեք հասանելիություն (ըստ ցանկության)"
+            "value": "Լիարժեք հասանելիություն"
           }
         }
       }
@@ -71,12 +51,12 @@
         }
       }
     },
-    "Armenian letters on the keys of the Latin letters they sound like, with haptic feedback.": {
+    "Armenian letters where they sound like their Latin twins.": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հայերեն տառերը համահունչ լատինական տառերի տեղերում՝ թրթռումով։"
+            "value": "Հայերեն տառերը համահունչ լատինական տառերի տեղում։"
           }
         }
       }
@@ -141,12 +121,32 @@
         }
       }
     },
+    "Digits on the top row, ? and ! close at hand.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Թվերը վերևի շարքում, ? և ! ձեռքի տակ։"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
             "value": "Պատրաստ"
+          }
+        }
+      }
+    },
+    "Feels right": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հարմար է"
           }
         }
       }
@@ -161,12 +161,22 @@
         }
       }
     },
-    "Full Access is needed only for vibration on key presses.": {
+    "Full Access not seen (optional)": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Լիարժեք հասանելիությունը պետք է միայն ստեղները սեղմելիս թրթռման համար։"
+            "value": "Լիարժեք հասանելիությունը դեռ չի նկատվել (ըստ ցանկության)"
+          }
+        }
+      }
+    },
+    "Full Access on": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Լիարժեք հասանելիությունը միացված է"
           }
         }
       }
@@ -187,6 +197,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Լիարժեք հասանելիություն — միացված էր վերջին օգտագործման ժամանակ"
+          }
+        }
+      }
+    },
+    "Haptics": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Թրթռում"
+          }
+        }
+      }
+    },
+    "Hold for more": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահեք՝ ավելին բացելու համար"
+          }
+        }
+      }
+    },
+    "Hold the globe key and choose Armenian Phonetic.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահեք գլոբուսի ստեղնը և ընտրեք «Armenian Phonetic»-ը։"
           }
         }
       }
@@ -241,22 +281,12 @@
         }
       }
     },
-    "Not seen yet — it ticks once you use the keyboard": {
+    "Nothing leaves your phone": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Դեռ չի նկատվել — կնշվի, երբ օգտագործեք ստեղնաշարը"
-          }
-        }
-      }
-    },
-    "Nothing you type leaves your phone. This keyboard never connects to the internet.": {
-      "localizations": {
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ձեր գրածը երբեք չի լքում հեռախոսը։ Այս ստեղնաշարը երբեք չի միանում ինտերնետին։"
+            "value": "Ոչինչ չի լքում ձեր հեռախոսը"
           }
         }
       }
@@ -281,6 +311,16 @@
         }
       }
     },
+    "Optional — only for vibration.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ըստ ցանկության — միայն թրթռման համար։"
+          }
+        }
+      }
+    },
     "Privacy": {
       "localizations": {
         "hy": {
@@ -297,6 +337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Հիշել վերջին էմոջիները"
+          }
+        }
+      }
+    },
+    "Roomy keys, haptics and an emoji page.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ընդարձակ ստեղներ, թրթռում և էմոջիների էջ։"
           }
         }
       }
@@ -351,12 +401,22 @@
         }
       }
     },
-    "Tap the field, then hold the globe key and choose Armenian Phonetic.": {
+    "Tap Keyboards": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Սեղմեք դաշտի վրա, ապա պահեք գլոբուսի ստեղնը և ընտրեք «Armenian Phonetic»-ը։"
+            "value": "Սեղմեք «Keyboards»"
+          }
+        }
+      }
+    },
+    "The keyboard never connects to the internet or stores what you type.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ստեղնաշարը երբեք չի միանում ինտերնետին և չի պահում ձեր գրածը։"
           }
         }
       }
@@ -367,6 +427,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Այս ստեղնաշարը երբեք չի միանում ինտերնետին և երբեք չի պահում այն, ինչ գրում եք, բացի ձեր վերջին էմոջիներից, որոնք պահվում են միայն այս հեռախոսում։"
+          }
+        }
+      }
+    },
+    "Three taps in Settings.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Երեք հպում կարգավորումներում։"
+          }
+        }
+      }
+    },
+    "Ticks once you use the keyboard": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կնշվի, երբ օգտագործեք ստեղնաշարը"
           }
         }
       }
@@ -387,6 +467,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Փորձեք այստեղ"
+          }
+        }
+      }
+    },
+    "Turn on Armenian Phonetic": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միացրեք «Armenian Phonetic»-ը"
+          }
+        }
+      }
+    },
+    "Type by sound": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գրեք ըստ հնչյունի"
           }
         }
       }
@@ -421,12 +521,32 @@
         }
       }
     },
-    "iOS shows a warning when you turn it on. The same warning appears for every keyboard.": {
+    "iOS lets keyboards vibrate only with Full Access.": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Միացնելիս iOS-ը ցույց է տալիս զգուշացում։ Նույն զգուշացումը հայտնվում է բոլոր ստեղնաշարերի համար։"
+            "value": "iOS-ը ստեղնաշարերին թույլ է տալիս թրթռալ միայն լիարժեք հասանելիությամբ։"
+          }
+        }
+      }
+    },
+    "iOS shows the same warning for every keyboard.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS-ը նույն զգուշացումը ցույց է տալիս բոլոր ստեղնաշարերի համար։"
+          }
+        }
+      }
+    },
+    "Ք on Q, Ո on O, Ե on E — no new layout to learn.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ք-ն Q-ի, Ո-ն O-ի, Ե-ն E-ի տեղում — նոր դասավորություն սովորելու կարիք չկա։"
           }
         }
       }

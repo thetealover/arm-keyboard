@@ -12,14 +12,19 @@ struct OnboardingPage<Hero: View, Title: View, Subtitle: View, Content: View>: V
             VStack(spacing: 18) {
                 hero.padding(.top, 20)
                 VStack(spacing: 8) {
+                    // At accessibility sizes long Armenian words would split mid-word: shrink to two lines instead.
                     title
                         .font(.largeTitle.bold())
                         .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                     subtitle
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.6)
                 }
                 content.padding(.top, 6)
             }

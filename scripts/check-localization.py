@@ -7,7 +7,8 @@ repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # `make` builds into .build/DerivedData; plain Xcode builds go to ~/Library/Developer/Xcode/DerivedData.
 patterns = [os.path.join(repo, ".build/DerivedData"),
             os.path.expanduser("~/Library/Developer/Xcode/DerivedData/ArmenianKeyboard-*")]
-suffix = "Build/Intermediates.noindex/ArmenianKeyboard.build/*/ArmenianKeyboard.build/Objects-normal/*/*.stringsdata"
+# Only the simulator build that `make l10n` has just made; a stale device build would still list old strings.
+suffix = "Build/Intermediates.noindex/ArmenianKeyboard.build/Debug-iphonesimulator/ArmenianKeyboard.build/Objects-normal/*/*.stringsdata"
 paths = next((found for base in patterns if (found := glob.glob(os.path.join(base, suffix)))), [])
 used = set()
 for path in paths:
