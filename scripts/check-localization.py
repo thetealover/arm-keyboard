@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compare the strings the app's SwiftUI code uses (from the last build's .stringsdata) with
-App/Localizable.xcstrings. Fails if a used string is missing or lacks an Armenian (hy) translation."""
+ArmenianKeyboard/Localizable.xcstrings. Fails if a used string is missing or lacks an Armenian (hy) translation."""
 import glob, json, os, sys
 
 repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +13,7 @@ used = set()
 for path in paths:
     for entries in json.load(open(path)).get("tables", {}).values():
         used.update(e["key"] for e in entries)
-catalog = json.load(open(os.path.join(repo, "App/Localizable.xcstrings")))["strings"]
+catalog = json.load(open(os.path.join(repo, "ArmenianKeyboard/Localizable.xcstrings")))["strings"]
 missing = sorted(used - set(catalog))
 untranslated = sorted(k for k in used & set(catalog)
                       if catalog[k].get("localizations", {}).get("hy", {}).get("stringUnit", {}).get("state") != "translated")

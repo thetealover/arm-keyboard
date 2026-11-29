@@ -19,18 +19,18 @@ targets:
   ArmenianKeyboard:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [ArmenianKeyboard]
     dependencies:
       - target: KeyboardExtension
         embed: true
       - package: KeyboardCore
     entitlements:
-      path: App/App.entitlements
+      path: ArmenianKeyboard/ArmenianKeyboard.entitlements
       properties:
         com.apple.security.application-groups:
           - group.dev.armphonetic.k1b9daa00
     info:
-      path: App/Info.plist
+      path: ArmenianKeyboard/Info.plist
       properties:
         CFBundleDisplayName: Armenian Phonetic
         UILaunchScreen: {}
@@ -52,11 +52,11 @@ targets:
   KeyboardExtension:
     type: app-extension
     platform: iOS
-    sources: [Keyboard]
+    sources: [KeyboardExtension]
     dependencies:
       - package: KeyboardCore
     entitlements:
-      path: Keyboard/Keyboard.entitlements
+      path: KeyboardExtension/KeyboardExtension.entitlements
       properties:
         com.apple.security.application-groups:
           - group.dev.armphonetic.k1b9daa00
@@ -64,15 +64,15 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.armphonetic.k1b9daa00.keyboard
         PRODUCT_NAME: KeyboardExtension
-        INFOPLIST_FILE: Keyboard/Info.plist
+        INFOPLIST_FILE: KeyboardExtension/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Armenian Phonetic
         GENERATE_INFOPLIST_FILE: NO
   KeyboardExtensionTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Keyboard/KeyboardView.swift
-      - KeyboardRenderTests
+      - KeyboardExtension/KeyboardView.swift
+      - KeyboardExtensionTests
     dependencies:
       - package: KeyboardCore
     settings:

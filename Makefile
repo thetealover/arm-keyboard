@@ -11,7 +11,7 @@ XCB       := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $
 DEVICE    ?= $(shell python3 -I scripts/device-udid.py)
 DEVICE_APP = $(DERIVED)/Build/Products/Debug-iphoneos/ArmenianKeyboard.app
 
-.PHONY: help generate test test-core test-sim build device l10n lint format
+.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle
 
 help: ## List the targets
 	@grep -E "^[a-z0-9-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/"
@@ -43,6 +43,9 @@ device: generate ## Build and install on the paired iPhone (cable or Wi-Fi); DEV
 	@$(XCB) build -destination "id=$(DEVICE)" -allowProvisioningUpdates > $(LOGS)/device.log 2>&1 || { grep -E "error:" $(LOGS)/device.log | head -20; exit 1; }
 	@xcrun devicectl device install app --device $(DEVICE) $(DEVICE_APP) 2>&1 | grep -E "App installed|rror" 
 	@echo "Installed. Switch keyboards with the globe key to load the new build."
+
+check-bundle: build ## The built app carries the keyboard extension with the right identifiers
+	@python3 -I scripts/check-bundle.py $(DERIVED)/Build/Products/Debug-iphonesimulator/ArmenianKeyboard.app
 
 l10n: build ## Every app string has an Armenian translation
 	@python3 -I scripts/check-localization.py

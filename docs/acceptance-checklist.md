@@ -2,7 +2,7 @@
 
 Covers every behaviour in `docs/superpowers/specs/2026-11-27-armenian-keyboard-design.md`, `…-keyboard-revisions-design.md` and `…-emoji-page-design.md`, plus the Review Focus items of all three plans.
 
-Columns: **T** automated tests (`scripts/test-all.sh`, and Xcode tests on the iOS simulator), **S** simulator render or screen check, **D-off** iPhone 15 Pro with Full Access off, **D-on** with Full Access on. `✓` = passed, `·` = not applicable, blank = to run, `✗` = failed.
+Columns: **T** automated tests (`make test`: core package and simulator tests), **S** simulator render or screen check, **D-off** iPhone 15 Pro with Full Access off, **D-on** with Full Access on. `✓` = passed, `·` = not applicable, blank = to run, `✗` = failed.
 
 ## Layout
 
