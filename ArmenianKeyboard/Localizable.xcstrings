@@ -401,6 +401,16 @@
         }
       }
     },
+    "Step %lld of %lld": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Քայլ %1$lld՝ %2$lld-ից"
+          }
+        }
+      }
+    },
     "Tap Keyboards": {
       "localizations": {
         "hy": {

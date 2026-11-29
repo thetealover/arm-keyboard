@@ -37,7 +37,7 @@ for old in "$out/$prefix"step*.png; do [ -e "$old" ] && rm -f "$old"; done
 [ -d "$result" ] && rm -r "$result"
 
 status=0
-TEST_RUNNER_WALKTHROUGH_LANG="$lang" xcodebuild -project ArmenianKeyboard.xcodeproj -scheme ArmenianKeyboard \
+TEST_RUNNER_WALKTHROUGH_LANG="$lang" xcodebuild -project ArmenianKeyboard.xcodeproj -scheme Walkthrough \
     -derivedDataPath .build/DerivedData test -destination "platform=iOS Simulator,name=$sim" \
     -only-testing:ArmenianKeyboardUITests -resultBundlePath "$result" > "$logs/walkthrough.log" 2>&1 || status=$?
 if [ "$status" -ne 0 ]; then

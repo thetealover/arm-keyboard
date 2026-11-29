@@ -10,6 +10,8 @@ struct OnboardingView: View {
     @State private var step = 0
     @State private var tryText = ""
     @FocusState private var fieldFocused: Bool
+    /// VoiceOver moves to the new step's title after Continue, Back, Skip or a swipe.
+    @AccessibilityFocusState private var focusedTitle: Int?
     @Environment(\.scenePhase) private var scenePhase
 
     private static let lastStep = 3
@@ -34,7 +36,10 @@ struct OnboardingView: View {
             .ignoresSafeArea()
         )
         .onChange(of: scenePhase) { if scenePhase == .active { status.refresh() } }
-        .onChange(of: step) { fieldFocused = step == Self.lastStep }
+        .onChange(of: step) {
+            fieldFocused = step == Self.lastStep
+            focusedTitle = step
+        }
         .animation(.easeInOut(duration: 0.25), value: fieldFocused)
     }
 
@@ -45,6 +50,7 @@ struct OnboardingView: View {
             TypingDemo().padding(.horizontal, -4)
         } title: {
             Text("Armenian Phonetic").accessibilityIdentifier("walkthrough.welcome")
+                .accessibilityFocused($focusedTitle, equals: 0)
         } subtitle: {
             Text("Armenian letters where they sound like their Latin twins.")
         } content: {
@@ -67,6 +73,7 @@ struct OnboardingView: View {
             Hero(symbol: "keyboard.badge.ellipsis")
         } title: {
             Text("Add the keyboard").accessibilityIdentifier("walkthrough.add")
+                .accessibilityFocused($focusedTitle, equals: 1)
         } subtitle: {
             Text("Three taps in Settings.")
         } content: {
@@ -88,6 +95,7 @@ struct OnboardingView: View {
             Hero(symbol: "lock.shield")
         } title: {
             Text("Allow Full Access").accessibilityIdentifier("walkthrough.access")
+                .accessibilityFocused($focusedTitle, equals: 2)
         } subtitle: {
             Text("Optional — only for vibration.")
         } content: {
@@ -111,6 +119,7 @@ struct OnboardingView: View {
             if !fieldFocused { Hero(symbol: "text.cursor").transition(.opacity.combined(with: .scale)) }
         } title: {
             Text("Try it").accessibilityIdentifier("walkthrough.try")
+                .accessibilityFocused($focusedTitle, equals: 3)
         } subtitle: {
             Text("Hold the globe key and choose Armenian Phonetic.")
         } content: {
@@ -143,7 +152,9 @@ struct OnboardingView: View {
                 }
             }
             .animation(.spring(duration: 0.3), value: step)
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Step \(step + 1) of \(Self.lastStep + 1)"))
+            .accessibilityIdentifier("walkthrough.progress")
 
             if step == Self.lastStep {
                 primaryButton("Done", id: "walkthrough.done") {
@@ -162,11 +173,13 @@ struct OnboardingView: View {
                     settingsLink
                     skipLink.padding(.leading, 12)
                 }
+                // VoiceOver reads these in the one-row order (Back, Open Settings, Skip).
                 VStack(spacing: 10) {
-                    settingsLink
-                    skipLink
-                    backLink
+                    settingsLink.accessibilitySortPriority(2)
+                    skipLink.accessibilitySortPriority(1)
+                    backLink.accessibilitySortPriority(3)
                 }
+                .accessibilityElement(children: .contain)
             }
             .font(.subheadline.weight(.medium))
             .frame(minHeight: 22)

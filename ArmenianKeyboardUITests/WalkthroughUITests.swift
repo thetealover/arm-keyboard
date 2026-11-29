@@ -60,6 +60,12 @@ final class WalkthroughUITests: XCTestCase {
         XCTAssertEqual(app.buttons["walkthrough.back"].exists, index > 0, "Back on step \(index)", line: line)
         XCTAssertEqual(app.buttons["walkthrough.skip"].exists, index == 2, "Skip on step \(index)", line: line)
         XCTAssertEqual(app.buttons["walkthrough.done"].exists, index == 3, "Done on step \(index)", line: line)
+        // VoiceOver reads the dots as "Step 2 of 4".
+        let progress = app.descendants(matching: .any)["walkthrough.progress"]
+        XCTAssertTrue(progress.exists, "progress on step \(index)", line: line)
+        XCTAssertTrue(
+            progress.label.contains("\(index + 1)") && progress.label.contains("4"),
+            "progress reads \"\(progress.label)\" on step \(index)", line: line)
     }
 
     private func attachScreenshot(of app: XCUIApplication, named name: String) {

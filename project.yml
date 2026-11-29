@@ -102,4 +102,13 @@ schemes:
     run:
       config: Debug
     test:
-      targets: [KeyboardExtensionTests, ArmenianKeyboardUITests]
+      targets: [KeyboardExtensionTests]
+  # The walkthrough UI test needs a fresh install (onboarding not done), which `make walkthrough-shots` makes;
+  # its own scheme keeps it out of Cmd-U on the app scheme.
+  Walkthrough:
+    build:
+      targets:
+        ArmenianKeyboard: all
+        KeyboardExtension: all
+    test:
+      targets: [ArmenianKeyboardUITests]
