@@ -1,141 +1,188 @@
-import KeyboardCore
 import SwiftUI
 
-/// First-launch walkthrough: what it is, add the keyboard, Full Access (optional), try it.
+/// First-launch walkthrough (also opened from Home as "Show setup guide"): what the keyboard is, adding it,
+/// Full Access (optional), and trying it. Swipe or use the buttons; Done finishes onboarding.
 struct OnboardingView: View {
     var onFinish: () -> Void
 
-    @State private var step = 0
     @Environment(AppSettings.self) private var settings
     private var status: SetupStatus { settings.status }
+    @State private var step = 0
     @State private var tryText = ""
     @FocusState private var fieldFocused: Bool
     @Environment(\.scenePhase) private var scenePhase
 
-    private let lastStep = 3
+    private static let lastStep = 3
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    switch step {
-                    case 0: welcome
-                    case 1: addKeyboard
-                    case 2: fullAccess
-                    default: tryIt
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(24)
+            TabView(selection: $step) {
+                welcome.tag(0)
+                addKeyboard.tag(1)
+                fullAccess.tag(2)
+                tryIt.tag(3)
             }
-            controls
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .animation(.easeInOut, value: step)
+            bottomBar
         }
+        .background(
+            LinearGradient(
+                colors: [Color.apricot.opacity(0.10), Color(.systemBackground)],
+                startPoint: .top, endPoint: .center
+            )
+            .ignoresSafeArea()
+        )
         .onChange(of: scenePhase) { if scenePhase == .active { status.refresh() } }
-        .onChange(of: step) { fieldFocused = step == lastStep }
+        .onChange(of: step) { fieldFocused = step == Self.lastStep }
+        .animation(.easeInOut(duration: 0.25), value: fieldFocused)
     }
 
     // MARK: Steps
 
     private var welcome: some View {
-        Group {
-            Text("Armenian Phonetic").font(.largeTitle.bold())
-            Text("Armenian letters on the keys of the Latin letters they sound like, with haptic feedback.")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-            LayoutPreview()
+        OnboardingPage {
+            TypingDemo().padding(.horizontal, -4)
+        } title: {
+            Text("Armenian Phonetic").accessibilityIdentifier("walkthrough.welcome")
+        } subtitle: {
+            Text("Armenian letters where they sound like their Latin twins.")
+        } content: {
+            VStack(alignment: .leading, spacing: 14) {
+                FeatureRow(
+                    symbol: "character.cursor.ibeam", title: "Type by sound",
+                    detail: "Ք on Q, Ո on O, Ե on E — no new layout to learn.")
+                FeatureRow(
+                    symbol: "hand.tap", title: "Hold for more",
+                    detail: "Digits on the top row, ? and ! close at hand.")
+                FeatureRow(
+                    symbol: "iphone.radiowaves.left.and.right", title: "Feels right",
+                    detail: "Roomy keys, haptics and an emoji page.")
+            }
         }
     }
 
     private var addKeyboard: some View {
-        Group {
-            Text("Add the keyboard").font(.title.bold())
-            VStack(alignment: .leading, spacing: 8) {
-                Text("1. Tap Open Settings.")
-                Text("2. Tap Keyboards.")
-                Text("3. Turn on Armenian Phonetic.")
+        OnboardingPage {
+            Hero(symbol: "keyboard.badge.ellipsis")
+        } title: {
+            Text("Add the keyboard").accessibilityIdentifier("walkthrough.add")
+        } subtitle: {
+            Text("Three taps in Settings.")
+        } content: {
+            VStack(spacing: 12) {
+                StepCard(number: 1, text: "Open Settings")
+                StepCard(number: 2, text: "Tap Keyboards")
+                StepCard(number: 3, text: "Turn on Armenian Phonetic")
+                StatusPill(
+                    isDone: status.keyboardEnabled, doneText: "Keyboard added",
+                    todoText: "Ticks once you use the keyboard"
+                )
+                .padding(.top, 6)
             }
-            .font(.body)
-            openSettings
-            check(
-                status.keyboardEnabled, done: "Keyboard added",
-                todo: "Not seen yet — it ticks once you use the keyboard")
         }
     }
 
     private var fullAccess: some View {
-        Group {
-            Text("Allow Full Access (optional)").font(.title.bold())
-            Label(
-                "Full Access is needed only for vibration on key presses.",
-                systemImage: "iphone.radiowaves.left.and.right")
-            Label(
-                "Nothing you type leaves your phone. This keyboard never connects to the internet.",
-                systemImage: "lock.shield")
-            Label(
-                "iOS shows a warning when you turn it on. The same warning appears for every keyboard.",
-                systemImage: "exclamationmark.triangle")
-            openSettings
+        OnboardingPage {
+            Hero(symbol: "lock.shield")
+        } title: {
+            Text("Allow Full Access").accessibilityIdentifier("walkthrough.access")
+        } subtitle: {
+            Text("Optional — only for vibration.")
+        } content: {
+            VStack(alignment: .leading, spacing: 18) {
+                FeatureRow(
+                    symbol: "iphone.radiowaves.left.and.right", title: "Haptics",
+                    detail: "iOS lets keyboards vibrate only with Full Access.")
+                FeatureRow(
+                    symbol: "wifi.slash", title: "Nothing leaves your phone",
+                    detail: "The keyboard never connects to the internet or stores what you type.")
+                FeatureRow(
+                    symbol: "exclamationmark.triangle", title: "About the warning",
+                    detail: "iOS shows the same warning for every keyboard.")
+            }
         }
     }
 
     private var tryIt: some View {
-        Group {
-            Text("Try it").font(.title.bold())
-            Text("Tap the field, then hold the globe key and choose Armenian Phonetic.")
-            TextField("Type here", text: $tryText, axis: .vertical)
-                .lineLimit(3...6)
-                .textFieldStyle(.roundedBorder)
-                .focused($fieldFocused)
-                .onChange(of: tryText) { status.refresh() }
-            check(
-                status.keyboardEnabled, done: "Keyboard added",
-                todo: "Not seen yet — it ticks once you use the keyboard")
-            check(status.fullAccessSeen, done: "Full Access — on when last used", todo: "Full Access — not seen yet")
-        }
-    }
-
-    // MARK: Pieces
-
-    private var openSettings: some View {
-        Button {
-            status.openSettings()
-        } label: {
-            Label("Open Settings", systemImage: "gearshape").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.large)
-    }
-
-    private func check(_ done: Bool, done doneText: LocalizedStringKey, todo: LocalizedStringKey) -> some View {
-        Label {
-            Text(done ? doneText : todo)
-        } icon: {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle.dashed")
-                .foregroundStyle(done ? .green : .secondary)
-        }
-    }
-
-    private var controls: some View {
-        HStack {
-            if step > 0 {
-                Button("Back") { step -= 1 }
+        OnboardingPage {
+            // While typing, the keyboard takes half the screen: drop the hero so the field and ticks stay visible.
+            if !fieldFocused { Hero(symbol: "text.cursor").transition(.opacity.combined(with: .scale)) }
+        } title: {
+            Text("Try it").accessibilityIdentifier("walkthrough.try")
+        } subtitle: {
+            Text("Hold the globe key and choose Armenian Phonetic.")
+        } content: {
+            VStack(spacing: 12) {
+                TextField("Type here", text: $tryText, axis: .vertical)
+                    .lineLimit(3...5)
+                    .padding(14)
+                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                    .focused($fieldFocused)
+                    .onChange(of: tryText) { status.refresh() }
+                StatusPill(
+                    isDone: status.keyboardEnabled, doneText: "Keyboard added",
+                    todoText: "Ticks once you use the keyboard")
+                StatusPill(
+                    isDone: status.fullAccessSeen, doneText: "Full Access on",
+                    todoText: "Full Access not seen (optional)")
             }
-            Spacer()
-            if step == 2 {
-                Button("Skip") { step += 1 }
+        }
+    }
+
+    // MARK: Bottom bar
+
+    private var bottomBar: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 8) {
+                ForEach(0...Self.lastStep, id: \.self) { index in
+                    Capsule()
+                        .fill(index == step ? Color.apricot : Color(.tertiaryLabel))
+                        .frame(width: index == step ? 22 : 8, height: 8)
+                }
             }
-            if step < lastStep {
-                Button("Continue") { step += 1 }.buttonStyle(.borderedProminent)
-            } else {
-                Button("Done") {
+            .animation(.spring(duration: 0.3), value: step)
+            .accessibilityHidden(true)
+
+            if step == Self.lastStep {
+                primaryButton("Done", id: "walkthrough.done") {
                     settings.onboardingCompleted = true
                     onFinish()
                 }
-                .buttonStyle(.borderedProminent)
+            } else {
+                primaryButton("Continue", id: "walkthrough.continue") { step += 1 }
             }
+
+            HStack {
+                if step > 0 {
+                    Button("Back") { step -= 1 }.accessibilityIdentifier("walkthrough.back")
+                }
+                Spacer()
+                if step == 1 || step == 2 {
+                    Button("Open Settings") { status.openSettings() }
+                }
+                if step == 2 {
+                    Button("Skip") { step += 1 }
+                        .padding(.leading, 12)
+                        .accessibilityIdentifier("walkthrough.skip")
+                }
+            }
+            .font(.subheadline.weight(.medium))
+            .frame(minHeight: 22)
         }
-        .controlSize(.large)
         .padding(.horizontal, 24)
-        .padding(.vertical, 12)
+        .padding(.bottom, 12)
+    }
+
+    private func primaryButton(_ title: LocalizedStringKey, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 54)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.roundedRectangle(radius: 16))
+        .accessibilityIdentifier(id)
     }
 }

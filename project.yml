@@ -82,6 +82,17 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).keyboardtests
         GENERATE_INFOPLIST_FILE: YES
+  ArmenianKeyboardUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ArmenianKeyboardUITests]
+    dependencies:
+      - target: ArmenianKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ArmenianKeyboard
 schemes:
   ArmenianKeyboard:
     build:
@@ -91,4 +102,4 @@ schemes:
     run:
       config: Debug
     test:
-      targets: [KeyboardExtensionTests]
+      targets: [KeyboardExtensionTests, ArmenianKeyboardUITests]
