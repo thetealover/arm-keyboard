@@ -2,6 +2,7 @@ import Foundation
 
 /// The keyboard's behaviour against one host text field: typing, auto-capitalisation, pages and the emoji
 /// page's memory. Views report key actions here; the controller only draws and performs `SystemRequest`s.
+@MainActor
 public struct KeyboardSession {
     private let proxy: TextProxy
     private var engine = TypingEngine()

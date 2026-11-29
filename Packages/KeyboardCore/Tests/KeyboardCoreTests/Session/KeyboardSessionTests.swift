@@ -2,11 +2,12 @@ import Testing
 
 @testable import KeyboardCore
 
+@MainActor
 private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
     KeyboardSession(proxy: proxy, settings: SharedSettings(defaults: nil))
 }
 
-@Test func capitalisesAtFieldStartAndAfterArmenianFullStop() {
+@MainActor @Test func capitalisesAtFieldStartAndAfterArmenianFullStop() {
     let proxy = FakeTextProxy()
     var s = session(proxy)
     s.textDidChange()
@@ -19,19 +20,19 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
     _ = s.perform(.letter(Letter("ո")), at: 4)
     #expect(proxy.text == "Բա։ Ո")
 }
-@Test func systemKeysReachTheControllerAndTypeNothing() {
+@MainActor @Test func systemKeysReachTheControllerAndTypeNothing() {
     let proxy = FakeTextProxy()
     var s = session(proxy)
     #expect(s.perform(.nextKeyboard, at: 0) == [.advanceToNextKeyboard])
     #expect(s.perform(.dismissKeyboard, at: 0) == [.dismissKeyboard])
     #expect(proxy.text.isEmpty)
 }
-@Test func returnLabelFollowsTheField() {
+@MainActor @Test func returnLabelFollowsTheField() {
     let proxy = FakeTextProxy()
     proxy.returnKind = .send
     #expect(session(proxy).returnLabel == "Ուղարկել")
 }
-@Test func noAutoCapitalInUsernameFields() {
+@MainActor @Test func noAutoCapitalInUsernameFields() {
     let proxy = FakeTextProxy()
     proxy.capitalization = .none
     var s = session(proxy)
@@ -39,7 +40,7 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
     _ = s.perform(.letter(Letter("ա")), at: 0)
     #expect(proxy.text == "ա")
 }
-@Test func emojiPickInsertsAndIsRememberedForTheSession() {
+@MainActor @Test func emojiPickInsertsAndIsRememberedForTheSession() {
     let proxy = FakeTextProxy()
     var s = session(proxy)
     _ = s.perform(.emojiKeyboard, at: 0)
@@ -49,7 +50,7 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
     _ = s.perform(.switchPage(.letters), at: 1)
     #expect(!s.state.showsEmoji)
 }
-@Test func deleteAndCursorReachTheProxy() {
+@MainActor @Test func deleteAndCursorReachTheProxy() {
     let proxy = FakeTextProxy()
     proxy.text = "աբ"
     var s = session(proxy)

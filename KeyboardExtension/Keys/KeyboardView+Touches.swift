@@ -113,10 +113,13 @@ extension KeyboardView {
     func scheduleHold(for id: Int) {
         holdTimers[id]?.invalidate()
         let timer = Timer(timeInterval: Self.holdDelay, repeats: false) { [weak self] _ in
-            guard let self else { return }
-            self.holdTimers[id] = nil
-            // The tracker ignores the call unless this touch is still active on a key that cares.
-            self.apply(self.tracker.heldLongEnough(id), touchID: id, x: self.lastX(of: id))
+            // Timers added to RunLoop.main fire on the main thread.
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.holdTimers[id] = nil
+                // The tracker ignores the call unless this touch is still active on a key that cares.
+                self.apply(self.tracker.heldLongEnough(id), touchID: id, x: self.lastX(of: id))
+            }
         }
         RunLoop.main.add(timer, forMode: .common)
         holdTimers[id] = timer
@@ -145,10 +148,13 @@ extension KeyboardView {
 
     func scheduleDeleteTick(after delay: TimeInterval) {
         let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
-            guard let self, self.deleteTouchID != nil else { return }
-            self.delegate?.keyboardViewDidRepeatDelete(self)
-            let held = CACurrentMediaTime() - self.deleteStart
-            self.scheduleDeleteTick(after: DeleteRepeat.interval(heldFor: held))
+            // Timers added to RunLoop.main fire on the main thread.
+            MainActor.assumeIsolated {
+                guard let self, self.deleteTouchID != nil else { return }
+                self.delegate?.keyboardViewDidRepeatDelete(self)
+                let held = CACurrentMediaTime() - self.deleteStart
+                self.scheduleDeleteTick(after: DeleteRepeat.interval(heldFor: held))
+            }
         }
         RunLoop.main.add(timer, forMode: .common)
         deleteTimer = timer

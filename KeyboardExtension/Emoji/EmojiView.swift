@@ -1,6 +1,7 @@
 import KeyboardCore
 import UIKit
 
+@MainActor
 protocol EmojiViewDelegate: AnyObject {
     func emojiView(_ view: EmojiView, didPick text: String, base: String)
     func emojiView(_ view: EmojiView, didChooseTone tone: SkinTone, for base: String)
@@ -186,10 +187,13 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
     private func scheduleDelete(after delay: TimeInterval) {
         deleteTimer?.invalidate()
         let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
-            guard let self else { return }
-            self.delegate?.emojiViewDidPress(self)
-            self.delegate?.emojiViewDidDelete(self)
-            self.scheduleDelete(after: DeleteRepeat.interval(heldFor: CACurrentMediaTime() - self.deleteStart))
+            // Timers added to RunLoop.main fire on the main thread.
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.delegate?.emojiViewDidPress(self)
+                self.delegate?.emojiViewDidDelete(self)
+                self.scheduleDelete(after: DeleteRepeat.interval(heldFor: CACurrentMediaTime() - self.deleteStart))
+            }
         }
         RunLoop.main.add(timer, forMode: .common)
         deleteTimer = timer

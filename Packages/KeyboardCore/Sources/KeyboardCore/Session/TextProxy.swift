@@ -1,5 +1,6 @@
 /// The host app's text field, as the keyboard sees it. The extension adapts iOS's `UITextDocumentProxy`;
-/// tests use a fake.
+/// tests use a fake. Main-actor isolated because iOS only lets the keyboard touch the field from the main thread.
+@MainActor
 public protocol TextProxy: AnyObject {
     /// Text before the cursor; nil when the host gives none (secure fields, some web views).
     var textBeforeCursor: String? { get }

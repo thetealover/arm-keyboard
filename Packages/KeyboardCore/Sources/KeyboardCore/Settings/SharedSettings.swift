@@ -2,6 +2,8 @@ import Foundation
 
 /// Settings shared between the app and the keyboard extension through an App Group.
 /// With no readable store (`defaults == nil`) every getter returns its default and every write is a no-op.
+// `@unchecked`: the only stored property is a `UserDefaults`, which Apple documents as thread-safe but the
+// SDK does not mark `Sendable` (checked under Swift 6 on the iOS 27.2 SDK).
 public struct SharedSettings: @unchecked Sendable {
     /// The App Group, from the running bundle's `AppGroupIdentifier` Info.plist key (set from
     /// Config/Identifiers.xcconfig). nil where there is none, e.g. in unit tests.

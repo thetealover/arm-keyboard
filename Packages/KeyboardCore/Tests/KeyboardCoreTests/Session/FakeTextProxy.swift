@@ -1,6 +1,7 @@
 @testable import KeyboardCore
 
 /// A host text field for tests: the whole text is "before the cursor".
+@MainActor
 final class FakeTextProxy: TextProxy {
     var text = ""
     var capitalization: CapitalizationMode = .sentences

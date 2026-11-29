@@ -2,6 +2,7 @@ import KeyboardCore
 import UIKit
 
 /// Haptics and click sound. Haptics need Full Access; without it the generator is never created or touched.
+@MainActor
 final class Feedback {
     private let settings: SharedSettings
     private let hasFullAccess: () -> Bool

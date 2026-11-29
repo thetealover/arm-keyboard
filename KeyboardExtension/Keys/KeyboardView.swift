@@ -1,6 +1,7 @@
 import KeyboardCore
 import UIKit
 
+@MainActor
 protocol KeyboardViewDelegate: AnyObject {
     func keyboardView(_ view: KeyboardView, didCommit key: Key)
     func keyboardView(_ view: KeyboardView, didPress key: Key)  // touch-down, for feedback
