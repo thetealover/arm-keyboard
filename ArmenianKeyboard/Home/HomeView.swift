@@ -17,6 +17,7 @@ struct HomeView: View {
                             .foregroundStyle(.tint)
                         Text("Armenian Phonetic")
                             .font(.title2.bold())
+                            .accessibilityIdentifier("home.title")
                         Text("A phonetic Armenian keyboard for iPhone and iPad.")
                             .foregroundStyle(.secondary)
                     }

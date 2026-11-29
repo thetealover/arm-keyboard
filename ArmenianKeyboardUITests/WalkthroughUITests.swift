@@ -38,7 +38,8 @@ final class WalkthroughUITests: XCTestCase {
         app.buttons["walkthrough.continue"].tap()
         assertOnStep(3, app)
         app.buttons["walkthrough.done"].tap()
-        XCTAssertTrue(app.buttons["home.keyboardSettings"].waitForExistence(timeout: 5), "Home after Done")
+        // The title, not a button: at accessibility sizes Home's buttons start below the screen.
+        XCTAssertTrue(app.staticTexts["home.title"].waitForExistence(timeout: 5), "Home after Done")
         attachScreenshot(of: app, named: "step4-home")
     }
 
@@ -55,7 +56,9 @@ final class WalkthroughUITests: XCTestCase {
         let titles = ["walkthrough.welcome", "walkthrough.add", "walkthrough.access", "walkthrough.try"]
         let title = app.staticTexts[titles[index]]
         XCTAssertTrue(title.waitForExistence(timeout: 5), "title of step \(index)", line: line)
-        let onScreen = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: title)
+        // On Try it the focused field and the keyboard can push the title off a small screen at large text sizes.
+        let visible = index == 3 ? app.descendants(matching: .any)["walkthrough.field"].firstMatch : title
+        let onScreen = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: visible)
         wait(for: [onScreen], timeout: 5)
         XCTAssertEqual(app.buttons["walkthrough.back"].exists, index > 0, "Back on step \(index)", line: line)
         XCTAssertEqual(app.buttons["walkthrough.skip"].exists, index == 2, "Skip on step \(index)", line: line)

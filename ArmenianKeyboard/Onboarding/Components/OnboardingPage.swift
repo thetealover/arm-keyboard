@@ -19,12 +19,11 @@ struct OnboardingPage<Hero: View, Title: View, Subtitle: View, Content: View>: V
                         .lineLimit(2)
                         .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
+                    // Wraps freely: its words are short enough not to split, and the page scrolls.
                     subtitle
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.6)
                 }
                 content.padding(.top, 6)
             }

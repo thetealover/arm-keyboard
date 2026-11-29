@@ -129,6 +129,7 @@ struct OnboardingView: View {
                     .padding(14)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
                     .focused($fieldFocused)
+                    .accessibilityIdentifier("walkthrough.field")
                     .onChange(of: tryText) { status.refresh() }
                 StatusPill(
                     isDone: status.keyboardEnabled, doneText: "Keyboard added",
@@ -182,6 +183,8 @@ struct OnboardingView: View {
                 .accessibilityElement(children: .contain)
             }
             .font(.subheadline.weight(.medium))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)  // shrink rather than cut "Open Settings" short at accessibility sizes
             .frame(minHeight: 22)
         }
         .padding(.horizontal, 24)
@@ -222,6 +225,8 @@ struct OnboardingView: View {
         Button(action: action) {
             Text(title)
                 .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)  // one word: shrink rather than split it at accessibility sizes
                 .frame(maxWidth: .infinity, minHeight: 54)
         }
         .buttonStyle(.borderedProminent)
