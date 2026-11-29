@@ -5,8 +5,12 @@ public struct TouchTracker {
     public init() {}
 
     public enum Output: Equatable, Sendable {
-        case highlight(Key?), commit(Key)
-        case showAlternates(Key, [KeyAction]), selectAlternate(Int?), commitAlternate(KeyAction), hideAlternates
+        case highlight(Key?)
+        case commit(Key)
+        case showAlternates(Key, [KeyAction])
+        case selectAlternate(Int?)
+        case commitAlternate(KeyAction)
+        case hideAlternates
         case beginCursorDrag, endCursorDrag
         /// A hold typed this action; the view shows it in the pop-up until the highlight clears.
         case showHeldOutput(KeyAction)
@@ -124,7 +128,9 @@ public struct TouchTracker {
         highlightOwner = nil
         guard !all.isEmpty else { return [] }
         var out: [Output] = []
-        if all.contains(where: { if case .alternates = $0.mode { true } else { false } }) { out.append(.hideAlternates) }
+        if all.contains(where: { if case .alternates = $0.mode { true } else { false } }) {
+            out.append(.hideAlternates)
+        }
         if all.contains(where: { $0.mode == .cursorDrag }) { out.append(.endCursorDrag) }
         return out + [.highlight(nil)]
     }

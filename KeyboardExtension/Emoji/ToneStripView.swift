@@ -1,5 +1,5 @@
-import UIKit
 import KeyboardCore
+import UIKit
 
 /// The six forms of one emoji (default + five tones) above the pressed emoji; sliding selects one.
 final class ToneStripView: UIView {
@@ -24,7 +24,7 @@ final class ToneStripView: UIView {
         layer.shadowOpacity = 0.25
         layer.shadowRadius = 3
         layer.shadowOffset = CGSize(width: 0, height: 1)
-        labels.forEach { $0.removeFromSuperview() }
+        for label in labels { label.removeFromSuperview() }
         labels = SkinTone.allCases.enumerated().map { index, tone in
             let label = UILabel()
             label.text = emoji.text(in: tone)
@@ -42,9 +42,13 @@ final class ToneStripView: UIView {
 
     /// Selects the form nearest the finger while it is over the strip (or within 12 pt of it).
     func select(at point: CGPoint) {
-        guard !isHidden, frame.insetBy(dx: 0, dy: -12).contains(point) else { setSelected(nil); return }
+        guard !isHidden, frame.insetBy(dx: 0, dy: -12).contains(point) else {
+            setSelected(nil)
+            return
+        }
         func distance(_ r: CGRect) -> CGFloat {
-            let dx = max(r.minX - point.x, 0, point.x - r.maxX), dy = max(r.minY - point.y, 0, point.y - r.maxY)
+            let dx = max(r.minX - point.x, 0, point.x - r.maxX)
+            let dy = max(r.minY - point.y, 0, point.y - r.maxY)
             return dx * dx + dy * dy
         }
         setSelected(cells.indices.min { distance(cells[$0]) < distance(cells[$1]) })

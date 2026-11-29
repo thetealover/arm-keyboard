@@ -1,4 +1,5 @@
 import Testing
+
 @testable import KeyboardCore
 
 let opts = LayoutOptions(showsGlobe: false, showsDismiss: false)
@@ -32,10 +33,10 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 @Test func lettersPageMatchesReference() {
     let rows = ArmenianLayout.layout(for: .letters, options: opts).rows
     #expect(rows.count == 5)
-    #expect(lowers(rows[0]) == ["է","թ","փ","ձ","ջ","և","ր","չ","ճ","ժ","շ"])
-    #expect(lowers(rows[1]) == ["ք","ո","ե","ռ","տ","ը","ու","ի","օ","պ","խ"])
-    #expect(outputs(rows[2]) == ["ա","ս","դ","ֆ","գ","հ","յ","կ","լ",",","։"])
-    #expect(lowers(rows[3]) == ["զ","ղ","ց","վ","բ","ն","մ","ծ"])
+    #expect(lowers(rows[0]) == ["է", "թ", "փ", "ձ", "ջ", "և", "ր", "չ", "ճ", "ժ", "շ"])
+    #expect(lowers(rows[1]) == ["ք", "ո", "ե", "ռ", "տ", "ը", "ու", "ի", "օ", "պ", "խ"])
+    #expect(outputs(rows[2]) == ["ա", "ս", "դ", "ֆ", "գ", "հ", "յ", "կ", "լ", ",", "։"])
+    #expect(lowers(rows[3]) == ["զ", "ղ", "ց", "վ", "բ", "ն", "մ", "ծ"])
 }
 @Test func everyArmenianLetterExceptBareYiwnHasAKey() {
     // U+0561...U+0586 is ա...ֆ; U+0582 (ւ) is reachable only via ու and its alternate
@@ -50,26 +51,32 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 }
 @Test func globeAndDismissAreOptional() {
     #expect(!ids(.letters, opts).contains("nextKeyboard"))
-    #expect(Set(ids(.letters, LayoutOptions(showsGlobe: true, showsDismiss: true)))
-        .isSuperset(of: ["nextKeyboard", "dismissKeyboard"]))
+    #expect(
+        Set(ids(.letters, LayoutOptions(showsGlobe: true, showsDismiss: true)))
+            .isSuperset(of: ["nextKeyboard", "dismissKeyboard"]))
 }
 @Test func keyIDsAreUniquePerPage() {
-    for page in Page.allCases { let i = ids(page, opts); #expect(Set(i).count == i.count) }
+    for page in Page.allCases {
+        let i = ids(page, opts)
+        #expect(Set(i).count == i.count)
+    }
 }
 @Test func numbersPageHasArmenianMarks() {
-    #expect(Set(outputs(.numbers)).isSuperset(of: ["՞","՜","՛","՝","«","»"]))
+    #expect(Set(outputs(.numbers)).isSuperset(of: ["՞", "՜", "՛", "՝", "«", "»"]))
     #expect(Set(outputs(.symbols)).isSuperset(of: ["֏"]))
 }
 
 @Test func topRowHoldsDigitsAndShaHoldsMinusPlus() {
     let row = ArmenianLayout.layout(for: .letters, options: opts).rows[0].keys
-    for (k, d) in zip(row.prefix(10), ["1","2","3","4","5","6","7","8","9","0"]) {
-        #expect(k.longPress == .immediate(.symbol(d))); #expect(k.hint == d)
+    for (k, d) in zip(row.prefix(10), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]) {
+        #expect(k.longPress == .immediate(.symbol(d)))
+        #expect(k.hint == d)
     }
-    #expect(row[10].longPress == .menu([.symbol("-"), .symbol("+")])); #expect(row[10].hint == "-+")
+    #expect(row[10].longPress == .menu([.symbol("-"), .symbol("+")]))
+    #expect(row[10].hint == "-+")
 }
 @Test func periodMenuOnEveryPage() {
-    let marks = ["՞","՜","՛","՝","«","»","?","!",":",";","…"].map(KeyAction.symbol)
+    let marks = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";", "…"].map(KeyAction.symbol)
     for page in Page.allCases { #expect(key("period", page).longPress == .menu(marks)) }
 }
 @Test func emojiKeySitsLeftOfSpace() {
@@ -79,24 +86,27 @@ func allLetterKeys(_ page: Page) -> [Letter] {
         #expect(Array(bottom.dropFirst()) == ["nextKeyboard", "emojiKeyboard", "space", "period", "return"])
     }
 }
-@Test func menHoldsQuestionMarkAndTsaHoldsExclamation() {      // owner
-    #expect(key("letter.մ").longPress == .immediate(.symbol("?"))); #expect(key("letter.մ").hint == "?")
-    #expect(key("letter.ծ").longPress == .immediate(.symbol("!"))); #expect(key("letter.ծ").hint == "!")
+@Test func menHoldsQuestionMarkAndTsaHoldsExclamation() {  // owner
+    #expect(key("letter.մ").longPress == .immediate(.symbol("?")))
+    #expect(key("letter.մ").hint == "?")
+    #expect(key("letter.ծ").longPress == .immediate(.symbol("!")))
+    #expect(key("letter.ծ").hint == "!")
 }
 @Test func numberPagesUseTheLetterGrid() {
     for page in [Page.numbers, .symbols] { #expect(ArmenianLayout.layout(for: page, options: opts).columns == 11) }
 }
 @Test func oneDashKeyHoldsTheOtherDashesAndCurrenciesTakeTheirPlace() {
     let row = ArmenianLayout.layout(for: .numbers, options: opts).rows[1]
-    #expect(outputs(row) == ["՞","՜","՛","՝","«","»","(",")","₽","£"])
+    #expect(outputs(row) == ["՞", "՜", "՛", "՝", "«", "»", "(", ")", "₽", "£"])
     #expect(!outputs(.numbers).contains("֊") && !outputs(.numbers).contains("—"))
 }
-@Test func digitsSitUnderTheirLettersWithDashUnderSha() {      // owner: 1 where է is … 0 where ժ is, - where շ is
+@Test func digitsSitUnderTheirLettersWithDashUnderSha() {  // owner: 1 where է is … 0 where ժ is, - where շ is
     let top = ArmenianLayout.layout(for: .numbers, options: opts).rows[0]
-    #expect(outputs(top) == ["1","2","3","4","5","6","7","8","9","0","-"])
+    #expect(outputs(top) == ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"])
     #expect(key("symbol.-", .numbers).longPress == LongPress.none)
     #expect(outputs(.numbers).filter { $0 == "-" }.count == 1)
-    #expect(outputs(ArmenianLayout.layout(for: .numbers, options: opts).rows[2]) == [".",",",":",";","?","!","+"])
+    #expect(
+        outputs(ArmenianLayout.layout(for: .numbers, options: opts).rows[2]) == [".", ",", ":", ";", "?", "!", "+"])
 }
 /// Every string a page can type: key outputs plus everything held behind them.
 private func everything(_ page: Page) -> [String] {
@@ -108,8 +118,8 @@ private func everything(_ page: Page) -> [String] {
         }
     }.compactMap { if case .symbol(let s) = $0 { s } else { nil } }
 }
-@Test func oneDashAndOneEllipsisAcrossTheKeyboard() {             // owner: no look-alike variants
+@Test func oneDashAndOneEllipsisAcrossTheKeyboard() {  // owner: no look-alike variants
     let all = Page.allCases.flatMap(everything)
     for variant in ["֊", "–", "—", "․"] { #expect(!all.contains(variant)) }
-    for page in Page.allCases { #expect(everything(page).filter { $0 == "…" }.count == 1) }   // the shared . menu
+    for page in Page.allCases { #expect(everything(page).filter { $0 == "…" }.count == 1) }  // the shared . menu
 }

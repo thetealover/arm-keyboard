@@ -5,7 +5,7 @@ let package = Package(
     name: "KeyboardCore",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
-        .library(name: "KeyboardCore", targets: ["KeyboardCore"]),
+        .library(name: "KeyboardCore", targets: ["KeyboardCore"])
     ],
     targets: [
         .target(name: "KeyboardCore"),

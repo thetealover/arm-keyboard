@@ -1,5 +1,5 @@
-import Observation
 import KeyboardCore
+import Observation
 
 /// The app's one view of the settings it shares with the keyboard. Created once in `ArmenianKeyboardApp`
 /// and injected through the SwiftUI environment; every change is written straight to the App Group.

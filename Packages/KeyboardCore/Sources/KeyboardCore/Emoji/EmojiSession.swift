@@ -20,7 +20,10 @@ public struct EmojiSession {
 
     /// Call when the page opens; returns what to show.
     public mutating func open() -> EmojiMemory {
-        guard settings.rememberEmoji else { memory = EmojiMemory(); return memory }
+        guard settings.rememberEmoji else {
+            memory = EmojiMemory()
+            return memory
+        }
         if storeWorks { memory = settings.emojiMemory }
         loaded = true
         return memory

@@ -1,6 +1,6 @@
-import SwiftUI
-import Observation
 import KeyboardCore
+import Observation
+import SwiftUI
 
 /// What the app knows about the keyboard's setup. It shows only what the keyboard has itself recorded,
 /// never a guess: "added" once the keyboard has appeared, Full Access as "on when last used".

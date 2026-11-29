@@ -1,9 +1,12 @@
 public enum CapitalizationMode: Sendable { case none, words, sentences, allCharacters }
 
 public struct TextContext: Equatable, Sendable {
-    public var before: String?              // text before the cursor; nil when the host gives none
+    public var before: String?  // text before the cursor; nil when the host gives none
     public var mode: CapitalizationMode
-    public init(before: String?, mode: CapitalizationMode) { self.before = before; self.mode = mode }
+    public init(before: String?, mode: CapitalizationMode) {
+        self.before = before
+        self.mode = mode
+    }
 }
 
 public enum AutoCapitalization {

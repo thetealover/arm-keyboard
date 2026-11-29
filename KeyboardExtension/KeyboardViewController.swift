@@ -1,11 +1,12 @@
-import UIKit
 import KeyboardCore
+import UIKit
 
 /// Wires the views to `KeyboardSession` and performs what only a controller can: switching and dismissing
 /// the keyboard, the system keyboard list, feedback, sizing and appearance.
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
-    private lazy var session = KeyboardSession(proxy: SystemTextProxy(controller: self),
-                                               settings: SharedSettings(defaults: nil))
+    private lazy var session = KeyboardSession(
+        proxy: SystemTextProxy(controller: self),
+        settings: SharedSettings(defaults: nil))
     private let keyboardView = KeyboardView()
     private let emojiView = EmojiView()
     private var heightConstraint: NSLayoutConstraint?
@@ -63,12 +64,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         super.viewDidAppear(animated)
         // iOS holds back touches near the screen edges while it checks for a system edge swipe, so keys at
         // the left and right edges received their touch late (holds on է failed, edge taps felt laggy).
-        view.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+        for recognizer in view.window?.gestureRecognizers ?? [] { recognizer.delaysTouchesBegan = false }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        keyboardView.cancelInteraction()   // stops delete repeat and any open menu; nothing is committed
+        keyboardView.cancelInteraction()  // stops delete repeat and any open menu; nothing is committed
         emojiView.cancelInteraction()
     }
 
@@ -96,7 +97,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     func keyboardView(_ view: KeyboardView, didCommitAlternate action: KeyAction) {
-        feedback.keyPressed()   // chosen from a menu, or typed by a hold
+        feedback.keyPressed()  // chosen from a menu, or typed by a hold
         perform(action)
     }
 
@@ -175,10 +176,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 extension KeyboardViewController: EmojiViewDelegate {
     private func openEmojiPage() {
-        emojiView.configure(memory: session.openEmojiPage(),
-                            maxVersion: EmojiCatalog.maxEmojiVersion(iOS: ProcessInfo.processInfo.operatingSystemVersion),
-                            showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad, isDark: isDark,
-                            metrics: currentMetrics())
+        emojiView.configure(
+            memory: session.openEmojiPage(),
+            maxVersion: EmojiCatalog.maxEmojiVersion(iOS: ProcessInfo.processInfo.operatingSystemVersion),
+            showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad, isDark: isDark,
+            metrics: currentMetrics())
     }
 
     func emojiView(_ view: EmojiView, didPick text: String, base: String) {

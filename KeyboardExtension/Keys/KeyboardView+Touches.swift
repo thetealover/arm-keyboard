@@ -1,5 +1,5 @@
-import UIKit
 import KeyboardCore
+import UIKit
 
 /// Touch handling: the tracker, hold and delete-repeat timers, cursor drag and long-press menus.
 extension KeyboardView {
@@ -54,7 +54,7 @@ extension KeyboardView {
             } else if let hit = KeyGeometry.nearest(to: point, in: frames) {
                 let outputs = tracker.moved(id, to: hit.key)
                 apply(outputs, touchID: id)
-                if !outputs.isEmpty { scheduleHold(for: id) }   // restart the long-press clock on the new key
+                if !outputs.isEmpty { scheduleHold(for: id) }  // restart the long-press clock on the new key
             }
         }
     }
@@ -102,7 +102,7 @@ extension KeyboardView {
             case .endCursorDrag:
                 cursorDragTouchID = nil
             case .showHeldOutput(let action):
-                heldOutput = action   // the controller's didCommitAlternate already plays the feedback
+                heldOutput = action  // the controller's didCommitAlternate already plays the feedback
             }
         }
         overlay.setNeedsDisplay()
@@ -177,7 +177,8 @@ extension KeyboardView {
         let strip = cells.reduce(first) { $0.union($1) }.insetBy(dx: 0, dy: -12)
         guard strip.contains(point) else { return nil }
         func distance(_ r: CGRect) -> CGFloat {
-            let dx = max(r.minX - point.x, 0, point.x - r.maxX), dy = max(r.minY - point.y, 0, point.y - r.maxY)
+            let dx = max(r.minX - point.x, 0, point.x - r.maxX)
+            let dy = max(r.minY - point.y, 0, point.y - r.maxY)
             return dx * dx + dy * dy
         }
         return cells.indices.min { distance(cells[$0]) < distance(cells[$1]) }

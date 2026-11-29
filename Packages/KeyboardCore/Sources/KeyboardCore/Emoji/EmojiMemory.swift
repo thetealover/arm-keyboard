@@ -5,8 +5,14 @@ import Foundation
 public struct EmojiMemory: Codable, Equatable, Sendable {
     public static let capacity = 30
 
-    private struct Use: Codable, Equatable, Sendable { var count: Int; var last: UInt64 }
-    private struct Choice: Codable, Equatable, Sendable { var tone: SkinTone; var last: UInt64 }
+    private struct Use: Codable, Equatable, Sendable {
+        var count: Int
+        var last: UInt64
+    }
+    private struct Choice: Codable, Equatable, Sendable {
+        var tone: SkinTone
+        var last: UInt64
+    }
 
     private var uses: [String: Use] = [:]
     private var tones: [String: Choice] = [:]
@@ -41,9 +47,13 @@ public struct EmojiMemory: Codable, Equatable, Sendable {
     /// `.none` forgets the choice. A new choice in a full store evicts the least recently set one.
     public mutating func setTone(_ tone: SkinTone, for base: String) {
         clock += 1
-        guard tone != .none else { tones[base] = nil; return }
+        guard tone != .none else {
+            tones[base] = nil
+            return
+        }
         if tones[base] == nil, tones.count >= Self.capacity,
-           let oldest = tones.min(by: { $0.value.last < $1.value.last })?.key {
+            let oldest = tones.min(by: { $0.value.last < $1.value.last })?.key
+        {
             tones[oldest] = nil
         }
         tones[base] = Choice(tone: tone, last: clock)
@@ -67,7 +77,8 @@ extension SharedSettings {
     public var emojiMemory: EmojiMemory {
         get {
             guard let data = defaultsStore?.data(forKey: Self.emojiMemoryKey),
-                  let memory = try? JSONDecoder().decode(EmojiMemory.self, from: data) else { return EmojiMemory() }
+                let memory = try? JSONDecoder().decode(EmojiMemory.self, from: data)
+            else { return EmojiMemory() }
             return memory
         }
         nonmutating set {

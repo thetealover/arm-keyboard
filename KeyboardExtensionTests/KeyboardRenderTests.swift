@@ -1,15 +1,17 @@
+import KeyboardCore
 import Testing
 import UIKit
-import KeyboardCore
 
 /// Draws the real KeyboardView at each real keyboard size and page. Fails only if drawing crashes or produces
 /// an empty image; when SNAPSHOT_DIR is set (TEST_RUNNER_SNAPSHOT_DIR for xcodebuild), the images are saved
 /// there for a person to look at.
 @MainActor
-@Test(arguments: [("phone-portrait", CGFloat(402), DeviceClass.phone, false), ("phone-floating", 320, .phone, false),
-                  ("phone-landscape", 874, .phone, true), ("ipad11-portrait", 834, .pad, false),
-                  ("ipad11-landscape", 1210, .pad, true), ("ipad13-portrait", 1032, .pad, false),
-                  ("ipad13-landscape", 1376, .pad, true)])
+@Test(arguments: [
+    ("phone-portrait", CGFloat(402), DeviceClass.phone, false), ("phone-floating", 320, .phone, false),
+    ("phone-landscape", 874, .phone, true), ("ipad11-portrait", 834, .pad, false),
+    ("ipad11-landscape", 1210, .pad, true), ("ipad13-portrait", 1032, .pad, false),
+    ("ipad13-landscape", 1376, .pad, true),
+])
 func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass, landscape: Bool) throws {
     let metrics = KeyboardMetrics.standard(device: device, isLandscape: landscape)
     let engine = TypingEngine()
@@ -17,11 +19,13 @@ func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass,
         let view = KeyboardView(frame: CGRect(x: 0, y: 0, width: width, height: metrics.height(rows: 5)))
         view.overrideUserInterfaceStyle = .light
         let options = LayoutOptions(showsGlobe: device == .phone, showsDismiss: device == .pad)
-        view.configure(layout: ArmenianLayout.layout(for: page, options: options), metrics: metrics,
-                       labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: false)
+        view.configure(
+            layout: ArmenianLayout.layout(for: page, options: options), metrics: metrics,
+            labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: false)
         view.layoutIfNeeded()
         let image = UIGraphicsImageRenderer(bounds: view.bounds).image { ctx in
-            UIColor.systemGray5.setFill(); ctx.fill(view.bounds)
+            UIColor.systemGray5.setFill()
+            ctx.fill(view.bounds)
             view.layer.render(in: ctx.cgContext)
         }
         let png = try #require(image.pngData())

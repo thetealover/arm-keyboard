@@ -1,5 +1,5 @@
-import SwiftUI
 import KeyboardCore
+import SwiftUI
 
 /// First-launch walkthrough: what it is, add the keyboard, Full Access (optional), try it.
 struct OnboardingView: View {
@@ -56,16 +56,24 @@ struct OnboardingView: View {
             }
             .font(.body)
             openSettings
-            check(status.keyboardEnabled, done: "Keyboard added", todo: "Not seen yet — it ticks once you use the keyboard")
+            check(
+                status.keyboardEnabled, done: "Keyboard added",
+                todo: "Not seen yet — it ticks once you use the keyboard")
         }
     }
 
     private var fullAccess: some View {
         Group {
             Text("Allow Full Access (optional)").font(.title.bold())
-            Label("Full Access is needed only for vibration on key presses.", systemImage: "iphone.radiowaves.left.and.right")
-            Label("Nothing you type leaves your phone. This keyboard never connects to the internet.", systemImage: "lock.shield")
-            Label("iOS shows a warning when you turn it on. The same warning appears for every keyboard.", systemImage: "exclamationmark.triangle")
+            Label(
+                "Full Access is needed only for vibration on key presses.",
+                systemImage: "iphone.radiowaves.left.and.right")
+            Label(
+                "Nothing you type leaves your phone. This keyboard never connects to the internet.",
+                systemImage: "lock.shield")
+            Label(
+                "iOS shows a warning when you turn it on. The same warning appears for every keyboard.",
+                systemImage: "exclamationmark.triangle")
             openSettings
         }
     }
@@ -79,7 +87,9 @@ struct OnboardingView: View {
                 .textFieldStyle(.roundedBorder)
                 .focused($fieldFocused)
                 .onChange(of: tryText) { status.refresh() }
-            check(status.keyboardEnabled, done: "Keyboard added", todo: "Not seen yet — it ticks once you use the keyboard")
+            check(
+                status.keyboardEnabled, done: "Keyboard added",
+                todo: "Not seen yet — it ticks once you use the keyboard")
             check(status.fullAccessSeen, done: "Full Access — on when last used", todo: "Full Access — not seen yet")
         }
     }

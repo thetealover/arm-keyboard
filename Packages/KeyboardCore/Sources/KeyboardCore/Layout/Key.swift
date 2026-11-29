@@ -1,7 +1,9 @@
 public struct Letter: Equatable, Hashable, Sendable {
     public let lower: String, title: String, upper: String
     public init(lower: String, title: String, upper: String) {
-        self.lower = lower; self.title = title; self.upper = upper
+        self.lower = lower
+        self.title = title
+        self.upper = upper
     }
     public init(_ lower: String) {
         self.init(lower: lower, title: lower.uppercased(), upper: lower.uppercased())
@@ -9,10 +11,10 @@ public struct Letter: Equatable, Hashable, Sendable {
 }
 
 public enum KeyAction: Equatable, Hashable, Sendable {
-    case letter(Letter)                     // output depends on shift
-    case symbol(String)                     // fixed output
+    case letter(Letter)  // output depends on shift
+    case symbol(String)  // fixed output
     case shift, backspace, space, returnKey, nextKeyboard, dismissKeyboard
-    case emojiKeyboard                      // opens the emoji page
+    case emojiKeyboard  // opens the emoji page
     case switchPage(Page)
 
     /// Keys whose touches go to the system's input-mode handling instead of being committed.
@@ -21,20 +23,30 @@ public enum KeyAction: Equatable, Hashable, Sendable {
 
 public enum LongPress: Equatable, Hashable, Sendable {
     case none
-    case immediate(KeyAction)   // typed when the hold registers; lifting adds nothing
-    case menu([KeyAction])      // hold-and-slide strip
+    case immediate(KeyAction)  // typed when the hold registers; lifting adds nothing
+    case menu([KeyAction])  // hold-and-slide strip
 }
 
-public enum KeyWidth: Equatable, Hashable, Sendable { case unit, units(Double), flexible }
+public enum KeyWidth: Equatable, Hashable, Sendable {
+    case unit
+    case units(Double)
+    case flexible
+}
 
 public struct Key: Equatable, Hashable, Identifiable, Sendable {
-    public let id: String                   // unique within a page, e.g. "letter.ու", "shift"
+    public let id: String  // unique within a page, e.g. "letter.ու", "shift"
     public let action: KeyAction
     public let width: KeyWidth
     public let longPress: LongPress
-    public let hint: String?                // small corner text, e.g. "1", "-+"
-    public init(id: String, action: KeyAction, width: KeyWidth = .unit,
-                longPress: LongPress = .none, hint: String? = nil) {
-        self.id = id; self.action = action; self.width = width; self.longPress = longPress; self.hint = hint
+    public let hint: String?  // small corner text, e.g. "1", "-+"
+    public init(
+        id: String, action: KeyAction, width: KeyWidth = .unit,
+        longPress: LongPress = .none, hint: String? = nil
+    ) {
+        self.id = id
+        self.action = action
+        self.width = width
+        self.longPress = longPress
+        self.hint = hint
     }
 }

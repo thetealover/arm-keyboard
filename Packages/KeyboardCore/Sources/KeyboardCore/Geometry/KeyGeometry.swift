@@ -2,16 +2,22 @@ import CoreGraphics
 
 public struct KeyFrame: Equatable, Sendable {
     public let key: Key
-    public let frame: CGRect          // the visible key cap
+    public let frame: CGRect  // the visible key cap
     public let row: Int
-    public init(key: Key, frame: CGRect, row: Int) { self.key = key; self.frame = frame; self.row = row }
+    public init(key: Key, frame: CGRect, row: Int) {
+        self.key = key
+        self.frame = frame
+        self.row = row
+    }
 }
 
 public enum KeyGeometry {
     /// `maxKeyHeight` caps a key's visible height when rows are spread out (pages with fewer rows than the
     /// letters page); the cap sits at the bottom of its slot, so the bottom row lines up on every page.
-    public static func frames(for layout: PageLayout, in size: CGSize, metrics: KeyboardMetrics,
-                              maxKeyHeight: CGFloat? = nil) -> [KeyFrame] {
+    public static func frames(
+        for layout: PageLayout, in size: CGSize, metrics: KeyboardMetrics,
+        maxKeyHeight: CGFloat? = nil
+    ) -> [KeyFrame] {
         guard size.width > 0, layout.columns > 0 else { return [] }
         let unit = size.width / CGFloat(layout.columns)
         var result: [KeyFrame] = []
@@ -71,7 +77,10 @@ public enum KeyGeometry {
             let dx = max(f.frame.minX - point.x, 0, point.x - f.frame.maxX)
             let dy = max(f.frame.minY - point.y, 0, point.y - f.frame.maxY)
             let d = dx * dx + dy * dy
-            if d < bestDistance { best = f; bestDistance = d }
+            if d < bestDistance {
+                best = f
+                bestDistance = d
+            }
         }
         return best
     }

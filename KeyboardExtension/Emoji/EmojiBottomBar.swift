@@ -1,5 +1,5 @@
-import UIKit
 import KeyboardCore
+import UIKit
 
 /// The emoji page's bottom row: ABC, the globe when the system requires it, one symbol per category, delete,
 /// and dismiss on iPad. It reports taps through closures; the emoji view decides what they do.
@@ -23,7 +23,7 @@ final class EmojiBottomBar: UIStackView {
     required init(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     func rebuild(categories: [EmojiCategory], showsGlobe: Bool, showsDismiss: Bool) {
-        arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for view in arrangedSubviews { view.removeFromSuperview() }
         categoryButtons = [:]
 
         let abc = UIButton(type: .system)
@@ -70,8 +70,9 @@ final class EmojiBottomBar: UIStackView {
 
     private func symbolButton(_ name: String) -> UIButton {
         let button = UIButton(type: .system)
-        button.setImage(UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16)),
-                        for: .normal)
+        button.setImage(
+            UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16)),
+            for: .normal)
         button.tintColor = .secondaryLabel
         return button
     }

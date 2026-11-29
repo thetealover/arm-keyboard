@@ -10,6 +10,8 @@ LOGS      := .build/logs
 XCB       := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED)
 DEVICE    ?= $(shell python3 -I scripts/device-udid.py)
 DEVICE_APP = $(DERIVED)/Build/Products/Debug-iphoneos/ArmenianKeyboard.app
+SWIFT_FILES = $(shell find ArmenianKeyboard KeyboardExtension KeyboardExtensionTests Packages/KeyboardCore \
+	-name '*.swift' -not -name EmojiData.swift -not -path '*/.build/*')
 
 .PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run
 
@@ -58,11 +60,11 @@ check-bundle: build ## The built app carries the keyboard extension with the rig
 l10n: build ## Every app string has an Armenian translation
 	@python3 -I scripts/check-localization.py
 
-lint: ## Formatting check (added with swift-format)
-	@echo "lint: added in a later step"
+lint: ## Formatting and style check (swift-format, .swift-format); generated EmojiData.swift is skipped
+	@swift format lint --strict --configuration .swift-format $(SWIFT_FILES)
 
-format: ## Apply formatting (added with swift-format)
-	@echo "format: added in a later step"
+format: ## Apply swift-format to every Swift source
+	@swift format format --in-place --configuration .swift-format $(SWIFT_FILES)
 
 sim-run: generate ## Build, install and launch the app on the simulator ($(SIM))
 	@mkdir -p $(LOGS)

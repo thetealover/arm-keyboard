@@ -38,12 +38,14 @@ public enum EmojiCategory: Int, CaseIterable, Sendable {
 public enum SkinTone: Int, CaseIterable, Codable, Sendable { case none, light, mediumLight, medium, mediumDark, dark }
 
 public struct Emoji: Hashable, Sendable {
-    public let base: String           // fully-qualified, default tone
-    public let version: Double        // emoji version, e.g. 15.1
-    public let tones: [String]?       // the five uniform-tone forms, light → dark; nil if none on this iOS
+    public let base: String  // fully-qualified, default tone
+    public let version: Double  // emoji version, e.g. 15.1
+    public let tones: [String]?  // the five uniform-tone forms, light → dark; nil if none on this iOS
 
     public init(base: String, version: Double, tones: [String]?) {
-        self.base = base; self.version = version; self.tones = tones
+        self.base = base
+        self.version = version
+        self.tones = tones
     }
 
     /// The base for `.none`, or when this emoji has no tones on this iOS.
@@ -62,7 +64,8 @@ public enum EmojiCatalog {
     private static let entries: [Entry] = EmojiData.raw.split(separator: "\n").compactMap { line in
         let f = line.split(separator: "\t", omittingEmptySubsequences: false)
         guard f.count == 5, let c = Int(f[0]).flatMap(EmojiCategory.init(rawValue:)),
-              let v = Double(f[1]), let tv = Double(f[3]) else { return nil }
+            let v = Double(f[1]), let tv = Double(f[3])
+        else { return nil }
         let tones = f[4].isEmpty ? nil : f[4].split(separator: " ").map(String.init)
         return Entry(category: c, version: v, base: String(f[2]), tonesVersion: tv, tones: tones)
     }

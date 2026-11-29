@@ -1,5 +1,5 @@
-import UIKit
 import KeyboardCore
+import UIKit
 
 /// Adapts the host field's `UITextDocumentProxy` to `TextProxy`. It reads the controller's proxy on each
 /// call, because iOS can hand the controller a new one between fields.

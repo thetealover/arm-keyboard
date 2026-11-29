@@ -8,12 +8,15 @@ public struct KeyboardState: Equatable, Sendable {
     /// The emoji page is open (over whatever `page` was).
     public var showsEmoji: Bool
     public init(page: Page, shift: ShiftState, showsEmoji: Bool = false) {
-        self.page = page; self.shift = shift; self.showsEmoji = showsEmoji
+        self.page = page
+        self.shift = shift
+        self.showsEmoji = showsEmoji
     }
 }
 
 public enum Effect: Equatable, Sendable {
-    case insert(String), deleteBackward, advanceToNextKeyboard, dismissKeyboard
+    case insert(String)
+    case deleteBackward, advanceToNextKeyboard, dismissKeyboard
 }
 
 public struct TypingEngine: Sendable {
@@ -43,7 +46,10 @@ public struct TypingEngine: Sendable {
         switch action {
         case .letter(let letter):
             let out = output(for: letter)
-            if state.shift == .on { state.shift = .off; isShiftAutomatic = false }
+            if state.shift == .on {
+                state.shift = .off
+                isShiftAutomatic = false
+            }
             return [.insert(out)]
         case .symbol(let s):
             return [.insert(s)]
@@ -66,7 +72,7 @@ public struct TypingEngine: Sendable {
             state.showsEmoji = false
             return []
         case .shift:
-            return []   // handled above
+            return []  // handled above
         }
     }
 

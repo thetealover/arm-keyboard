@@ -1,5 +1,5 @@
-import SwiftUI
 import KeyboardCore
+import SwiftUI
 
 /// The letters page drawn from the same layout data and geometry the keyboard uses (no image asset).
 struct LayoutPreview: View {
@@ -25,7 +25,8 @@ struct LayoutPreview: View {
             m.topMargin = 8
             for keyFrame in KeyGeometry.frames(for: layout, in: reference, metrics: m) {
                 let rect = keyFrame.frame.applying(CGAffineTransform(scaleX: scale, y: scale))
-                context.fill(Path(roundedRect: rect, cornerRadius: 5 * scale), with: .color(Color(.secondarySystemBackground)))
+                context.fill(
+                    Path(roundedRect: rect, cornerRadius: 5 * scale), with: .color(Color(.secondarySystemBackground)))
                 let center = CGPoint(x: rect.midX, y: rect.midY)
                 if let label = engine.label(for: keyFrame.key) {
                     context.draw(Text(label).font(.system(size: 18 * scale)), at: center)

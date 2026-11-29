@@ -1,9 +1,9 @@
-import UIKit
 import KeyboardCore
+import UIKit
 
 protocol KeyboardViewDelegate: AnyObject {
     func keyboardView(_ view: KeyboardView, didCommit key: Key)
-    func keyboardView(_ view: KeyboardView, didPress key: Key)    // touch-down, for feedback
+    func keyboardView(_ view: KeyboardView, didPress key: Key)  // touch-down, for feedback
     func keyboardView(_ view: KeyboardView, didCommitAlternate action: KeyAction)
     func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int)
     func keyboardViewDidRepeatDelete(_ view: KeyboardView)
@@ -81,8 +81,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    func configure(layout: PageLayout, metrics: KeyboardMetrics, labels: @escaping (Key) -> String?,
-                   shift: ShiftState, returnLabel: String?, isDark: Bool) {
+    func configure(
+        layout: PageLayout, metrics: KeyboardMetrics, labels: @escaping (Key) -> String?,
+        shift: ShiftState, returnLabel: String?, isDark: Bool
+    ) {
         self.layout = layout
         self.metrics = metrics
         self.labels = labels
@@ -101,8 +103,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         var m = metrics
         let available = bounds.height - m.topMargin - m.bottomMargin
         if available > 0, !layout.rows.isEmpty { m.rowPitch = available / CGFloat(layout.rows.count) }
-        frames = KeyGeometry.frames(for: layout, in: bounds.size, metrics: m,
-                                    maxKeyHeight: metrics.rowPitch - metrics.gap)
+        frames = KeyGeometry.frames(
+            for: layout, in: bounds.size, metrics: m,
+            maxKeyHeight: metrics.rowPitch - metrics.gap)
     }
 
     override func layoutSubviews() {
@@ -119,11 +122,15 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
     func renderCapsIfNeeded() {
         let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
-        let state = CapsState(size: bounds.size, scale: scale, isPad: isPad, isDark: isDark, layout: layout,
-                              shift: shift, returnLabel: returnLabel, labels: frames.map { labels($0.key) })
+        let state = CapsState(
+            size: bounds.size, scale: scale, isPad: isPad, isDark: isDark, layout: layout,
+            shift: shift, returnLabel: returnLabel, labels: frames.map { labels($0.key) })
         guard state != renderedCaps else { return }
         renderedCaps = state
-        guard bounds.width > 0, bounds.height > 0 else { layer.contents = nil; return }
+        guard bounds.width > 0, bounds.height > 0 else {
+            layer.contents = nil
+            return
+        }
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
         format.opaque = false
@@ -149,7 +156,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     }
 
     func stopAllTimers() {
-        holdTimers.values.forEach { $0.invalidate() }
+        for timer in holdTimers.values { timer.invalidate() }
         holdTimers.removeAll()
         deleteTimer?.invalidate()
         deleteTimer = nil

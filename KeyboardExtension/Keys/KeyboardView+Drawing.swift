@@ -1,5 +1,5 @@
-import UIKit
 import KeyboardCore
+import UIKit
 
 /// Drawing of key caps, the pop-up and long-press menus. Colours and sizes come from `KeyboardStyle`.
 extension KeyboardView {
@@ -18,7 +18,7 @@ extension KeyboardView {
             drawKey(keyFrame, pressed: true)
         }
         if cursorDragTouchID != nil, let space = frames.first(where: { $0.key.action == .space }) {
-            drawKey(space, pressed: true)   // dimmed while dragging the cursor
+            drawKey(space, pressed: true)  // dimmed while dragging the cursor
         }
         drawPopup()
         drawAlternates()
@@ -28,12 +28,14 @@ extension KeyboardView {
     /// none for function keys, space or while a menu is open. Placed so the finger does not cover it.
     func drawPopup() {
         guard alternates == nil, let key = highlighted, !isFunctionKey(key), key.action != .space,
-              !isPad || heldOutput != nil,
-              let keyFrame = frames.first(where: { $0.key == key }),
-              let text = heldOutput.map({ labels(Key(id: "held", action: $0)) }) ?? labels(key) else { return }
+            !isPad || heldOutput != nil,
+            let keyFrame = frames.first(where: { $0.key == key }),
+            let text = heldOutput.map({ labels(Key(id: "held", action: $0)) }) ?? labels(key)
+        else { return }
         let cap = keyFrame.frame
-        let rect = KeyGeometry.popupFrame(size: CGSize(width: cap.width * 1.3, height: cap.height * 1.5),
-                                          for: cap, in: bounds)
+        let rect = KeyGeometry.popupFrame(
+            size: CGSize(width: cap.width * 1.3, height: cap.height * 1.5),
+            for: cap, in: bounds)
         style.shadow.setFill()
         UIBezierPath(roundedRect: rect.offsetBy(dx: 0, dy: 1), cornerRadius: KeyboardStyle.overlayCornerRadius).fill()
         style.letterKey.setFill()
@@ -52,11 +54,14 @@ extension KeyboardView {
             let selected = menu.selection == index
             if selected {
                 UIColor.systemBlue.setFill()
-                UIBezierPath(roundedRect: cell.insetBy(dx: 3, dy: 3), cornerRadius: KeyboardStyle.menuSelectionCornerRadius).fill()
+                UIBezierPath(
+                    roundedRect: cell.insetBy(dx: 3, dy: 3), cornerRadius: KeyboardStyle.menuSelectionCornerRadius
+                ).fill()
             }
             let probe = Key(id: "alternate.\(index)", action: menu.items[index])
-            drawText(labels(probe) ?? "", in: cell, size: min(style.letterFontSize, cell.height * 0.7),
-                     color: selected ? .white : style.text)
+            drawText(
+                labels(probe) ?? "", in: cell, size: min(style.letterFontSize, cell.height * 0.7),
+                color: selected ? .white : style.text)
         }
     }
 
@@ -77,19 +82,25 @@ extension KeyboardView {
         UIBezierPath(roundedRect: cap, cornerRadius: KeyboardStyle.keyCornerRadius).fill()
 
         let color: UIColor = isShiftOn ? .black : style.text
-        if let symbol = symbolName(for: key), (key.action != .returnKey || returnLabel == nil) {
+        if let symbol = symbolName(for: key), key.action != .returnKey || returnLabel == nil {
             drawSymbol(symbol, in: cap, color: color)
         } else if let text = (key.action == .returnKey ? returnLabel : labels(key)) {
             // Keys with a corner hint draw their letter 2 pt lower so the two never touch.
-            drawText(text, in: key.hint == nil ? cap : cap.offsetBy(dx: 0, dy: 2),
-                     size: function ? KeyboardStyle.functionFontSize : style.letterFontSize, color: color)
+            drawText(
+                text, in: key.hint == nil ? cap : cap.offsetBy(dx: 0, dy: 2),
+                size: function ? KeyboardStyle.functionFontSize : style.letterFontSize, color: color)
         }
         if let hint = key.hint { drawHint(hint, in: cap) }
     }
 
     func symbolName(for key: Key) -> String? {
         switch key.action {
-        case .shift: switch shift { case .off: "shift"; case .on: "shift.fill"; case .locked: "capslock.fill" }
+        case .shift:
+            switch shift {
+            case .off: "shift"
+            case .on: "shift.fill"
+            case .locked: "capslock.fill"
+            }
         case .backspace: "delete.left"
         case .nextKeyboard: "globe"
         case .emojiKeyboard: "face.smiling"
@@ -101,31 +112,40 @@ extension KeyboardView {
 
     func drawSymbol(_ name: String, in rect: CGRect, color: UIColor) {
         let config = UIImage.SymbolConfiguration(pointSize: KeyboardStyle.symbolPointSize, weight: .regular)
-        guard let image = UIImage(systemName: name, withConfiguration: config)?
-            .withTintColor(color, renderingMode: .alwaysOriginal) else { return }
+        guard
+            let image = UIImage(systemName: name, withConfiguration: config)?
+                .withTintColor(color, renderingMode: .alwaysOriginal)
+        else { return }
         let size = image.size
-        image.draw(in: CGRect(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2,
-                              width: size.width, height: size.height))
+        image.draw(
+            in: CGRect(
+                x: rect.midX - size.width / 2, y: rect.midY - size.height / 2,
+                width: size.width, height: size.height))
     }
 
     /// Small secondary text in the cap's top-right corner, e.g. the digit a hold types.
     func drawHint(_ hint: String, in cap: CGRect) {
-        let attributes: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: KeyboardStyle.hintFontSize),
-                                                         .foregroundColor: style.hintText]
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: KeyboardStyle.hintFontSize),
+            .foregroundColor: style.hintText,
+        ]
         let size = (hint as NSString).size(withAttributes: attributes)
         (hint as NSString).draw(at: CGPoint(x: cap.maxX - size.width - 3, y: cap.minY + 1), withAttributes: attributes)
     }
 
     /// Centred text, shrunk if needed so it keeps 3 pt clear of the rect's sides (e.g. shifted "Եվ").
     func drawText(_ text: String, in rect: CGRect, size: CGFloat, color: UIColor) {
-        var attributes: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: size), .foregroundColor: color]
+        var attributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: size), .foregroundColor: color,
+        ]
         var textSize = (text as NSString).size(withAttributes: attributes)
         let available = rect.width - 6
         if textSize.width > available, available > 0 {
             attributes[.font] = UIFont.systemFont(ofSize: size * available / textSize.width)
             textSize = (text as NSString).size(withAttributes: attributes)
         }
-        (text as NSString).draw(at: CGPoint(x: rect.midX - textSize.width / 2, y: rect.midY - textSize.height / 2),
-                                withAttributes: attributes)
+        (text as NSString).draw(
+            at: CGPoint(x: rect.midX - textSize.width / 2, y: rect.midY - textSize.height / 2),
+            withAttributes: attributes)
     }
 }

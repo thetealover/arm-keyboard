@@ -24,12 +24,14 @@ struct HomeView: View {
                 }
 
                 Section("Setup") {
-                    StatusRow(done: status.keyboardEnabled,
-                              doneText: "Keyboard added",
-                              todoText: "Open the keyboard once in the field below")
-                    StatusRow(done: status.fullAccessSeen,
-                              doneText: "Full Access — on when last used",
-                              todoText: "Full Access — not seen yet")
+                    StatusRow(
+                        done: status.keyboardEnabled,
+                        doneText: "Keyboard added",
+                        todoText: "Open the keyboard once in the field below")
+                    StatusRow(
+                        done: status.fullAccessSeen,
+                        doneText: "Full Access — on when last used",
+                        todoText: "Full Access — not seen yet")
                     KeyboardSettingsButton(status: status)
                 }
 

@@ -1,6 +1,6 @@
+import KeyboardCore
 import Testing
 import UIKit
-import KeyboardCore
 
 /// Stands in for the controller, which tears the view's interaction down when a commit switches pages
 /// (the smiley key opening the emoji page).
@@ -15,18 +15,19 @@ private final class TearsDownOnCommit: KeyboardViewDelegate {
 }
 
 @MainActor
-@Test func rolloverThatSwitchesPagesLeavesNoDeleteRepeating() throws {   // final review C-1
+@Test func rolloverThatSwitchesPagesLeavesNoDeleteRepeating() throws {  // final review C-1
     let metrics = KeyboardMetrics.standard(device: .phone, isLandscape: false)
     let view = KeyboardView(frame: CGRect(x: 0, y: 0, width: 402, height: metrics.height(rows: 5)))
     let delegate = TearsDownOnCommit()
     view.delegate = delegate
     let engine = TypingEngine()
-    view.configure(layout: ArmenianLayout.layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false)),
-                   metrics: metrics, labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: false)
+    view.configure(
+        layout: ArmenianLayout.layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false)),
+        metrics: metrics, labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: false)
     view.layoutIfNeeded()
 
-    view.began(touchID: 1, at: try #require(view.center(of: .emojiKeyboard)))   // finger 1 on the smiley
-    view.began(touchID: 2, at: try #require(view.center(of: .backspace)))       // finger 2 lands on delete
+    view.began(touchID: 1, at: try #require(view.center(of: .emojiKeyboard)))  // finger 1 on the smiley
+    view.began(touchID: 2, at: try #require(view.center(of: .backspace)))  // finger 2 lands on delete
     #expect(!view.isRepeatingDelete)
     view.cancelInteraction()
 }

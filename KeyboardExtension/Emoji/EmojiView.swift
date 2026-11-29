@@ -1,14 +1,14 @@
-import UIKit
 import KeyboardCore
+import UIKit
 
 protocol EmojiViewDelegate: AnyObject {
     func emojiView(_ view: EmojiView, didPick text: String, base: String)
     func emojiView(_ view: EmojiView, didChooseTone tone: SkinTone, for base: String)
-    func emojiViewDidPress(_ view: EmojiView)             // touch-down and each delete repeat, for feedback
+    func emojiViewDidPress(_ view: EmojiView)  // touch-down and each delete repeat, for feedback
     func emojiViewDidTapABC(_ view: EmojiView)
-    func emojiViewDidDelete(_ view: EmojiView)            // once on touch-down, then on each repeat
+    func emojiViewDidDelete(_ view: EmojiView)  // once on touch-down, then on each repeat
     func emojiViewDidTapDismiss(_ view: EmojiView)
-    func emojiView(_ view: EmojiView, forwardSystemSwitchTouch event: UIEvent)   // the globe, when shown
+    func emojiView(_ view: EmojiView, forwardSystemSwitchTouch event: UIEvent)  // the globe, when shown
 }
 
 /// Apple-style emoji page: a horizontally scrolling grid and a bottom bar with ABC, the category symbols
@@ -16,7 +16,10 @@ protocol EmojiViewDelegate: AnyObject {
 final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDelegate, UIGestureRecognizerDelegate {
     weak var delegate: EmojiViewDelegate?
 
-    private struct Section { let category: EmojiCategory; let items: [Emoji] }
+    private struct Section {
+        let category: EmojiCategory
+        let items: [Emoji]
+    }
     private static let cellSize: CGFloat = 40
     /// Space above the grid. The owner had the category title removed, so the grid starts near the top.
     private static let gridTop: CGFloat = 10
@@ -42,8 +45,10 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         collection.showsHorizontalScrollIndicator = false
         if #available(iOS 26.0, *) {
             // The default soft edge fade covered the top row of emoji.
-            for effect in [collection.topEdgeEffect, collection.bottomEdgeEffect,
-                           collection.leftEdgeEffect, collection.rightEdgeEffect] { effect.isHidden = true }
+            for effect in [
+                collection.topEdgeEffect, collection.bottomEdgeEffect,
+                collection.leftEdgeEffect, collection.rightEdgeEffect,
+            ] { effect.isHidden = true }
         }
         collection.dataSource = self
         collection.delegate = self
@@ -71,8 +76,10 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
     // MARK: Configuration
 
     /// Rebuilds the sections. Call each time the page opens.
-    func configure(memory: EmojiMemory, maxVersion: Double, showsGlobe: Bool, showsDismiss: Bool,
-                   isDark: Bool, metrics: KeyboardMetrics) {
+    func configure(
+        memory: EmojiMemory, maxVersion: Double, showsGlobe: Bool, showsDismiss: Bool,
+        isDark: Bool, metrics: KeyboardMetrics
+    ) {
         overrideUserInterfaceStyle = isDark ? .dark : .light
         self.memory = memory
         self.metrics = metrics
@@ -80,15 +87,17 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         var built: [Section] = []
         for category in EmojiCategory.allCases where category != .frequent {
             let items = EmojiCatalog.emoji(in: category, maxVersion: maxVersion)
-            items.forEach { byBase[$0.base] = $0 }
+            for emoji in items { byBase[emoji.base] = emoji }
             built.append(Section(category: category, items: items))
         }
         let frequent = memory.frequent.compactMap { byBase[$0] }
         if !frequent.isEmpty { built.insert(Section(category: .frequent, items: frequent), at: 0) }
         sections = built
         // The clock appears only when Frequently Used has emoji (never while remembering is off).
-        bar.rebuild(categories: EmojiCategory.allCases.filter { c in sections.contains { $0.category == c && !$0.items.isEmpty } },
-                    showsGlobe: showsGlobe, showsDismiss: showsDismiss)
+        bar.rebuild(
+            categories: EmojiCategory.allCases.filter { c in sections.contains { $0.category == c && !$0.items.isEmpty }
+            },
+            showsGlobe: showsGlobe, showsDismiss: showsDismiss)
         setNeedsLayout()
         layoutIfNeeded()
         collection.reloadData()
@@ -120,8 +129,9 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
     override func layoutSubviews() {
         super.layoutSubviews()
         let barHeight = metrics.rowPitch
-        bar.frame = CGRect(x: 4, y: bounds.height - barHeight - metrics.bottomMargin,
-                           width: bounds.width - 8, height: barHeight)
+        bar.frame = CGRect(
+            x: 4, y: bounds.height - barHeight - metrics.bottomMargin,
+            width: bounds.width - 8, height: barHeight)
         let gridHeight = max(bar.frame.minY - Self.gridTop, Self.cellSize)
         let newRows = max(1, Int(gridHeight / Self.cellSize))
         let newRowHeight = (gridHeight / CGFloat(newRows)).rounded(.down)
@@ -137,25 +147,30 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         let config = UICollectionViewCompositionalLayoutConfiguration()
         config.scrollDirection = .horizontal
         let width = Self.cellSize
-        return UICollectionViewCompositionalLayout(sectionProvider: { [weak self] _, _ in
-            let rows = self?.rows ?? 5
-            let height = self?.rowHeight ?? width
-            let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .absolute(width),
-                                                                heightDimension: .absolute(height)))
-            let group = NSCollectionLayoutGroup.vertical(
-                layoutSize: .init(widthDimension: .absolute(width), heightDimension: .absolute(height * CGFloat(rows))),
-                repeatingSubitem: item, count: rows)
-            let section = NSCollectionLayoutSection(group: group)
-            section.contentInsets = .init(top: 0, leading: 6, bottom: 0, trailing: 6)
-            return section
-        }, configuration: config)
+        return UICollectionViewCompositionalLayout(
+            sectionProvider: { [weak self] _, _ in
+                let rows = self?.rows ?? 5
+                let height = self?.rowHeight ?? width
+                let item = NSCollectionLayoutItem(
+                    layoutSize: .init(
+                        widthDimension: .absolute(width),
+                        heightDimension: .absolute(height)))
+                let group = NSCollectionLayoutGroup.vertical(
+                    layoutSize: .init(
+                        widthDimension: .absolute(width), heightDimension: .absolute(height * CGFloat(rows))),
+                    repeatingSubitem: item, count: rows)
+                let section = NSCollectionLayoutSection(group: group)
+                section.contentInsets = .init(top: 0, leading: 6, bottom: 0, trailing: 6)
+                return section
+            }, configuration: config)
     }
 
     // MARK: Bottom bar
 
     private func scroll(to category: EmojiCategory) {
         guard let index = sections.firstIndex(where: { $0.category == category }),
-              !sections[index].items.isEmpty else { return }
+            !sections[index].items.isEmpty
+        else { return }
         delegate?.emojiViewDidPress(self)
         collection.scrollToItem(at: IndexPath(item: 0, section: index), at: .left, animated: false)
         updateCurrentCategory()
@@ -193,7 +208,8 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         sections[section].items.count
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell
+    {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: EmojiCell.id, for: indexPath) as! EmojiCell
         let emoji = sections[indexPath.section].items[indexPath.item]
         cell.label.text = emoji.text(in: memory.tone(for: emoji.base))
@@ -215,7 +231,8 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
     /// The highlighted bar symbol follows the category under the leftmost visible column.
     private func updateCurrentCategory() {
         let probe = CGPoint(x: collection.contentOffset.x + 10, y: rowHeight / 2)
-        let section = collection.indexPathForItem(at: probe)?.section
+        let section =
+            collection.indexPathForItem(at: probe)?.section
             ?? collection.indexPathsForVisibleItems.min()?.section
         guard let section, sections.indices.contains(section) else { return }
         let category = sections[section].category
@@ -235,7 +252,8 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
 
     private func emojiAt(_ point: CGPoint) -> (emoji: Emoji, frame: CGRect)? {
         guard let indexPath = collection.indexPathForItem(at: point),
-              let attributes = collection.layoutAttributesForItem(at: indexPath) else { return nil }
+            let attributes = collection.layoutAttributesForItem(at: indexPath)
+        else { return nil }
         return (sections[indexPath.section].items[indexPath.item], collection.convert(attributes.frame, to: self))
     }
 

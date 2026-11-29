@@ -1,5 +1,5 @@
-import SwiftUI
 import KeyboardCore
+import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
@@ -33,9 +33,11 @@ struct SettingsView: View {
                 KeyboardSettingsButton(status: settings.status)
             }
             Section("Privacy") {
-                Label("This keyboard never connects to the internet and never stores what you type, except your recent emoji, kept only on this phone.",
-                      systemImage: "lock.shield")
-                    .font(.callout)
+                Label(
+                    "This keyboard never connects to the internet and never stores what you type, except your recent emoji, kept only on this phone.",
+                    systemImage: "lock.shield"
+                )
+                .font(.callout)
             }
         }
         .navigationTitle("Settings")
