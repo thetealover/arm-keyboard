@@ -1,5 +1,5 @@
 import Testing
-import KeyboardCore
+@testable import KeyboardCore
 
 let ka = Key(id: "a", action: .symbol("a"), width: .unit)
 let kb = Key(id: "b", action: .symbol("b"), width: .unit)

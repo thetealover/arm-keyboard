@@ -71,9 +71,7 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Keyboard/TouchTracker.swift
       - Keyboard/KeyboardView.swift
-      - KeyboardTests
       - KeyboardRenderTests
     dependencies:
       - package: KeyboardCore

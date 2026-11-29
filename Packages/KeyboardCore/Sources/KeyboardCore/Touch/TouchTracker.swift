@@ -1,8 +1,10 @@
-import KeyboardCore
+import Foundation
 
 /// Pure touch state machine. One instance per keyboard view. Touch IDs are opaque.
-struct TouchTracker {
-    enum Output: Equatable {
+public struct TouchTracker {
+    public init() {}
+
+    public enum Output: Equatable, Sendable {
         case highlight(Key?), commit(Key)
         case showAlternates(Key, [KeyAction]), selectAlternate(Int?), commitAlternate(KeyAction), hideAlternates
         case beginCursorDrag, endCursorDrag
@@ -29,9 +31,9 @@ struct TouchTracker {
     /// The touch whose key is drawn highlighted. Only it may clear the highlight.
     private var highlightOwner: Int?
 
-    var activeKey: Key? { highlightOwner.flatMap { touches[$0]?.key } }
+    public var activeKey: Key? { highlightOwner.flatMap { touches[$0]?.key } }
 
-    mutating func began(_ id: Int, on key: Key) -> [Output] {
+    public mutating func began(_ id: Int, on key: Key) -> [Output] {
         var out: [Output] = []
         // Rollover: a new finger commits whichever key is still pending.
         for (otherID, touch) in touches where !touch.committed && touch.mode == .normal && otherID != id {
@@ -51,7 +53,7 @@ struct TouchTracker {
         return out
     }
 
-    mutating func moved(_ id: Int, to key: Key) -> [Output] {
+    public mutating func moved(_ id: Int, to key: Key) -> [Output] {
         guard var touch = touches[id], !touch.committed, touch.mode == .normal, touch.key != key else { return [] }
         touch.key = key
         touches[id] = touch
@@ -59,7 +61,7 @@ struct TouchTracker {
     }
 
     /// Called by the view 0.4 s after a touch lands, if that touch is still the active one on the same key.
-    mutating func heldLongEnough(_ id: Int) -> [Output] {
+    public mutating func heldLongEnough(_ id: Int) -> [Output] {
         guard var touch = touches[id], !touch.committed, touch.mode == .normal else { return [] }
         if touch.key.action == .space {
             touch.mode = .cursorDrag
@@ -82,14 +84,14 @@ struct TouchTracker {
     }
 
     /// While alternates are shown, moves report the index under the finger (nil when outside the menu).
-    mutating func movedOverAlternate(_ id: Int, index: Int?) -> [Output] {
+    public mutating func movedOverAlternate(_ id: Int, index: Int?) -> [Output] {
         guard var touch = touches[id], case .alternates(let current) = touch.mode, current != index else { return [] }
         touch.mode = .alternates(selection: index)
         touches[id] = touch
         return [.selectAlternate(index)]
     }
 
-    mutating func ended(_ id: Int) -> [Output] {
+    public mutating func ended(_ id: Int) -> [Output] {
         guard let touch = touches.removeValue(forKey: id) else { return [] }
         switch touch.mode {
         case .alternates(let selection):
@@ -107,7 +109,7 @@ struct TouchTracker {
         }
     }
 
-    mutating func cancelled(_ id: Int) -> [Output] {
+    public mutating func cancelled(_ id: Int) -> [Output] {
         guard let touch = touches.removeValue(forKey: id) else { return [] }
         switch touch.mode {
         case .alternates: return [.hideAlternates] + releaseHighlight(id)
@@ -116,7 +118,7 @@ struct TouchTracker {
         }
     }
 
-    mutating func cancelAll() -> [Output] {
+    public mutating func cancelAll() -> [Output] {
         let all = Array(touches.values)
         touches.removeAll()
         highlightOwner = nil
