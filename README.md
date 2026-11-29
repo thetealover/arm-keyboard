@@ -33,3 +33,4 @@ After `make device`, switch keyboards with the globe key once to load the new bu
 - `docs/decisions/` — why it is built this way
 - `docs/superpowers/specs/` and `docs/superpowers/plans/` — product specs and implementation plans, with history
 - `docs/acceptance-checklist.md` — the device checklist
+- `CLAUDE.md` and `.claude/` — rules and workflows for AI assistants working on this repository
