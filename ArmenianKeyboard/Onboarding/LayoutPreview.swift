@@ -6,6 +6,8 @@ struct LayoutPreview: View {
     private let layout = ArmenianLayout.layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false))
     private let metrics = KeyboardMetrics.standard(device: .phone, isLandscape: false)
     private let engine = TypingEngine()
+    /// Key ID drawn as pressed, in the accent colour (the typing demo).
+    var highlighted: String? = nil
 
     private static func symbol(for action: KeyAction) -> String? {
         switch action {
@@ -25,11 +27,15 @@ struct LayoutPreview: View {
             m.topMargin = 8
             for keyFrame in KeyGeometry.frames(for: layout, in: reference, metrics: m) {
                 let rect = keyFrame.frame.applying(CGAffineTransform(scaleX: scale, y: scale))
+                let pressed = keyFrame.key.id == highlighted
                 context.fill(
-                    Path(roundedRect: rect, cornerRadius: 5 * scale), with: .color(Color(.secondarySystemBackground)))
+                    Path(roundedRect: rect, cornerRadius: 5 * scale),
+                    with: .color(pressed ? .apricot : Color(.secondarySystemBackground)))
                 let center = CGPoint(x: rect.midX, y: rect.midY)
                 if let label = engine.label(for: keyFrame.key) {
-                    context.draw(Text(label).font(.system(size: 18 * scale)), at: center)
+                    context.draw(
+                        Text(label).font(.system(size: 18 * scale)).foregroundStyle(pressed ? .white : .primary),
+                        at: center)
                 } else if let symbol = Self.symbol(for: keyFrame.key.action) {
                     context.draw(Text(Image(systemName: symbol)).font(.system(size: 15 * scale)), at: center)
                 }

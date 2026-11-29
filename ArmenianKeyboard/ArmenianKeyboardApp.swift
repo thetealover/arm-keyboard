@@ -6,7 +6,7 @@ struct ArmenianKeyboardApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView().environment(settings)
+            RootView().environment(settings).tint(.apricot)
         }
     }
 }
