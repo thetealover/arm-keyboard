@@ -1,0 +1,54 @@
+# Single entry point for building, testing and installing. Run `make help` for the list.
+SHELL := /bin/bash
+.SHELLFLAGS := -eu -o pipefail -c
+
+PROJECT   := ArmenianKeyboard.xcodeproj
+SCHEME    := ArmenianKeyboard
+SIM       ?= iPhone 18 Pro
+DERIVED   := .build/DerivedData
+LOGS      := .build/logs
+XCB       := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED)
+DEVICE    ?= $(shell python3 -I scripts/device-udid.py)
+DEVICE_APP = $(DERIVED)/Build/Products/Debug-iphoneos/ArmenianKeyboard.app
+
+.PHONY: help generate test test-core test-sim build device l10n lint format
+
+help: ## List the targets
+	@grep -E "^[a-z0-9-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/"
+
+generate: ## Regenerate the Xcode project from project.yml
+	@xcodegen generate --quiet
+
+test: test-core test-sim ## All tests: core package, then the simulator tests
+
+test-core: ## KeyboardCore tests (swift test)
+	@mkdir -p $(LOGS)
+	@swift test --package-path Packages/KeyboardCore > $(LOGS)/test-core.log 2>&1 || { grep -E "error:|✘" $(LOGS)/test-core.log | head -20; exit 1; }
+	@grep -E "Test run with" $(LOGS)/test-core.log | tail -1
+
+test-sim: generate ## Extension tests on the iOS simulator ($(SIM))
+	@mkdir -p $(LOGS)
+	@$(XCB) test -destination "platform=iOS Simulator,name=$(SIM)" > $(LOGS)/test-sim.log 2>&1 || { grep -E "error:|✘" $(LOGS)/test-sim.log | head -20; exit 1; }
+	@grep -E "Test run with|TEST SUCCEEDED" $(LOGS)/test-sim.log | tail -2
+
+build: generate ## Build app, extension and tests for the simulator; fails on warnings from our sources
+	@mkdir -p $(LOGS)
+	@$(XCB) build-for-testing -destination "generic/platform=iOS Simulator" > $(LOGS)/build.log 2>&1 || { grep -E "error:" $(LOGS)/build.log | head -20; exit 1; }
+	@! grep -E "^$(CURDIR)/.*warning:" $(LOGS)/build.log | sort -u | grep . || { echo "warnings above"; exit 1; }
+	@grep -E "BUILD SUCCEEDED" $(LOGS)/build.log | tail -1
+
+device: generate ## Build and install on the paired iPhone (cable or Wi-Fi); DEVICE=<udid> to choose
+	@mkdir -p $(LOGS)
+	@test -n "$(DEVICE)"
+	@$(XCB) build -destination "id=$(DEVICE)" -allowProvisioningUpdates > $(LOGS)/device.log 2>&1 || { grep -E "error:" $(LOGS)/device.log | head -20; exit 1; }
+	@xcrun devicectl device install app --device $(DEVICE) $(DEVICE_APP) 2>&1 | grep -E "App installed|rror" 
+	@echo "Installed. Switch keyboards with the globe key to load the new build."
+
+l10n: build ## Every app string has an Armenian translation
+	@python3 -I scripts/check-localization.py
+
+lint: ## Formatting check (added with swift-format)
+	@echo "lint: added in a later step"
+
+format: ## Apply formatting (added with swift-format)
+	@echo "format: added in a later step"

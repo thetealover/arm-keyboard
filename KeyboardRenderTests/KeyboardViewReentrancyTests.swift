@@ -4,7 +4,6 @@ import KeyboardCore
 
 /// Stands in for the controller, which tears the view's interaction down when a commit switches pages
 /// (the smiley key opening the emoji page).
-@MainActor
 private final class TearsDownOnCommit: KeyboardViewDelegate {
     weak var view: KeyboardView?
     func keyboardView(_ view: KeyboardView, didCommit key: Key) { view.cancelInteraction() }

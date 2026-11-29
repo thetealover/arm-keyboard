@@ -4,10 +4,13 @@ App/Localizable.xcstrings. Fails if a used string is missing or lacks an Armenia
 import glob, json, os, sys
 
 repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-pattern = os.path.expanduser("~/Library/Developer/Xcode/DerivedData/ArmenianKeyboard-*/Build/Intermediates.noindex/"
-                             "ArmenianKeyboard.build/*/ArmenianKeyboard.build/Objects-normal/*/*.stringsdata")
+# `make` builds into .build/DerivedData; plain Xcode builds go to ~/Library/Developer/Xcode/DerivedData.
+patterns = [os.path.join(repo, ".build/DerivedData"),
+            os.path.expanduser("~/Library/Developer/Xcode/DerivedData/ArmenianKeyboard-*")]
+suffix = "Build/Intermediates.noindex/ArmenianKeyboard.build/*/ArmenianKeyboard.build/Objects-normal/*/*.stringsdata"
+paths = next((found for base in patterns if (found := glob.glob(os.path.join(base, suffix)))), [])
 used = set()
-for path in glob.glob(pattern):
+for path in paths:
     for entries in json.load(open(path)).get("tables", {}).values():
         used.update(e["key"] for e in entries)
 catalog = json.load(open(os.path.join(repo, "App/Localizable.xcstrings")))["strings"]
