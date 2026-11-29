@@ -1,13 +1,13 @@
 import UIKit
 import KeyboardCore
 
+/// Wires the views to `KeyboardSession` and performs what only a controller can: switching and dismissing
+/// the keyboard, the system keyboard list, feedback, sizing and appearance.
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
-    private var engine = TypingEngine()
+    private lazy var session = KeyboardSession(proxy: SystemTextProxy(controller: self),
+                                               settings: SharedSettings(defaults: nil))
     private let keyboardView = KeyboardView()
     private let emojiView = EmojiView()
-    private var settings = SharedSettings(defaults: nil)
-    /// Frequently Used and tones; falls back to memory for the session when the store keeps nothing.
-    private var emojiSession = EmojiSession(settings: SharedSettings(defaults: nil))
     private var heightConstraint: NSLayoutConstraint?
     private var feedback = Feedback(settings: SharedSettings(defaults: nil), hasFullAccess: { false })
 
@@ -47,15 +47,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // Settings are re-read here, so toggles changed in the app apply the next time the keyboard opens.
-        settings = SharedSettings()
+        let settings = SharedSettings()
         settings.recordKeyboardSeen(hasFullAccess: hasFullAccess, at: .now)
-        emojiSession = EmojiSession(settings: settings)
+        session.settingsDidChange(settings)
         // The emoji page may still be showing from before the keyboard was dismissed: rebuild it from the
         // current store and settings (a Clear or switch change in the app, appearance, size).
-        if engine.state.showsEmoji { openEmojiPage() }
+        if session.state.showsEmoji { openEmojiPage() }
         feedback = Feedback(settings: settings, hasFullAccess: { [weak self] in self?.hasFullAccess ?? false })
         feedback.prepare()
-        syncContext()
+        session.textDidChange()
+        reload()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -82,24 +83,25 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        syncContext()
+        session.textDidChange()
+        reload()
     }
 
-    // MARK: Engine <-> proxy
+    // MARK: Keys
 
     func keyboardView(_ view: KeyboardView, didPress key: Key) { feedback.keyPressed() }
 
     func keyboardView(_ view: KeyboardView, didCommit key: Key) {
-        perform(engine.handle(key.action, at: CACurrentMediaTime()))
+        perform(key.action)
     }
 
     func keyboardView(_ view: KeyboardView, didCommitAlternate action: KeyAction) {
         feedback.keyPressed()   // chosen from a menu, or typed by a hold
-        perform(engine.handle(action, at: CACurrentMediaTime()))
+        perform(action)
     }
 
     func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int) {
-        textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
+        session.moveCursor(by: offset)
     }
 
     func keyboardView(_ view: KeyboardView, forwardSystemSwitchTouch event: UIEvent) {
@@ -109,48 +111,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     func keyboardViewDidRepeatDelete(_ view: KeyboardView) {
         feedback.keyPressed()
-        perform(engine.handle(.backspace, at: CACurrentMediaTime()))
+        perform(.backspace)
     }
 
-    private func perform(_ effects: [Effect]) {
-        for effect in effects {
-            switch effect {
-            case .insert(let text): textDocumentProxy.insertText(text)
-            case .deleteBackward: textDocumentProxy.deleteBackward()
+    private func perform(_ action: KeyAction) {
+        handle(session.perform(action, at: CACurrentMediaTime()))
+    }
+
+    private func handle(_ requests: [SystemRequest]) {
+        for request in requests {
+            switch request {
             case .advanceToNextKeyboard: advanceToNextInputMode()
             case .dismissKeyboard: dismissKeyboard()
             }
         }
-        syncContext()
-    }
-
-    private func syncContext() {
-        engine.contextDidChange(currentContext())
         reload()
-    }
-
-    private func currentContext() -> TextContext {
-        let mode: CapitalizationMode
-        switch textDocumentProxy.autocapitalizationType {
-        case .some(.none): mode = .none
-        case .some(.words): mode = .words
-        case .some(.allCharacters): mode = .allCharacters
-        case .some(.sentences), nil: mode = .sentences
-        @unknown default: mode = .sentences
-        }
-        return TextContext(before: textDocumentProxy.documentContextBeforeInput, mode: mode)
-    }
-
-    private var returnKind: ReturnKeyKind {
-        switch textDocumentProxy.returnKeyType {
-        case .search, .google, .yahoo: .search
-        case .go: .go
-        case .send: .send
-        case .done: .done
-        case .next, .continue: .next
-        case .join: .join
-        default: .default
-        }
     }
 
     private var isDark: Bool {
@@ -172,7 +147,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
 
     private func reload() {
-        if engine.state.showsEmoji {
+        if session.state.showsEmoji {
             if emojiView.isHidden { openEmojiPage() }
             keyboardView.cancelInteraction()
             keyboardView.isHidden = true
@@ -185,13 +160,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             keyboardView.isHidden = false
         }
         let options = LayoutOptions(showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad)
-        let engine = self.engine
+        let session = self.session
         keyboardView.configure(
-            layout: ArmenianLayout.layout(for: engine.state.page, options: options),
+            layout: ArmenianLayout.layout(for: session.state.page, options: options),
             metrics: currentMetrics(),
-            labels: { engine.label(for: $0) },
-            shift: engine.state.shift,
-            returnLabel: ReturnKeyLabel.text(for: returnKind),
+            labels: { session.label(for: $0) },
+            shift: session.state.shift,
+            returnLabel: session.returnLabel,
             isDark: isDark)
     }
 }
@@ -200,31 +175,29 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 extension KeyboardViewController: EmojiViewDelegate {
     private func openEmojiPage() {
-        emojiView.configure(memory: emojiSession.open(),
+        emojiView.configure(memory: session.openEmojiPage(),
                             maxVersion: EmojiCatalog.maxEmojiVersion(iOS: ProcessInfo.processInfo.operatingSystemVersion),
                             showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad, isDark: isDark,
                             metrics: currentMetrics())
     }
 
     func emojiView(_ view: EmojiView, didPick text: String, base: String) {
-        perform(engine.handle(.symbol(text), at: CACurrentMediaTime()))
-        emojiSession.recordUse(of: base)
-        emojiView.memoryDidChange(emojiSession.current)
+        emojiView.memoryDidChange(session.pickEmoji(text, base: base))
+        reload()
     }
 
     func emojiView(_ view: EmojiView, didChooseTone tone: SkinTone, for base: String) {
-        emojiSession.setTone(tone, for: base)
-        emojiView.memoryDidChange(emojiSession.current)
+        emojiView.memoryDidChange(session.chooseTone(tone, for: base))
     }
 
     func emojiViewDidPress(_ view: EmojiView) { feedback.keyPressed() }
 
     func emojiViewDidTapABC(_ view: EmojiView) {
-        perform(engine.handle(.switchPage(.letters), at: CACurrentMediaTime()))
+        perform(.switchPage(.letters))
     }
 
     func emojiViewDidDelete(_ view: EmojiView) {
-        perform(engine.handle(.backspace, at: CACurrentMediaTime()))
+        perform(.backspace)
     }
 
     func emojiViewDidTapDismiss(_ view: EmojiView) { dismissKeyboard() }
