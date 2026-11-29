@@ -1,5 +1,3 @@
-public enum Page: CaseIterable, Sendable { case letters, numbers, symbols }
-
 public struct Letter: Equatable, Hashable, Sendable {
     public let lower: String, title: String, upper: String
     public init(lower: String, title: String, upper: String) {
@@ -39,25 +37,4 @@ public struct Key: Equatable, Hashable, Identifiable, Sendable {
                 longPress: LongPress = .none, hint: String? = nil) {
         self.id = id; self.action = action; self.width = width; self.longPress = longPress; self.hint = hint
     }
-}
-
-public struct KeyRow: Equatable, Sendable {
-    public let leading: [Key], center: [Key], trailing: [Key]
-    public var keys: [Key] { leading + center + trailing }
-    public init(leading: [Key] = [], center: [Key] = [], trailing: [Key] = []) {
-        self.leading = leading; self.center = center; self.trailing = trailing
-    }
-}
-
-public struct LayoutOptions: Equatable, Sendable {
-    public var showsGlobe: Bool, showsDismiss: Bool
-    public init(showsGlobe: Bool, showsDismiss: Bool) {
-        self.showsGlobe = showsGlobe; self.showsDismiss = showsDismiss
-    }
-}
-
-public struct PageLayout: Equatable, Sendable {
-    public let columns: Int                 // 11 on every page, so keys are the same size everywhere
-    public let rows: [KeyRow]
-    public init(columns: Int, rows: [KeyRow]) { self.columns = columns; self.rows = rows }
 }

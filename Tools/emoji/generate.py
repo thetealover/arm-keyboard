@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Packages/KeyboardCore/Sources/KeyboardCore/EmojiData.swift from Unicode's emoji-test.txt.
+"""Generate Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiData.swift from Unicode's emoji-test.txt.
 
 Run by hand after replacing Tools/emoji/emoji-test.txt with a newer release:
     python3 -I Tools/emoji/generate.py
@@ -15,7 +15,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SOURCE = os.path.join(HERE, "emoji-test.txt")
-OUTPUT = os.path.join(REPO, "Packages/KeyboardCore/Sources/KeyboardCore/EmojiData.swift")
+OUTPUT = os.path.join(REPO, "Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiData.swift")
 
 # Raw values of EmojiCategory (0 = frequent, never generated).
 GROUPS = {
