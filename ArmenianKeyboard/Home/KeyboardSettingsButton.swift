@@ -9,11 +9,16 @@ struct KeyboardSettingsButton: View {
             Button {
                 status.openSettings()
             } label: {
-                Label("Keyboard settings", systemImage: "gearshape")
-                    .frame(maxWidth: .infinity)
+                // Not a Label: inside a List, Label takes the row layout (icon column, title pinned left).
+                HStack(spacing: 6) {
+                    Image(systemName: "gearshape")
+                    Text("Keyboard settings")
+                }
+                .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            .accessibilityIdentifier("home.keyboardSettings")
             Text("Settings › Armenian Phonetic › Keyboards › Allow Full Access")
                 .font(.footnote)
                 .foregroundStyle(.secondary)

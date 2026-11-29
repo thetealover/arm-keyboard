@@ -5,11 +5,7 @@ import XCTest
 @MainActor
 final class WalkthroughUITests: XCTestCase {
     func testStepsInOrderWithTheRightButtons() {
-        let app = XCUIApplication()
-        if let language = ProcessInfo.processInfo.environment["WALKTHROUGH_LANG"], !language.isEmpty {
-            app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", language]
-        }
-        app.launch()
+        let app = launchedApp()
 
         let titles = ["walkthrough.welcome", "walkthrough.add", "walkthrough.access", "walkthrough.try"]
         for (index, id) in titles.enumerated() {
@@ -23,9 +19,9 @@ final class WalkthroughUITests: XCTestCase {
     }
 
     /// Swipes, Back and Skip move the same step as Continue: buttons and the visible title always agree.
+    /// Ends with Done → Home. Done completes onboarding for good, so this stays the last test alphabetically.
     func testSwipeBackAndSkipStayInSync() {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchedApp()
         assertOnStep(0, app)
         app.swipeLeft()
         assertOnStep(1, app)
@@ -38,6 +34,21 @@ final class WalkthroughUITests: XCTestCase {
         assertOnStep(3, app)
         app.buttons["walkthrough.back"].tap()
         assertOnStep(2, app)
+
+        app.buttons["walkthrough.continue"].tap()
+        assertOnStep(3, app)
+        app.buttons["walkthrough.done"].tap()
+        XCTAssertTrue(app.buttons["home.keyboardSettings"].waitForExistence(timeout: 5), "Home after Done")
+        attachScreenshot(of: app, named: "step4-home")
+    }
+
+    private func launchedApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        if let language = ProcessInfo.processInfo.environment["WALKTHROUGH_LANG"], !language.isEmpty {
+            app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        }
+        app.launch()
+        return app
     }
 
     private func assertOnStep(_ index: Int, _ app: XCUIApplication, line: UInt = #line) {
