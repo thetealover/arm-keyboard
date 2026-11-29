@@ -3,7 +3,9 @@ import Foundation
 /// Settings shared between the app and the keyboard extension through an App Group.
 /// With no readable store (`defaults == nil`) every getter returns its default and every write is a no-op.
 public struct SharedSettings: @unchecked Sendable {
-    public static let appGroup = "group.dev.armphonetic.k1b9daa00"
+    /// The App Group, from the running bundle's `AppGroupIdentifier` Info.plist key (set from
+    /// Config/Identifiers.xcconfig). nil where there is none, e.g. in unit tests.
+    public static let appGroup: String? = Bundle.main.object(forInfoDictionaryKey: "AppGroupIdentifier") as? String
 
     private enum Key {
         static let haptics = "hapticsEnabled"
@@ -19,7 +21,7 @@ public struct SharedSettings: @unchecked Sendable {
     /// False when there is no store at all (e.g. no App Group in the build): callers keep state in memory instead.
     public var isAvailable: Bool { defaults != nil }
 
-    public init(defaults: UserDefaults? = UserDefaults(suiteName: SharedSettings.appGroup)) {
+    public init(defaults: UserDefaults? = SharedSettings.appGroup.flatMap(UserDefaults.init(suiteName:))) {
         self.defaults = defaults
     }
 

@@ -52,7 +52,8 @@ snapshots: generate ## Render the keyboard at every real size into .build/snapsh
 	@echo "$$(ls .build/snapshots | wc -l | tr -d ' ') images in .build/snapshots/"
 
 check-bundle: build ## The built app carries the keyboard extension with the right identifiers
-	@python3 -I scripts/check-bundle.py $(DERIVED)/Build/Products/Debug-iphonesimulator/ArmenianKeyboard.app
+	@python3 -I scripts/check-bundle.py $(DERIVED)/Build/Products/Debug-iphonesimulator/ArmenianKeyboard.app \
+		$(DERIVED)/Build/Intermediates.noindex/ArmenianKeyboard.build/Debug-iphonesimulator
 
 l10n: build ## Every app string has an Armenian translation
 	@python3 -I scripts/check-localization.py

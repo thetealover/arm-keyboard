@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Check that a built ArmenianKeyboard.app still carries a correctly configured keyboard extension.
 
-Usage: check-bundle.py <path to ArmenianKeyboard.app>
+Usage: check-bundle.py <path to ArmenianKeyboard.app> [<build intermediates dir>]
+With the intermediates dir (…/Intermediates.noindex/ArmenianKeyboard.build/Debug-iphonesimulator), the
+expanded entitlements of both targets are checked too.
 Exits 1 listing every mismatch. Guards against project.yml changes that build fine but drop or break the
 extension (the keyboard would vanish from Settings) or change the identifiers (the owner would lose settings).
 """
@@ -9,6 +11,8 @@ import os, plistlib, sys
 
 APP_ID = "dev.armphonetic.k1b9daa00"
 EXTENSION_ID = APP_ID + ".keyboard"
+APP_GROUP = "group." + APP_ID
+TEAM = "6MHVYY8X2K"
 
 app = sys.argv[1]
 problems = []
@@ -36,6 +40,17 @@ if not str(ext.get("NSExtensionPrincipalClass", "")).endswith(".KeyboardViewCont
     problems.append(f"NSExtensionPrincipalClass: {ext.get('NSExtensionPrincipalClass')!r}")
 expect("PrimaryLanguage", ext.get("NSExtensionAttributes", {}).get("PrimaryLanguage"), "hy")
 expect("RequestsOpenAccess", ext.get("NSExtensionAttributes", {}).get("RequestsOpenAccess"), True)
+
+expect("app AppGroupIdentifier", app_info.get("AppGroupIdentifier"), APP_GROUP)
+expect("extension AppGroupIdentifier", ext_info.get("AppGroupIdentifier"), APP_GROUP)
+
+if len(sys.argv) > 2:
+    intermediates = sys.argv[2]
+    for target, bundle_id in [("ArmenianKeyboard.build/ArmenianKeyboard.app", APP_ID),
+                              ("KeyboardExtension.build/KeyboardExtension.appex", EXTENSION_ID)]:
+        ent = load(os.path.join(intermediates, target + "-Simulated.xcent"))
+        expect(f"{bundle_id} application-identifier", ent.get("application-identifier"), f"{TEAM}.{bundle_id}")
+        expect(f"{bundle_id} application-groups", ent.get("com.apple.security.application-groups"), [APP_GROUP])
 
 if problems:
     print("bundle check FAILED:\n  " + "\n  ".join(problems))

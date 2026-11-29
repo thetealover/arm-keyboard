@@ -1,12 +1,13 @@
 name: ArmenianKeyboard
 options:
-  bundleIdPrefix: dev.armphonetic
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: en
+configFiles:
+  Debug: Config/Identifiers.xcconfig
+  Release: Config/Identifiers.xcconfig
 settings:
   base:
-    DEVELOPMENT_TEAM: 6MHVYY8X2K
     SWIFT_VERSION: "5.10"
     TARGETED_DEVICE_FAMILY: "1,2"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
@@ -28,11 +29,12 @@ targets:
       path: ArmenianKeyboard/ArmenianKeyboard.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.dev.armphonetic.k1b9daa00
+          - $(APP_GROUP_ID)
     info:
       path: ArmenianKeyboard/Info.plist
       properties:
         CFBundleDisplayName: Armenian Phonetic
+        AppGroupIdentifier: $(APP_GROUP_ID)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -45,7 +47,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.armphonetic.k1b9daa00
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX)
         PRODUCT_NAME: ArmenianKeyboard
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_EMIT_LOC_STRINGS: YES
@@ -59,10 +61,10 @@ targets:
       path: KeyboardExtension/KeyboardExtension.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.dev.armphonetic.k1b9daa00
+          - $(APP_GROUP_ID)
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.armphonetic.k1b9daa00.keyboard
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).keyboard
         PRODUCT_NAME: KeyboardExtension
         INFOPLIST_FILE: KeyboardExtension/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Armenian Phonetic
@@ -78,7 +80,7 @@ targets:
       - package: KeyboardCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.armphonetic.k1b9daa00.keyboardtests
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).keyboardtests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   ArmenianKeyboard:

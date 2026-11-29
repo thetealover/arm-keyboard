@@ -27,3 +27,7 @@ func temp() -> UserDefaults { UserDefaults(suiteName: "test.\(UUID().uuidString)
 @Test func availabilityReflectsTheStore() {
     #expect(!SharedSettings(defaults: nil).isAvailable); #expect(SharedSettings(defaults: temp()).isAvailable)
 }
+@Test func appGroupComesFromTheBundlesInfoPlist() {
+    #expect(SharedSettings.appGroup == nil)       // the test runner's bundle has no AppGroupIdentifier key
+    #expect(!SharedSettings().isAvailable)
+}

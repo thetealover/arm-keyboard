@@ -1,0 +1,5 @@
+// The project's identifiers, defined once. project.yml, the entitlements and both Info.plists expand these.
+// Changing BUNDLE_ID_PREFIX makes iOS treat the app as new: the keyboard must be re-added and settings are lost.
+BUNDLE_ID_PREFIX = dev.armphonetic.k1b9daa00
+APP_GROUP_ID = group.$(BUNDLE_ID_PREFIX)
+DEVELOPMENT_TEAM = 6MHVYY8X2K
