@@ -71,7 +71,8 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - KeyboardExtension/KeyboardView.swift
+      - KeyboardExtension/Keys
+      - KeyboardExtension/Style
       - KeyboardExtensionTests
     dependencies:
       - package: KeyboardCore

@@ -1,0 +1,160 @@
+import UIKit
+import KeyboardCore
+
+protocol KeyboardViewDelegate: AnyObject {
+    func keyboardView(_ view: KeyboardView, didCommit key: Key)
+    func keyboardView(_ view: KeyboardView, didPress key: Key)    // touch-down, for feedback
+    func keyboardView(_ view: KeyboardView, didCommitAlternate action: KeyAction)
+    func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int)
+    func keyboardViewDidRepeatDelete(_ view: KeyboardView)
+    /// Touches on the globe and emoji keys go to the system's input-mode handling.
+    func keyboardView(_ view: KeyboardView, forwardSystemSwitchTouch event: UIEvent)
+}
+
+/// One touch surface that draws every key itself. It knows nothing about Armenian:
+/// it draws the layout it is given and reports key actions.
+///
+/// Drawing is split for speed: the resting key caps are rendered once into the view's layer contents
+/// (re-rendered only when what they show changes), and a transparent overlay redraws just the pressed key,
+/// the pop-up and any menu on each touch.
+final class KeyboardView: UIView, UIInputViewAudioFeedback {
+    var enableInputClicksWhenVisible: Bool { true }
+
+    weak var delegate: KeyboardViewDelegate?
+
+    var layout = PageLayout(columns: 11, rows: [])
+    var metrics = KeyboardMetrics.standard(device: .phone, isLandscape: false)
+    var labels: (Key) -> String? = { _ in nil }
+    var shift: ShiftState = .off
+    var returnLabel: String?
+    var isDark = false
+
+    var frames: [KeyFrame] = []
+    var highlighted: Key?
+    var tracker = TouchTracker()
+    var touchIDs: [UITouch: Int] = [:]
+    var nextTouchID = 0
+    var lastBoundsSize: CGSize = .zero
+
+    // Long press, delete repeat, cursor drag, alternates menu
+    static let holdDelay: TimeInterval = 0.4
+    static let cursorStep: CGFloat = 9
+    var holdTimers: [Int: Timer] = [:]
+    var deleteTimer: Timer?
+    var deleteTouchID: Int?
+    var deleteStart: CFTimeInterval = 0
+    var cursorDragTouchID: Int?
+    var cursorAnchorX: CGFloat = 0
+    var alternatesTouchID: Int?
+    var alternates: (items: [KeyAction], cells: [CGRect], selection: Int?)?
+    /// What a hold just typed; the pop-up shows it until the highlight clears.
+    var heldOutput: KeyAction?
+    var systemSwitchTouches: Set<UITouch> = []
+
+    /// Bumped by `cancelInteraction()`. Touch handling compares it across delegate calls, because a delegate
+    /// (the controller switching pages on a rollover commit) can cancel everything re-entrantly mid-touch.
+    var interactionGeneration = 0
+
+    let overlay = OverlayView()
+    /// Everything the cached key caps depend on; the caps are re-rendered only when this changes.
+    struct CapsState: Equatable {
+        var size: CGSize, scale: CGFloat, isPad: Bool, isDark: Bool
+        var layout: PageLayout, shift: ShiftState, returnLabel: String?, labels: [String?]
+    }
+    var renderedCaps: CapsState?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isMultipleTouchEnabled = true
+        isOpaque = false
+        backgroundColor = .clear
+        overlay.owner = self
+        overlay.isUserInteractionEnabled = false
+        overlay.isOpaque = false
+        overlay.backgroundColor = .clear
+        overlay.contentMode = .redraw
+        addSubview(overlay)
+        // Display scale or idiom changes invalidate the cached caps.
+        registerForTraitChanges([UITraitDisplayScale.self, UITraitUserInterfaceIdiom.self]) { (self: Self, _) in
+            self.renderCapsIfNeeded()
+        }
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    func configure(layout: PageLayout, metrics: KeyboardMetrics, labels: @escaping (Key) -> String?,
+                   shift: ShiftState, returnLabel: String?, isDark: Bool) {
+        self.layout = layout
+        self.metrics = metrics
+        self.labels = labels
+        self.shift = shift
+        self.returnLabel = returnLabel
+        self.isDark = isDark
+        recomputeFrames()
+        renderCapsIfNeeded()
+        overlay.setNeedsDisplay()
+    }
+
+    // MARK: Geometry
+
+    /// The row pitch follows the view height so pages with fewer rows (numbers, symbols) fill the same height.
+    func recomputeFrames() {
+        var m = metrics
+        let available = bounds.height - m.topMargin - m.bottomMargin
+        if available > 0, !layout.rows.isEmpty { m.rowPitch = available / CGFloat(layout.rows.count) }
+        frames = KeyGeometry.frames(for: layout, in: bounds.size, metrics: m,
+                                    maxKeyHeight: metrics.rowPitch - metrics.gap)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if bounds.size != lastBoundsSize {
+            lastBoundsSize = bounds.size
+            cancelInteraction()
+        }
+        overlay.frame = bounds
+        recomputeFrames()
+        renderCapsIfNeeded()
+        overlay.setNeedsDisplay()
+    }
+
+    func renderCapsIfNeeded() {
+        let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 2
+        let state = CapsState(size: bounds.size, scale: scale, isPad: isPad, isDark: isDark, layout: layout,
+                              shift: shift, returnLabel: returnLabel, labels: frames.map { labels($0.key) })
+        guard state != renderedCaps else { return }
+        renderedCaps = state
+        guard bounds.width > 0, bounds.height > 0 else { layer.contents = nil; return }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
+            for keyFrame in frames { drawKey(keyFrame, pressed: false) }
+        }
+        layer.contents = image.cgImage
+        layer.contentsScale = scale
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { cancelInteraction() }
+    }
+
+    /// Cancels every touch and stops every timer. Nothing is committed.
+    func cancelInteraction() {
+        interactionGeneration += 1
+        apply(tracker.cancelAll())
+        touchIDs.removeAll()
+        systemSwitchTouches.removeAll()
+        stopAllTimers()
+    }
+
+    func stopAllTimers() {
+        holdTimers.values.forEach { $0.invalidate() }
+        holdTimers.removeAll()
+        deleteTimer?.invalidate()
+        deleteTimer = nil
+        deleteTouchID = nil
+    }
+
+    var isPad: Bool { traitCollection.userInterfaceIdiom == .pad }
+}

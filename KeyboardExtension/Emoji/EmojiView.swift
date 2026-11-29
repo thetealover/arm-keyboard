@@ -26,9 +26,8 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
     private var metrics = KeyboardMetrics.standard(device: .phone, isLandscape: false)
     private var rows = 5
     private var rowHeight: CGFloat = 40
-    private let bar = UIStackView()
+    private let bar = EmojiBottomBar()
     private lazy var collection = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
-    private var categoryButtons: [EmojiCategory: UIButton] = [:]
     private let toneStrip = ToneStripView()
     private lazy var longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
     private var deleteTimer: Timer?
@@ -55,9 +54,13 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         longPress.delegate = self
         collection.addGestureRecognizer(longPress)
 
-        bar.axis = .horizontal
-        bar.distribution = .fill
-        bar.alignment = .fill
+        bar.onPress = { [weak self] in self.map { $0.delegate?.emojiViewDidPress($0) } }
+        bar.onABC = { [weak self] in self.map { $0.delegate?.emojiViewDidTapABC($0) } }
+        bar.onDismiss = { [weak self] in self.map { $0.delegate?.emojiViewDidTapDismiss($0) } }
+        bar.onGlobe = { [weak self] event in self.map { $0.delegate?.emojiView($0, forwardSystemSwitchTouch: event) } }
+        bar.onCategory = { [weak self] category in self?.scroll(to: category) }
+        bar.onDeleteDown = { [weak self] in self?.deleteDown() }
+        bar.onDeleteUp = { [weak self] in self?.stopDeleteRepeat() }
         addSubview(bar)
 
         toneStrip.isHidden = true
@@ -83,7 +86,9 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         let frequent = memory.frequent.compactMap { byBase[$0] }
         if !frequent.isEmpty { built.insert(Section(category: .frequent, items: frequent), at: 0) }
         sections = built
-        buildBar(showsGlobe: showsGlobe, showsDismiss: showsDismiss)
+        // The clock appears only when Frequently Used has emoji (never while remembering is off).
+        bar.rebuild(categories: EmojiCategory.allCases.filter { c in sections.contains { $0.category == c && !$0.items.isEmpty } },
+                    showsGlobe: showsGlobe, showsDismiss: showsDismiss)
         setNeedsLayout()
         layoutIfNeeded()
         collection.reloadData()
@@ -148,85 +153,20 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
 
     // MARK: Bottom bar
 
-    private func buildBar(showsGlobe: Bool, showsDismiss: Bool) {
-        bar.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        categoryButtons = [:]
-
-        let abc = UIButton(type: .system)
-        abc.setTitle("ԱԲԳ", for: .normal)
-        abc.titleLabel?.font = .systemFont(ofSize: 16)
-        abc.tintColor = .label
-        abc.addTarget(self, action: #selector(tapABC), for: .touchUpInside)
-        abc.addTarget(self, action: #selector(pressed), for: .touchDown)
-        abc.widthAnchor.constraint(equalToConstant: 52).isActive = true
-        bar.addArrangedSubview(abc)
-
-        if showsGlobe {
-            let globe = symbolButton("globe")
-            globe.addTarget(self, action: #selector(globeTouch(_:event:)), for: .allTouchEvents)
-            globe.widthAnchor.constraint(equalToConstant: 40).isActive = true
-            bar.addArrangedSubview(globe)
-        }
-
-        let categories = UIStackView()
-        categories.axis = .horizontal
-        categories.distribution = .fillEqually
-        // The clock appears only when Frequently Used has emoji (never while remembering is off).
-        let shown = EmojiCategory.allCases.filter { c in sections.contains { $0.category == c && !$0.items.isEmpty } }
-        for category in shown {
-            let button = symbolButton(category.symbolName)
-            button.tag = category.rawValue
-            button.addTarget(self, action: #selector(tapCategory(_:)), for: .touchUpInside)
-            categories.addArrangedSubview(button)
-            categoryButtons[category] = button
-        }
-        bar.addArrangedSubview(categories)
-
-        let delete = symbolButton("delete.left")
-        delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
-        delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
-        delete.widthAnchor.constraint(equalToConstant: 52).isActive = true
-        bar.addArrangedSubview(delete)
-
-        if showsDismiss {
-            let dismiss = symbolButton("keyboard.chevron.compact.down")
-            dismiss.addTarget(self, action: #selector(tapDismiss), for: .touchUpInside)
-            dismiss.widthAnchor.constraint(equalToConstant: 40).isActive = true
-            bar.addArrangedSubview(dismiss)
-        }
-    }
-
-    private func symbolButton(_ name: String) -> UIButton {
-        let button = UIButton(type: .system)
-        button.setImage(UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16)),
-                        for: .normal)
-        button.tintColor = .secondaryLabel
-        return button
-    }
-
-    @objc private func pressed() { delegate?.emojiViewDidPress(self) }
-    @objc private func tapABC() { delegate?.emojiViewDidTapABC(self) }
-    @objc private func tapDismiss() { delegate?.emojiViewDidTapDismiss(self) }
-    @objc private func globeTouch(_ sender: UIButton, event: UIEvent) {
-        delegate?.emojiView(self, forwardSystemSwitchTouch: event)
-    }
-
-    @objc private func tapCategory(_ sender: UIButton) {
-        guard let category = EmojiCategory(rawValue: sender.tag),
-              let index = sections.firstIndex(where: { $0.category == category }),
+    private func scroll(to category: EmojiCategory) {
+        guard let index = sections.firstIndex(where: { $0.category == category }),
               !sections[index].items.isEmpty else { return }
         delegate?.emojiViewDidPress(self)
         collection.scrollToItem(at: IndexPath(item: 0, section: index), at: .left, animated: false)
         updateCurrentCategory()
     }
 
-    @objc private func deleteDown() {
+    private func deleteDown() {
         delegate?.emojiViewDidPress(self)
         delegate?.emojiViewDidDelete(self)
         deleteStart = CACurrentMediaTime()
         scheduleDelete(after: DeleteRepeat.initialDelay)
     }
-    @objc private func deleteUp() { stopDeleteRepeat() }
 
     private func scheduleDelete(after delay: TimeInterval) {
         deleteTimer?.invalidate()
@@ -281,7 +221,7 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
         let category = sections[section].category
         guard category != currentCategory else { return }
         currentCategory = category
-        for (c, button) in categoryButtons { button.tintColor = c == category ? .label : .secondaryLabel }
+        bar.highlight(category)
     }
 
     // MARK: Skin tones
@@ -320,91 +260,4 @@ final class EmojiView: UIView, UICollectionViewDataSource, UICollectionViewDeleg
     }
 
     private func hideToneStrip() { toneStrip.hide() }
-}
-
-private final class EmojiCell: UICollectionViewCell {
-    static let id = "emoji"
-    let label = UILabel()
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        label.font = .systemFont(ofSize: 30)
-        label.textAlignment = .center
-        contentView.addSubview(label)
-        selectedBackgroundView = nil
-    }
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        label.frame = contentView.bounds
-    }
-
-    override var isHighlighted: Bool {
-        didSet {
-            contentView.backgroundColor = isHighlighted ? UIColor.label.withAlphaComponent(0.12) : .clear
-            contentView.layer.cornerRadius = 8
-        }
-    }
-}
-
-/// The six forms of one emoji (default + five tones) above the pressed emoji; sliding selects one.
-private final class ToneStripView: UIView {
-    private var emoji: Emoji?
-    private var cells: [CGRect] = []
-    private var labels: [UILabel] = []
-    private var selectedIndex: Int?
-
-    var selection: (Emoji, SkinTone)? {
-        guard let emoji, let selectedIndex, let tone = SkinTone(rawValue: selectedIndex) else { return nil }
-        return (emoji, tone)
-    }
-
-    func show(emoji: Emoji, cells: [CGRect]) {
-        guard let superview, let first = cells.first else { return }
-        self.emoji = emoji
-        self.cells = cells
-        selectedIndex = nil
-        frame = cells.reduce(first) { $0.union($1) }
-        backgroundColor = .secondarySystemBackground
-        layer.cornerRadius = 8
-        layer.shadowOpacity = 0.25
-        layer.shadowRadius = 3
-        layer.shadowOffset = CGSize(width: 0, height: 1)
-        labels.forEach { $0.removeFromSuperview() }
-        labels = SkinTone.allCases.enumerated().map { index, tone in
-            let label = UILabel()
-            label.text = emoji.text(in: tone)
-            label.font = .systemFont(ofSize: 28)
-            label.textAlignment = .center
-            label.frame = superview.convert(cells[index], to: self)
-            label.layer.cornerRadius = 6
-            label.clipsToBounds = true
-            addSubview(label)
-            return label
-        }
-        isHidden = false
-        superview.bringSubviewToFront(self)
-    }
-
-    /// Selects the form nearest the finger while it is over the strip (or within 12 pt of it).
-    func select(at point: CGPoint) {
-        guard !isHidden, frame.insetBy(dx: 0, dy: -12).contains(point) else { setSelected(nil); return }
-        func distance(_ r: CGRect) -> CGFloat {
-            let dx = max(r.minX - point.x, 0, point.x - r.maxX), dy = max(r.minY - point.y, 0, point.y - r.maxY)
-            return dx * dx + dy * dy
-        }
-        setSelected(cells.indices.min { distance(cells[$0]) < distance(cells[$1]) })
-    }
-
-    private func setSelected(_ index: Int?) {
-        selectedIndex = index
-        for (i, label) in labels.enumerated() { label.backgroundColor = i == index ? .systemBlue : .clear }
-    }
-
-    func hide() {
-        isHidden = true
-        emoji = nil
-        selectedIndex = nil
-    }
 }
