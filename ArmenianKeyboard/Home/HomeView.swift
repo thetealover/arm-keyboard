@@ -11,7 +11,7 @@ struct HomeView: View {
         NavigationStack {
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(spacing: 6) {
                         Image(systemName: "keyboard")
                             .font(.system(size: 34))
                             .foregroundStyle(.tint)
@@ -20,6 +20,8 @@ struct HomeView: View {
                         Text("A phonetic Armenian keyboard for iPhone and iPad.")
                             .foregroundStyle(.secondary)
                     }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
                 }
 
