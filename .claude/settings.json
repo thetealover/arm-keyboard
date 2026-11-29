@@ -15,6 +15,7 @@
       "Bash(make hooks-test)",
       "Bash(make sim-run)",
       "Bash(make device)",
+      "Bash(make walkthrough-shots)",
       "Bash(swift test --package-path Packages/KeyboardCore)",
       "Bash(xcrun devicectl list devices *)",
       "Bash(python3 -I scripts/check-localization.py)",
@@ -22,6 +23,8 @@
       "Bash(python3 -I scripts/check-bundle.py *)",
       "Bash(python3 -I scripts/compare-images.py *)",
       "Bash(python3 -I scripts/test-hooks.py)",
+      "Bash(python3 -I scripts/test-walkthrough-shots.py)",
+      "Bash(python3 -I scripts/test-check-localization.py)",
       "Bash(python3 -I scripts/device-udid.py)"
     ],
     "deny": [
