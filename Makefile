@@ -13,7 +13,7 @@ DEVICE_APP = $(DERIVED)/Build/Products/Debug-iphoneos/ArmenianKeyboard.app
 SWIFT_FILES = $(shell find ArmenianKeyboard KeyboardExtension KeyboardExtensionTests Packages/KeyboardCore \
 	-name '*.swift' -not -name EmojiData.swift -not -path '*/.build/*')
 
-.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run
+.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run hooks-test
 
 help: ## List the targets
 	@grep -E "^[a-z0-9-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/"
@@ -65,6 +65,9 @@ lint: ## Formatting and style check (swift-format, .swift-format); generated Emo
 
 format: ## Apply swift-format to every Swift source
 	@swift format format --in-place --configuration .swift-format $(SWIFT_FILES)
+
+hooks-test: ## Tests for the Claude Code hooks in .claude/hooks/
+	@python3 -I scripts/test-hooks.py
 
 sim-run: generate ## Build, install and launch the app on the simulator ($(SIM))
 	@mkdir -p $(LOGS)
