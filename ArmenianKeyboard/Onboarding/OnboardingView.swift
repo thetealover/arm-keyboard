@@ -6,7 +6,8 @@ struct OnboardingView: View {
     var onFinish: () -> Void
 
     @State private var step = 0
-    @State private var status = SetupStatus()
+    @Environment(AppSettings.self) private var settings
+    private var status: SetupStatus { settings.status }
     @State private var tryText = ""
     @FocusState private var fieldFocused: Bool
     @Environment(\.scenePhase) private var scenePhase
@@ -117,7 +118,7 @@ struct OnboardingView: View {
                 Button("Continue") { step += 1 }.buttonStyle(.borderedProminent)
             } else {
                 Button("Done") {
-                    SharedSettings().onboardingCompleted = true
+                    settings.onboardingCompleted = true
                     onFinish()
                 }
                 .buttonStyle(.borderedProminent)

@@ -11,7 +11,7 @@ XCB       := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $
 DEVICE    ?= $(shell python3 -I scripts/device-udid.py)
 DEVICE_APP = $(DERIVED)/Build/Products/Debug-iphoneos/ArmenianKeyboard.app
 
-.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots
+.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run
 
 help: ## List the targets
 	@grep -E "^[a-z0-9-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/"
@@ -63,3 +63,10 @@ lint: ## Formatting check (added with swift-format)
 
 format: ## Apply formatting (added with swift-format)
 	@echo "format: added in a later step"
+
+sim-run: generate ## Build, install and launch the app on the simulator ($(SIM))
+	@mkdir -p $(LOGS)
+	@xcrun simctl boot "$(SIM)" 2>/dev/null || true
+	@$(XCB) build -destination "platform=iOS Simulator,name=$(SIM)" > $(LOGS)/sim-run.log 2>&1 || { grep -E "error:" $(LOGS)/sim-run.log | head; exit 1; }
+	@xcrun simctl install "$(SIM)" $(DERIVED)/Build/Products/Debug-iphonesimulator/ArmenianKeyboard.app
+	@xcrun simctl launch "$(SIM)" $$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" $(DERIVED)/Build/Products/Debug-iphonesimulator/ArmenianKeyboard.app/Info.plist)

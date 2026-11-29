@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct HomeView: View {
-    @State private var status = SetupStatus()
+    @Environment(AppSettings.self) private var settings
+    private var status: SetupStatus { settings.status }
     @State private var tryText = ""
     @State private var showsGuide = false
     @Environment(\.scenePhase) private var scenePhase
@@ -40,7 +41,7 @@ struct HomeView: View {
 
                 Section {
                     NavigationLink {
-                        SettingsView(status: status)
+                        SettingsView()
                     } label: {
                         Label("Settings", systemImage: "slider.horizontal.3")
                     }

@@ -1,17 +1,25 @@
 import SwiftUI
-import KeyboardCore
 
 @main
 struct ArmenianKeyboardApp: App {
-    @State private var onboarded = SharedSettings().onboardingCompleted
+    @State private var settings = AppSettings()
 
     var body: some Scene {
         WindowGroup {
-            if onboarded {
-                HomeView()
-            } else {
-                OnboardingView { onboarded = true }
-            }
+            RootView().environment(settings)
+        }
+    }
+}
+
+/// The walkthrough until it has been completed once, then Home.
+private struct RootView: View {
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        if settings.onboardingCompleted {
+            HomeView()
+        } else {
+            OnboardingView {}
         }
     }
 }

@@ -10,7 +10,7 @@ final class SetupStatus {
     private(set) var keyboardEnabled = false
     private(set) var fullAccessSeen = false
 
-    init(settings: SharedSettings = SharedSettings()) {
+    init(settings: SharedSettings) {
         self.settings = settings
         refresh()
     }
