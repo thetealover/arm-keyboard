@@ -372,6 +372,7 @@ DEVELOPMENT_TEAM = 6MHVYY8X2K
 - Create one folder per skill, each with `SKILL.md` (frontmatter `name`, `description`, and `disable-model-invocation: true` for the skills that act on the owner's device):
   - **`.claude/skills/device-install/`**
     - Steps: `make device`; "switch keyboards with the globe to load the new build"; handling "unavailable" (ask the owner to unlock and connect) and keychain prompts (stop and ask, never work around).
+    - Wireless: installs work over Wi-Fi once the phone is paired (verified 2026-11-29: `devicectl` reached the phone with state "available (paired)", no cable), provided the phone and Mac share a Wi-Fi network and the phone is unlocked. Otherwise ask for the cable once. Free signing expires after 7 days; a re-install renews it.
   - **`.claude/skills/profile-keyboard/`**
     - Includes `scripts/analyze.py`, `scripts/bursts.py`, `scripts/ours.py` (moved from the session scratchpad into the repo and made path-independent).
     - Steps: ask the owner to reply "ready" → `xctrace record --all-processes --time-limit 30s` → export `time-profile` → `bursts.py` and `ours.py`.
