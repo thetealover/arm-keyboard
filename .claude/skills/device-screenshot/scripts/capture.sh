@@ -9,6 +9,7 @@ repo="$(cd "$here/../../../.." && pwd)"
 device="$(python3 -I "$repo/scripts/device-udid.py")"
 mkdir -p "$out"
 full="$out/full-$$.png"; crop="$out/keyboard-$$.png"
+trap 'rm -f "$full"' EXIT   # the full screenshot never outlives this script, whatever fails
 xcrun devicectl device capture screenshot --device "$device" --destination "$full" -q > /dev/null
 sips --cropOffset "$offset" 0 -c "$height" 1179 "$full" --out "$crop" > /dev/null
 rm -f "$full"

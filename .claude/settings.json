@@ -1,15 +1,28 @@
 {
   "permissions": {
     "allow": [
-      "Bash(make *)",
-      "Bash(swift test *)",
-      "Bash(swift build *)",
-      "Bash(xcodegen generate *)",
-      "Bash(xcodebuild *)",
-      "Bash(xcrun simctl *)",
-      "Bash(xcrun devicectl *)",
-      "Bash(xcrun xctrace *)",
-      "Bash(python3 -I scripts/*)"
+      "Bash(make help)",
+      "Bash(make generate)",
+      "Bash(make test)",
+      "Bash(make test-core)",
+      "Bash(make test-sim)",
+      "Bash(make build)",
+      "Bash(make lint)",
+      "Bash(make format)",
+      "Bash(make l10n)",
+      "Bash(make check-bundle)",
+      "Bash(make snapshots)",
+      "Bash(make hooks-test)",
+      "Bash(make sim-run)",
+      "Bash(make device)",
+      "Bash(swift test --package-path Packages/KeyboardCore)",
+      "Bash(xcrun devicectl list devices *)",
+      "Bash(python3 -I scripts/check-localization.py)",
+      "Bash(python3 -I scripts/check-doc-paths.py *)",
+      "Bash(python3 -I scripts/check-bundle.py *)",
+      "Bash(python3 -I scripts/compare-images.py *)",
+      "Bash(python3 -I scripts/test-hooks.py)",
+      "Bash(python3 -I scripts/device-udid.py)"
     ],
     "deny": [
       "Edit(**/*.xcodeproj/**)",
@@ -22,7 +35,10 @@
       {
         "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-generated.py" }
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-generated.py"
+          }
         ]
       }
     ],
@@ -30,7 +46,10 @@
       {
         "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-swift.py" }
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-swift.py"
+          }
         ]
       }
     ]
