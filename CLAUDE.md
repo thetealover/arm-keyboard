@@ -10,7 +10,10 @@ enabling it. Owner's iPhone 15 Pro is the reference device. Read `docs/architect
 - `KeyboardExtensionTests/` — simulator tests: rendering at every size, touch re-entrancy
 - `ArmenianKeyboardUITests/` — UI test that taps through the walkthrough to Home
 - `ArmenianKeyboard/` — the app (SwiftUI): walkthrough, home, settings, `ArmenianKeyboard/Localizable.xcstrings`
-- `Config/Identifiers.xcconfig` — bundle IDs, App Group, team, defined once
+- `Config/Identifiers.xcconfig` — bundle IDs, App Group, team, defined once (`scripts/check-bundle.py` keeps its
+  own copy on purpose, to catch an accidental change)
+- `Tools/emoji/` — the emoji data generator; `scripts/` — checks and helpers the Makefile runs
+- `.claude/` — rules per folder, skills, and hooks that block edits to generated files and format Swift
 - `project.yml` — XcodeGen spec; the Xcode project is generated from it
 - `docs/decisions/` — why things are the way they are; `docs/superpowers/` — specs and plans
 

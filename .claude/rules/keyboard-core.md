@@ -12,3 +12,5 @@ paths:
 - `Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiData.swift` is generated; change `Tools/emoji/generate.py` and regenerate (`regenerate-emoji` skill).
 - The layout is data (`Packages/KeyboardCore/Sources/KeyboardCore/Layout/ArmenianLayout.swift`); for key changes follow the `change-layout` skill.
 - No timestamps of typing; recency is a counter (`Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiMemory.swift`).
+  The only stored date is when the keyboard last appeared (`SharedSettings.recordKeyboardSeen`, for the app's
+  Setup status).

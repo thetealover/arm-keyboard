@@ -12,6 +12,7 @@ names only, never typed text.
 2. Ask the owner to reply "ready" and then type (or use the page being measured) continuously for 30 seconds.
 3. On "ready", record and export (pick a scratch folder outside the repository):
    `"${CLAUDE_SKILL_DIR}/scripts/record.sh" <scratch-dir>` — prints the path of `time-profile.xml`.
+   (`make profile OUT=<scratch-dir>` runs steps 3 and 4 in one go.)
 4. Summarise: `python3 -I "${CLAUDE_SKILL_DIR}/scripts/bursts.py" <scratch-dir>/time-profile.xml`
    and, for where the time goes, `python3 -I "${CLAUDE_SKILL_DIR}/scripts/hotspots.py" <scratch-dir>/time-profile.xml`.
 5. Judge against the budget on the iPhone 15 Pro: median burst ≤ 2 ms typing and ≤ 5 ms on the emoji page;
