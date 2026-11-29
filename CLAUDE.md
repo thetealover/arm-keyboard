@@ -8,6 +8,7 @@ enabling it. Owner's iPhone 15 Pro is the reference device. Read `docs/architect
 - `Packages/KeyboardCore/` — all logic, UIKit-free, tested with `swift test`
 - `KeyboardExtension/` — the keyboard (UIKit): drawn keys, emoji page, controller, feedback
 - `KeyboardExtensionTests/` — simulator tests: rendering at every size, touch re-entrancy
+- `ArmenianKeyboardUITests/` — UI test that taps through the walkthrough to Home
 - `ArmenianKeyboard/` — the app (SwiftUI): walkthrough, home, settings, `ArmenianKeyboard/Localizable.xcstrings`
 - `Config/Identifiers.xcconfig` — bundle IDs, App Group, team, defined once
 - `project.yml` — XcodeGen spec; the Xcode project is generated from it
@@ -23,6 +24,10 @@ Always use the Makefile (`make help` lists everything):
 - `make l10n` — every app string has an Armenian translation.
 - `make check-bundle` — the built app still carries the keyboard extension with today's identifiers.
 - `make snapshots` — keyboard renders in `.build/snapshots/`; compare with `scripts/compare-images.py`.
+- `make walkthrough-shots` — the app's UI test (`ArmenianKeyboardUITests/`, own `Walkthrough` scheme so Cmd-U
+  skips it) on a fresh install, one screenshot per step plus Home in `.build/walkthrough-shots/`.
+  `WALKTHROUGH_LANG=hy`, `APPEARANCE=dark`, `TEXT=accessibility-extra-extra-extra-large`, `SIM=…`.
+- `make hooks-test` — tests for `.claude/` hooks and the scripts in `scripts/`.
 - `make device` — install on the owner's iPhone (cable or same Wi-Fi). Use the `device-install` skill.
 
 ## Hard rules
