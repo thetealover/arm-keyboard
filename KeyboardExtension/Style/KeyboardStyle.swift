@@ -18,6 +18,9 @@ struct KeyboardStyle {
     static let hintFontSize: CGFloat = 10
     static let popupFontSize: CGFloat = 30
     static let symbolPointSize: CGFloat = 18
+    static let emojiFontSize: CGFloat = 30
+    static let toneStripFontSize: CGFloat = 28
+    static let barSymbolPointSize: CGFloat = 16
 
     static let keyCornerRadius: CGFloat = 5
     static let overlayCornerRadius: CGFloat = 8

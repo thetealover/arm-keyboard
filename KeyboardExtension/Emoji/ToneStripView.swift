@@ -20,7 +20,7 @@ final class ToneStripView: UIView {
         selectedIndex = nil
         frame = cells.reduce(first) { $0.union($1) }
         backgroundColor = .secondarySystemBackground
-        layer.cornerRadius = 8
+        layer.cornerRadius = KeyboardStyle.overlayCornerRadius
         layer.shadowOpacity = 0.25
         layer.shadowRadius = 3
         layer.shadowOffset = CGSize(width: 0, height: 1)
@@ -28,10 +28,10 @@ final class ToneStripView: UIView {
         labels = SkinTone.allCases.enumerated().map { index, tone in
             let label = UILabel()
             label.text = emoji.text(in: tone)
-            label.font = .systemFont(ofSize: 28)
+            label.font = .systemFont(ofSize: KeyboardStyle.toneStripFontSize)
             label.textAlignment = .center
             label.frame = superview.convert(cells[index], to: self)
-            label.layer.cornerRadius = 6
+            label.layer.cornerRadius = KeyboardStyle.menuSelectionCornerRadius
             label.clipsToBounds = true
             addSubview(label)
             return label

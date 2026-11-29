@@ -9,7 +9,7 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
 
 @MainActor @Test func capitalisesAtFieldStartAndAfterArmenianFullStop() {
     let proxy = FakeTextProxy()
-    var s = session(proxy)
+    let s = session(proxy)
     s.textDidChange()
     _ = s.perform(.letter(Letter("բ")), at: 0)
     #expect(proxy.text == "Բ")
@@ -22,7 +22,7 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
 }
 @MainActor @Test func systemKeysReachTheControllerAndTypeNothing() {
     let proxy = FakeTextProxy()
-    var s = session(proxy)
+    let s = session(proxy)
     #expect(s.perform(.nextKeyboard, at: 0) == [.advanceToNextKeyboard])
     #expect(s.perform(.dismissKeyboard, at: 0) == [.dismissKeyboard])
     #expect(proxy.text.isEmpty)
@@ -35,14 +35,14 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
 @MainActor @Test func noAutoCapitalInUsernameFields() {
     let proxy = FakeTextProxy()
     proxy.capitalization = .none
-    var s = session(proxy)
+    let s = session(proxy)
     s.textDidChange()
     _ = s.perform(.letter(Letter("ա")), at: 0)
     #expect(proxy.text == "ա")
 }
 @MainActor @Test func emojiPickInsertsAndIsRememberedForTheSession() {
     let proxy = FakeTextProxy()
-    var s = session(proxy)
+    let s = session(proxy)
     _ = s.perform(.emojiKeyboard, at: 0)
     _ = s.openEmojiPage()
     #expect(s.pickEmoji("🦒", base: "🦒").frequent == ["🦒"])
@@ -53,9 +53,30 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
 @MainActor @Test func deleteAndCursorReachTheProxy() {
     let proxy = FakeTextProxy()
     proxy.text = "աբ"
-    var s = session(proxy)
+    let s = session(proxy)
     _ = s.perform(.backspace, at: 0)
     #expect(proxy.text == "ա")
     s.moveCursor(by: -1)
     #expect(proxy.cursorMoves == [-1])
+}
+@MainActor @Test func settingsChangeKeepsPageAndShift() {
+    let proxy = FakeTextProxy()
+    let s = session(proxy)
+    _ = s.perform(.shift, at: 0)
+    _ = s.perform(.switchPage(.numbers), at: 1)
+    s.settingsDidChange(SharedSettings(defaults: nil))
+    #expect(s.state == KeyboardState(page: .numbers, shift: .on))
+}
+@MainActor @Test func hostCallingBackDuringAnEditDoesNotCrash() {  // review: synchronous textDidChange
+    let proxy = FakeTextProxy()
+    let holder = SessionHolder(proxy: proxy)
+    proxy.onEdit = { holder.session.textDidChange() }
+    _ = holder.session.perform(.letter(Letter("ա")), at: 0)
+    #expect(proxy.text == "ա")  // no context read yet, so no automatic capital
+}
+
+/// Owns the session the way the keyboard's controller does (a stored property of a class).
+@MainActor private final class SessionHolder {
+    let session: KeyboardSession
+    init(proxy: FakeTextProxy) { session = KeyboardSession(proxy: proxy, settings: SharedSettings(defaults: nil)) }
 }

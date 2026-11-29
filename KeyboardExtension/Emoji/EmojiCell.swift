@@ -6,7 +6,7 @@ final class EmojiCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        label.font = .systemFont(ofSize: 30)
+        label.font = .systemFont(ofSize: KeyboardStyle.emojiFontSize)
         label.textAlignment = .center
         contentView.addSubview(label)
         selectedBackgroundView = nil
@@ -21,7 +21,7 @@ final class EmojiCell: UICollectionViewCell {
     override var isHighlighted: Bool {
         didSet {
             contentView.backgroundColor = isHighlighted ? UIColor.label.withAlphaComponent(0.12) : .clear
-            contentView.layer.cornerRadius = 8
+            contentView.layer.cornerRadius = KeyboardStyle.overlayCornerRadius
         }
     }
 }

@@ -12,10 +12,11 @@ try:
 except (ValueError, AttributeError):
     sys.exit(0)
 
-if ".xcodeproj/" in path or path.endswith(".entitlements"):
+lowered = path.lower()  # macOS file systems are case-insensitive
+if ".xcodeproj/" in lowered or lowered.endswith(".entitlements"):
     print(f"{path} is generated from project.yml: edit project.yml and run `make generate`.", file=sys.stderr)
     sys.exit(2)
-if path.endswith("/EmojiData.swift"):
+if lowered.endswith("/emojidata.swift"):
     print(f"{path} is generated: change Tools/emoji/generate.py and run it (regenerate-emoji skill).",
           file=sys.stderr)
     sys.exit(2)

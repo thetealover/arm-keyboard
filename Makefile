@@ -8,12 +8,11 @@ SIM       ?= iPhone 18 Pro
 DERIVED   := .build/DerivedData
 LOGS      := .build/logs
 XCB       := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED)
-DEVICE    ?= $(shell python3 -I scripts/device-udid.py)
 DEVICE_APP = $(DERIVED)/Build/Products/Debug-iphoneos/ArmenianKeyboard.app
 SWIFT_FILES = $(shell find ArmenianKeyboard KeyboardExtension KeyboardExtensionTests Packages/KeyboardCore \
 	-name '*.swift' -not -name EmojiData.swift -not -path '*/.build/*')
 
-.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run hooks-test
+.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run hooks-test profile
 
 help: ## List the targets
 	@grep -E "^[a-z0-9-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/"
@@ -41,9 +40,9 @@ build: generate ## Build app, extension and tests for the simulator; fails on wa
 
 device: generate ## Build and install on the paired iPhone (cable or Wi-Fi); DEVICE=<udid> to choose
 	@mkdir -p $(LOGS)
-	@test -n "$(DEVICE)"
-	@$(XCB) build -destination "id=$(DEVICE)" -allowProvisioningUpdates > $(LOGS)/device.log 2>&1 || { grep -E "error:" $(LOGS)/device.log | head -20; exit 1; }
-	@xcrun devicectl device install app --device $(DEVICE) $(DEVICE_APP) 2>&1 | grep -E "App installed|rror" 
+	@device="$${DEVICE:-$$(python3 -I scripts/device-udid.py)}"; \
+	$(XCB) build -destination "id=$$device" -allowProvisioningUpdates > $(LOGS)/device.log 2>&1 || { grep -E "error:" $(LOGS)/device.log | head -20; exit 1; }; \
+	xcrun devicectl device install app --device "$$device" $(DEVICE_APP) > $(LOGS)/device-install.log 2>&1 || { tail -5 $(LOGS)/device-install.log; exit 1; }
 	@echo "Installed. Switch keyboards with the globe key to load the new build."
 
 snapshots: generate ## Render the keyboard at every real size into .build/snapshots/ for review
@@ -65,6 +64,11 @@ lint: ## Formatting and style check (swift-format, .swift-format); generated Emo
 
 format: ## Apply swift-format to every Swift source
 	@swift format format --in-place --configuration .swift-format $(SWIFT_FILES)
+
+profile: ## Record 30 s of Time Profiler on the iPhone while the owner types, then summarise (OUT=dir)
+	@out="$${OUT:-.build/profile}"; xml="$$(.claude/skills/profile-keyboard/scripts/record.sh "$$out")"; \
+	python3 -I .claude/skills/profile-keyboard/scripts/bursts.py "$$xml"; \
+	python3 -I .claude/skills/profile-keyboard/scripts/hotspots.py "$$xml" 15
 
 hooks-test: ## Tests for the Claude Code hooks in .claude/hooks/
 	@python3 -I scripts/test-hooks.py

@@ -28,7 +28,7 @@ final class EmojiBottomBar: UIStackView {
 
         let abc = UIButton(type: .system)
         abc.setTitle("ԱԲԳ", for: .normal)
-        abc.titleLabel?.font = .systemFont(ofSize: 16)
+        abc.titleLabel?.font = .systemFont(ofSize: KeyboardStyle.functionFontSize)
         abc.tintColor = .label
         abc.addTarget(self, action: #selector(tapABC), for: .touchUpInside)
         abc.addTarget(self, action: #selector(pressed), for: .touchDown)
@@ -71,7 +71,9 @@ final class EmojiBottomBar: UIStackView {
     private func symbolButton(_ name: String) -> UIButton {
         let button = UIButton(type: .system)
         button.setImage(
-            UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16)),
+            UIImage(
+                systemName: name,
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: KeyboardStyle.barSymbolPointSize)),
             for: .normal)
         button.tintColor = .secondaryLabel
         return button

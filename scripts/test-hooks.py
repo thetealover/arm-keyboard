@@ -32,6 +32,8 @@ def expect(label, actual, wanted):
 
 for path, wanted in [
     (f"{REPO}/ArmenianKeyboard.xcodeproj/project.pbxproj", 2),
+    (f"{REPO}/ArmenianKeyboard.XCODEPROJ/project.pbxproj", 2),
+    (f"{REPO}/KeyboardExtension/Info.ENTITLEMENTS", 2),
     (f"{REPO}/KeyboardExtension/KeyboardExtension.entitlements", 2),
     (f"{REPO}/Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiData.swift", 2),
     (f"{REPO}/project.yml", 0),
