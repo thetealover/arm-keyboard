@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<trace-query-result>
+<node xpath="synthetic">
+<row><sample-time id="t0" fmt="">1000000000</sample-time><thread id="th1" fmt="Main Thread (0x1) (KeyboardExtension, pid: 1)"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace id="b1"><frame id="f1" name="KeyboardView.drawOverlay()"/><frame id="f2" name="0x1234"/></tagged-backtrace></row>
+<row><sample-time id="t1" fmt="">1001000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t2" fmt="">1052000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t3" fmt="">1053000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t4" fmt="">1054000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t5" fmt="">1105000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t6" fmt="">1106000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t7" fmt="">1107000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t8" fmt="">1108000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t9" fmt="">1109000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t10" fmt="">1110000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t11" fmt="">1111000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t12" fmt="">1112000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t13" fmt="">1113000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t14" fmt="">1114000000</sample-time><thread ref="th1"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+<row><sample-time id="t15" fmt="">1165000000</sample-time><thread id="th2" fmt="Main Thread (0x2) (SomeOtherProcess, pid: 2)"/><weight fmt="1.00 ms">1000000</weight><tagged-backtrace ref="b1"/></row>
+</node>
+</trace-query-result>

@@ -35,7 +35,8 @@ Always use the Makefile (`make help` lists everything):
 - Never hand-edit generated files: `ArmenianKeyboard.xcodeproj`, `*.entitlements` (both from `project.yml`),
   `Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiData.swift` (from `Tools/emoji/generate.py`).
 - Never change identifiers in `Config/Identifiers.xcconfig` without the owner: it makes iOS treat the app as new.
-- Don't capture or view the owner's screen except through the `device-screenshot` skill.
+- Don't capture or view the owner's screen yourself. If a screenshot would help, ask the owner to run
+  `/device-screenshot` (it captures only the keyboard band).
 
 ## How work is done here
 
