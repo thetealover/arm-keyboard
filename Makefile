@@ -9,7 +9,7 @@ DERIVED   := .build/DerivedData
 LOGS      := .build/logs
 XCB       := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED)
 DEVICE_APP = $(DERIVED)/Build/Products/Debug-iphoneos/ArmenianKeyboard.app
-SWIFT_FILES = $(shell find ArmenianKeyboard KeyboardExtension KeyboardExtensionTests Packages/KeyboardCore \
+SWIFT_FILES = $(shell find ArmenianKeyboard ArmenianKeyboardUITests KeyboardExtension KeyboardExtensionTests Packages/KeyboardCore \
 	-name '*.swift' -not -name EmojiData.swift -not -path '*/.build/*')
 
 .PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run hooks-test profile walkthrough-shots
@@ -72,21 +72,11 @@ profile: ## Record 30 s of Time Profiler on the iPhone while the owner types, th
 	python3 -I .claude/skills/profile-keyboard/scripts/hotspots.py "$$xml" 15
 
 walkthrough-shots: generate ## Tap through the walkthrough on a fresh install and save a screenshot per step (WALKTHROUGH_LANG=hy APPEARANCE=dark TEXT=accessibility-extra-large SIM=...)
-	@mkdir -p $(LOGS) .build/walkthrough-shots
-	@xcrun simctl boot "$(SIM)" 2>/dev/null || true
-	@xcrun simctl uninstall "$(SIM)" "$$(awk -F' = ' '/^BUNDLE_ID_PREFIX/ {print $$2}' Config/Identifiers.xcconfig)" 2>/dev/null || true
-	@xcrun simctl ui "$(SIM)" appearance "$${APPEARANCE:-light}"
-	@xcrun simctl ui "$(SIM)" content_size "$${TEXT:-large}"
-	@rm -rf .build/walkthrough.xcresult
-	@TEST_RUNNER_WALKTHROUGH_LANG="$${WALKTHROUGH_LANG:-en}" $(XCB) test -destination "platform=iOS Simulator,name=$(SIM)" \
-		-only-testing:ArmenianKeyboardUITests -resultBundlePath .build/walkthrough.xcresult \
-		> $(LOGS)/walkthrough.log 2>&1 || { grep -E "error:|✘|XCTAssert|failed" $(LOGS)/walkthrough.log | head -20; status=1; }; \
-	python3 -I scripts/export-shots.py .build/walkthrough.xcresult .build/walkthrough-shots \
-		"$$(echo '$(SIM)' | tr ' ' '-')-$${WALKTHROUGH_LANG:-en}-$${APPEARANCE:-light}-$${TEXT:-large}-"; \
-	xcrun simctl ui "$(SIM)" content_size large; exit $${status:-0}
+	@SIM="$(SIM)" scripts/walkthrough-shots.sh
 
-hooks-test: ## Tests for the Claude Code hooks in .claude/hooks/
+hooks-test: ## Tests for the Claude Code setup in .claude/ and for scripts/walkthrough-shots.sh
 	@python3 -I scripts/test-hooks.py
+	@python3 -I scripts/test-walkthrough-shots.py
 
 sim-run: generate ## Build, install and launch the app on the simulator ($(SIM))
 	@mkdir -p $(LOGS)

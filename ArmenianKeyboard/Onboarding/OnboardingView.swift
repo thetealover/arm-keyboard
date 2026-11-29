@@ -114,9 +114,9 @@ struct OnboardingView: View {
         } subtitle: {
             Text("Hold the globe key and choose Armenian Phonetic.")
         } content: {
-            VStack(spacing: 12) {
+            VStack(spacing: 8) {
                 TextField("Type here", text: $tryText, axis: .vertical)
-                    .lineLimit(3...5)
+                    .lineLimit(2...5)
                     .padding(14)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
                     .focused($fieldFocused)
@@ -125,7 +125,7 @@ struct OnboardingView: View {
                     isDone: status.keyboardEnabled, doneText: "Keyboard added",
                     todoText: "Ticks once you use the keyboard")
                 StatusPill(
-                    isDone: status.fullAccessSeen, doneText: "Full Access on",
+                    isDone: status.fullAccessSeen, doneText: "Full Access on when last used",
                     todoText: "Full Access not seen (optional)")
             }
         }

@@ -13,9 +13,9 @@ struct StatusPill: View {
             Image(systemName: isDone ? "checkmark.circle.fill" : "circle.dashed")
                 .foregroundStyle(isDone ? .green : .secondary)
         }
-        .font(.subheadline.weight(.medium))
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
+        .font(.footnote.weight(.medium))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
         .background(Color(.secondarySystemBackground), in: Capsule())
     }
 }

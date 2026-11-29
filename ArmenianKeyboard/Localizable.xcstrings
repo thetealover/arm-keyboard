@@ -36,7 +36,7 @@
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Լիարժեք հասանելիություն"
+            "value": "Թույլատրեք «Allow Full Access»"
           }
         }
       }
@@ -171,12 +171,12 @@
         }
       }
     },
-    "Full Access on": {
+    "Full Access on when last used": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Լիարժեք հասանելիությունը միացված է"
+            "value": "Լիարժեք հասանելիությունը միացված էր վերջին օգտագործման ժամանակ"
           }
         }
       }
