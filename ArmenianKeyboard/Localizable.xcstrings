@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "10 columns": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 սյունակ"
+          }
+        }
+      }
+    },
+    "11 columns": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "11 սյունակ"
+          }
+        }
+      }
+    },
     "A phonetic Armenian keyboard for iPhone and iPad.": {
       "localizations": {
         "hy": {
@@ -267,6 +287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ստեղնաշարի կարգավորումներ"
+          }
+        }
+      }
+    },
+    "Layout": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դասավորություն"
           }
         }
       }

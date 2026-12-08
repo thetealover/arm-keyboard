@@ -41,6 +41,22 @@ final class WalkthroughUITests: XCTestCase {
         // The title, not a button: at accessibility sizes Home's buttons start below the screen.
         XCTAssertTrue(app.staticTexts["home.title"].waitForExistence(timeout: 5), "Home after Done")
         attachScreenshot(of: app, named: "step4-home")
+
+        // Settings: pick the 11-column layout, then put the default back so a rerun starts from it.
+        // At accessibility text sizes the link starts below the screen, and the list creates it only once near.
+        let settingsLink = app.buttons["home.settings"]
+        for _ in 0..<8 where !settingsLink.isHittable { app.swipeUp() }
+        settingsLink.tap()
+        let eleven = app.buttons["settings.layout.elevenColumns"]
+        let ten = app.buttons["settings.layout.tenColumns"]
+        XCTAssertTrue(eleven.waitForExistence(timeout: 5), "11-column choice in Settings")
+        XCTAssertTrue(ten.isSelected, "10 columns is the default")
+        eleven.tap()
+        XCTAssertTrue(eleven.isSelected, "11 columns selected after the tap")
+        XCTAssertFalse(ten.isSelected, "only one layout selected")
+        attachScreenshot(of: app, named: "step5-settings")
+        ten.tap()
+        XCTAssertTrue(ten.isSelected, "back to the default")
     }
 
     private func launchedApp() -> XCUIApplication {

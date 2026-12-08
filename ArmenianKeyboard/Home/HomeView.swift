@@ -50,6 +50,7 @@ struct HomeView: View {
                     } label: {
                         Label("Settings", systemImage: "slider.horizontal.3")
                     }
+                    .accessibilityIdentifier("home.settings")
                     Button {
                         showsGuide = true
                     } label: {

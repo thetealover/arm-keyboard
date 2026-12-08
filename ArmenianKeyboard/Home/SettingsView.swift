@@ -8,6 +8,13 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var settings = settings
         Form {
+            Section("Layout") {
+                ForEach(LetterLayout.allCases, id: \.self) { layout in
+                    LayoutChoice(layout: layout, isSelected: settings.letterLayout == layout) {
+                        settings.letterLayout = layout
+                    }
+                }
+            }
             Section {
                 Toggle("Vibration", isOn: $settings.hapticsEnabled)
             } footer: {
@@ -41,5 +48,37 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+    }
+}
+
+/// One letters layout to pick: its name over a picture of its letters page, checked when it is the chosen one.
+private struct LayoutChoice: View {
+    let layout: LetterLayout
+    let isSelected: Bool
+    let choose: () -> Void
+
+    private var name: LocalizedStringKey {
+        switch layout {
+        case .tenColumns: "10 columns"
+        case .elevenColumns: "11 columns"
+        }
+    }
+
+    var body: some View {
+        Button(action: choose) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(name).lineLimit(1).minimumScaleFactor(0.5)
+                    Spacer()
+                    if isSelected { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                }
+                LayoutPreview(layout: layout)
+            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())  // the whole row is the button
+        }
+        .buttonStyle(.plain)  // keeps the names and the preview's icons out of the tint
+        .accessibilityIdentifier("settings.layout.\(layout.rawValue)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

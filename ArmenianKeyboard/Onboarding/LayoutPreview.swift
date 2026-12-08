@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The letters page drawn from the same layout data and geometry the keyboard uses (no image asset).
 struct LayoutPreview: View {
-    private let layout = LetterLayout.tenColumns.layout(
-        for: .letters, options: .init(showsGlobe: false, showsDismiss: false))
+    /// The letters layout to draw.
+    let layout: LetterLayout
     private let metrics = KeyboardMetrics.standard(device: .phone, isLandscape: false)
     private let engine = TypingEngine()
     /// Key ID drawn as pressed, in the accent colour (the typing demo).
@@ -21,12 +21,13 @@ struct LayoutPreview: View {
     }
 
     var body: some View {
+        let page = layout.layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false))
         let reference = CGSize(width: 393, height: metrics.height(rows: 5) - metrics.topMargin + 8)
         Canvas { context, size in
             let scale = size.width / reference.width
             var m = metrics
             m.topMargin = 8
-            for keyFrame in KeyGeometry.frames(for: layout, in: reference, metrics: m) {
+            for keyFrame in KeyGeometry.frames(for: page, in: reference, metrics: m) {
                 let rect = keyFrame.frame.applying(CGAffineTransform(scaleX: scale, y: scale))
                 let pressed = keyFrame.key.id == highlighted
                 context.fill(

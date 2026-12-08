@@ -12,6 +12,7 @@ final class AppSettings {
     var soundEnabled: Bool { didSet { store.soundEnabled = soundEnabled } }
     var rememberEmoji: Bool { didSet { store.rememberEmoji = rememberEmoji } }
     var onboardingCompleted: Bool { didSet { store.onboardingCompleted = onboardingCompleted } }
+    var letterLayout: LetterLayout { didSet { store.letterLayout = letterLayout } }
 
     init(store: SharedSettings = SharedSettings()) {
         self.store = store
@@ -20,6 +21,7 @@ final class AppSettings {
         soundEnabled = store.soundEnabled
         rememberEmoji = store.rememberEmoji
         onboardingCompleted = store.onboardingCompleted
+        letterLayout = store.letterLayout
     }
 
     func clearRecentEmoji() { store.clearEmojiMemory() }
