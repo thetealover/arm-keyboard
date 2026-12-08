@@ -13,6 +13,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private var feedback = Feedback(settings: SharedSettings(defaults: nil), hasFullAccess: { false })
     /// The letters layout picked in the app; re-read each time the keyboard appears.
     private var letterLayout = LetterLayout.tenColumns
+    /// The built-in words, read once per keyboard process; iOS may create a new controller for each appearance.
+    private static var wordList: WordList?
 
     /// The root view must be a UIInputView that itself adopts UIInputViewAudioFeedback for
     /// `UIDevice.playInputClick()` to make a sound; adopting it on a subview is not enough.
@@ -45,6 +47,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         heightConstraint = height
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.reload() }
         reload()
+        loadWordList()
+    }
+
+    /// Reads the word file off the main thread, so opening the keyboard never waits on it; until it is in, the
+    /// bar shows learned words only.
+    private func loadWordList() {
+        if let list = Self.wordList {
+            session.setWordList(list)
+            return
+        }
+        Task { [weak self] in
+            let list = await Task.detached(priority: .userInitiated) { () -> WordList in
+                guard let url = Bundle.main.url(forResource: "words", withExtension: "txt") else { return .empty }
+                return WordList(contentsOf: url) ?? .empty
+            }.value
+            Self.wordList = list
+            guard let self else { return }
+            self.session.setWordList(list)
+            self.reload()
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -75,6 +97,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         super.viewWillDisappear(animated)
         keyboardView.cancelInteraction()  // stops delete repeat and any open menu; nothing is committed
         emojiView.cancelInteraction()
+        session.keyboardWillDisappear()  // saves learned words
     }
 
     override func viewDidLayoutSubviews() {
@@ -186,7 +209,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
             labels: { session.label(for: $0) },
             shift: session.state.shift,
             returnLabel: session.returnLabel,
-            isDark: isDark)
+            isDark: isDark,
+            suggestions: SuggestionBar.slots(session.suggestions))
     }
 }
 
