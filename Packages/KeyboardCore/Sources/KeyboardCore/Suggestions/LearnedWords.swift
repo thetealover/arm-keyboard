@@ -84,3 +84,50 @@ public struct LearnedWords: Codable, Equatable, Sendable {
         return entry.isName == true ? ArmenianWord.capitalizedFirst(spelling) : spelling
     }
 }
+
+extension SharedSettings {
+    private static let wordSuggestionsKey = "wordSuggestions"
+    private static let rememberWordsKey = "rememberWords"
+    private static let learnedWordsKey = "learnedWords"
+
+    /// The suggestion bar. Default true. While off, the keyboard neither shows suggestions nor learns.
+    public var wordSuggestions: Bool {
+        get { (defaultsStore?.object(forKey: Self.wordSuggestionsKey) as? Bool) ?? true }
+        nonmutating set { defaultsStore?.set(newValue, forKey: Self.wordSuggestionsKey) }
+    }
+
+    /// Default true. Turning it off deletes the learned words; while off, nothing is stored.
+    public var rememberWords: Bool {
+        get { (defaultsStore?.object(forKey: Self.rememberWordsKey) as? Bool) ?? true }
+        nonmutating set {
+            defaultsStore?.set(newValue, forKey: Self.rememberWordsKey)
+            if !newValue { clearLearnedWords() }
+        }
+    }
+
+    /// Whether learned words may be kept at all.
+    var learnsWords: Bool { wordSuggestions && rememberWords }
+
+    /// Empty when nothing is stored or the store is unreadable. Writes are ignored while either switch is off.
+    public var learnedWords: LearnedWords {
+        get {
+            guard let data = defaultsStore?.data(forKey: Self.learnedWordsKey),
+                let words = try? JSONDecoder().decode(LearnedWords.self, from: data)
+            else { return LearnedWords() }
+            return words
+        }
+        nonmutating set { _ = storeLearnedWords(newValue) }
+    }
+
+    /// Writes and reads the bytes back; false when the store kept nothing (Full Access off). Comparing bytes
+    /// avoids decoding the whole store again.
+    func storeLearnedWords(_ words: LearnedWords) -> Bool {
+        guard learnsWords, let store = defaultsStore, let data = try? JSONEncoder().encode(words) else { return false }
+        store.set(data, forKey: Self.learnedWordsKey)
+        return store.data(forKey: Self.learnedWordsKey) == data
+    }
+
+    public func clearLearnedWords() {
+        defaultsStore?.removeObject(forKey: Self.learnedWordsKey)
+    }
+}
