@@ -18,8 +18,10 @@ func temp() -> UserDefaults { UserDefaults(suiteName: "test.\(UUID().uuidString)
 @Test func unreadableStoreFallsBackToDefaults() {  // Review Focus 5
     let s = SharedSettings(defaults: nil)
     s.hapticsEnabled = false
+    s.letterLayout = .elevenColumns
     s.recordKeyboardSeen(hasFullAccess: true, at: .now)
     #expect(s.hapticsEnabled && s.soundEnabled && s.fullAccessLastSeen == nil)
+    #expect(s.letterLayout == .tenColumns)
 }
 @Test func fullAccessRecordedOnlyWhenOn() {
     let d = temp()
@@ -37,4 +39,17 @@ func temp() -> UserDefaults { UserDefaults(suiteName: "test.\(UUID().uuidString)
 @Test func appGroupComesFromTheBundlesInfoPlist() {
     #expect(SharedSettings.appGroup == nil)  // the test runner's bundle has no AppGroupIdentifier key
     #expect(!SharedSettings().isAvailable)
+}
+@Test func letterLayoutDefaultsToTenColumns() {
+    #expect(SharedSettings(defaults: temp()).letterLayout == .tenColumns)
+}
+@Test func letterLayoutRoundTrips() {
+    let d = temp()
+    SharedSettings(defaults: d).letterLayout = .elevenColumns
+    #expect(SharedSettings(defaults: d).letterLayout == .elevenColumns)
+}
+@Test func unknownLetterLayoutFallsBackToTenColumns() {  // a case removed or renamed in a later version
+    let d = temp()
+    d.set("twelveColumns", forKey: "letterLayout")
+    #expect(SharedSettings(defaults: d).letterLayout == .tenColumns)
 }

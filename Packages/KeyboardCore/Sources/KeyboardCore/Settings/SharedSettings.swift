@@ -15,6 +15,7 @@ public struct SharedSettings: @unchecked Sendable {
         static let onboarding = "onboardingCompleted"
         static let keyboardSeen = "keyboardLastSeen"
         static let fullAccessSeen = "fullAccessLastSeen"
+        static let letterLayout = "letterLayout"
     }
 
     private let defaults: UserDefaults?
@@ -38,6 +39,12 @@ public struct SharedSettings: @unchecked Sendable {
     public var soundEnabled: Bool {
         get { bool(Key.sound, default: true) }
         nonmutating set { defaults?.set(newValue, forKey: Key.sound) }
+    }
+    /// The letters layout picked in the app. Missing or unknown values (e.g. from a later version) read as
+    /// `.tenColumns`. The keyboard only reads it, which works with Full Access off.
+    public var letterLayout: LetterLayout {
+        get { (defaults?.string(forKey: Key.letterLayout)).flatMap(LetterLayout.init(rawValue:)) ?? .tenColumns }
+        nonmutating set { defaults?.set(newValue.rawValue, forKey: Key.letterLayout) }
     }
     public var onboardingCompleted: Bool {
         get { bool(Key.onboarding, default: false) }
