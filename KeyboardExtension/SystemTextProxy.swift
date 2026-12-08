@@ -35,6 +35,9 @@ final class SystemTextProxy: TextProxy {
         }
     }
 
+    var autocorrectionDisabled: Bool { proxy?.autocorrectionType == .no }
+    var spellCheckingDisabled: Bool { proxy?.spellCheckingType == .no }
+
     func insert(_ text: String) { proxy?.insertText(text) }
     func deleteBackward() { proxy?.deleteBackward() }
     func moveCursor(by offset: Int) { proxy?.adjustTextPosition(byCharacterOffset: offset) }

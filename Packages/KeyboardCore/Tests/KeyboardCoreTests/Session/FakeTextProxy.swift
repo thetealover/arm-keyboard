@@ -7,12 +7,16 @@ final class FakeTextProxy: TextProxy {
     var after = ""
     var capitalization: CapitalizationMode = .sentences
     var returnKind: ReturnKeyKind = .default
+    var autocorrectionDisabled = false
+    var spellCheckingDisabled = false
+    /// False for a host that gives no text around the cursor (some web views).
+    var givesContext = true
     var cursorMoves: [Int] = []
     /// Called after each edit, like a host that reports text changes synchronously.
     var onEdit: () -> Void = {}
 
-    var textBeforeCursor: String? { text }
-    var textAfterCursor: String? { after }
+    var textBeforeCursor: String? { givesContext ? text : nil }
+    var textAfterCursor: String? { givesContext ? after : nil }
     func insert(_ string: String) {
         text += string
         onEdit()

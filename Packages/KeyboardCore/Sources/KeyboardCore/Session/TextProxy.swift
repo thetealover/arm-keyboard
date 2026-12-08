@@ -8,6 +8,10 @@ public protocol TextProxy: AnyObject {
     var textAfterCursor: String? { get }
     var capitalization: CapitalizationMode { get }
     var returnKind: ReturnKeyKind { get }
+    /// The field asks for no autocorrection (`autocorrectionType == .no`): no suggestions, no learning.
+    var autocorrectionDisabled: Bool { get }
+    /// The field asks for no spell checking (`spellCheckingType == .no`): no learning.
+    var spellCheckingDisabled: Bool { get }
     func insert(_ text: String)
     func deleteBackward()
     func moveCursor(by offset: Int)
