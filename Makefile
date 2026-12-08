@@ -88,9 +88,9 @@ sim-run: generate ## Build, install and launch the app on the simulator ($(SIM))
 	@xcrun simctl launch "$(SIM)" $$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" $(DERIVED)/Build/Products/Debug-iphonesimulator/ArmenianKeyboard.app/Info.plist)
 
 WIKI_DUMP := .build/words/hywiki-latest-pages-articles.xml.bz2
-words: ## Regenerate KeyboardExtension/Words/words.txt (downloads ~612 MB of Armenian Wikipedia once; tens of minutes)
+words: ## Regenerate KeyboardExtension/Words/words.txt (downloads ~612 MB of Armenian Wikipedia once; ~6 min, then seconds from the cached counts)
 	@mkdir -p .build/words
-	@test -f $(WIKI_DUMP) || { curl -L --fail -o $(WIKI_DUMP).part \
+	@test -f $(WIKI_DUMP) || { curl -L --fail -C - -o $(WIKI_DUMP).part \
 		https://dumps.wikimedia.org/hywiki/latest/hywiki-latest-pages-articles.xml.bz2 && mv $(WIKI_DUMP).part $(WIKI_DUMP); }
-	@python3 -I Tools/words/generate.py --wiki $(WIKI_DUMP) --subs Tools/words/hy_full.txt \
+	@python3 -I Tools/words/generate.py --wiki $(WIKI_DUMP) --subs Tools/words/hy_full.txt --cache .build/words/counts.pickle --preview \
 		--out KeyboardExtension/Words/words.txt
