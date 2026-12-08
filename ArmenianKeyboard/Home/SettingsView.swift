@@ -66,9 +66,11 @@ struct SettingsView: View {
                     systemImage: "lock.shield"
                 )
                 .font(.callout)
-                Text("The word list is built from Armenian Wikipedia and OpenSubtitles (FrequencyWords), CC BY-SA 4.0.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "The word list is built from Armenian Wikipedia and OpenSubtitles (FrequencyWords), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)."
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
         }
         .navigationTitle("Settings")

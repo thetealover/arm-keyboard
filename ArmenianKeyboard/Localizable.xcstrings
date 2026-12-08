@@ -521,12 +521,12 @@
         }
       }
     },
-    "The word list is built from Armenian Wikipedia and OpenSubtitles (FrequencyWords), CC BY-SA 4.0.": {
+    "The word list is built from Armenian Wikipedia and OpenSubtitles (FrequencyWords), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Բառացանկը կազմված է հայերեն Վիքիպեդիայից և OpenSubtitles-ից (FrequencyWords), CC BY-SA 4.0։"
+            "value": "Բառացանկը կազմված է հայերեն Վիքիպեդիայից և OpenSubtitles-ից (FrequencyWords), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)։"
           }
         }
       }
