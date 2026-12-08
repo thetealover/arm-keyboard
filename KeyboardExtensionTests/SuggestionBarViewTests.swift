@@ -78,3 +78,25 @@ private func slotCentre(_ i: Int) -> CGPoint {
         isDark: false, suggestions: ["բարի", "բարձր", nil])
     #expect(view.layer.contents as AnyObject? === caps)
 }
+@MainActor @Test func aBarTapCommitsTheHeldKeyFirst() throws {  // final review I-4: two thumbs
+    let delegate = Records()
+    let view = barView([nil, "բարև", nil], delegate: delegate)
+    let letter = try #require(view.frames.first { if case .letter = $0.key.action { true } else { false } })
+    view.began(touchID: 1, at: CGPoint(x: letter.frame.midX, y: letter.frame.midY))
+    view.began(touchID: 2, at: slotCentre(1))
+    #expect(delegate.committed == [letter.key])
+    view.ended(touchID: 2, at: slotCentre(1))
+    view.ended(touchID: 1, at: CGPoint(x: letter.frame.midX, y: letter.frame.midY))
+    #expect(delegate.committed == [letter.key] && delegate.picked == ["բարև"])
+}
+@MainActor @Test func aBarTapPicksTheWordShownWhenTheFingerLanded() {  // final review I-4
+    let delegate = Records()
+    let view = barView([nil, "բարև", nil], delegate: delegate)
+    view.began(touchID: 1, at: slotCentre(1))
+    let engine = TypingEngine()
+    view.configure(
+        layout: view.layout, metrics: metrics, labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil,
+        isDark: false, suggestions: [nil, "բարի", nil])
+    view.ended(touchID: 1, at: slotCentre(1))
+    #expect(delegate.picked == ["բարև"])
+}

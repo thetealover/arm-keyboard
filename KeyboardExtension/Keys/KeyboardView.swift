@@ -58,8 +58,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     /// What a hold just typed; the pop-up shows it until the highlight clears.
     var heldOutput: KeyAction?
     var systemSwitchTouches: Set<UITouch> = []
-    /// A touch that began in the suggestion bar: its slot, and whether the finger is still inside that slot.
-    var suggestionTouch: (id: Int, slot: Int, inside: Bool)?
+    /// A touch that began in the suggestion bar: its slot, the word shown there when the finger landed, and
+    /// whether the finger is still inside that slot.
+    var suggestionTouch: (id: Int, slot: Int, word: String?, inside: Bool)?
 
     /// Bumped by `cancelInteraction()`. Touch handling compares it across delegate calls, because a delegate
     /// (the controller switching pages on a rollover commit) can cancel everything re-entrantly mid-touch.

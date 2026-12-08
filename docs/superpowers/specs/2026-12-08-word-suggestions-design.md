@@ -227,3 +227,16 @@ start-up.
   built-in side (from Wikipedia text; the lists found carry no pairs) and, to learn, storing pairs of words the
   user typed, which is more revealing than single words and needs its own privacy decision.
 - Contact names and text replacements from `UILexicon`.
+
+## Changes from the final review (2026-12-08)
+
+- Learned words are stored as tab-separated lines, not JSON (a full store took about 20 ms each way as JSON).
+  Saves run on a background queue, so the key press that finishes a word never waits for one. Loads read through
+  the same queue, so a keyboard that reappears never reads a store older than its last save.
+- A keyboard left open while the app turns a switch on, or forgets the words (iPad multitasking), no longer
+  overwrites the store or writes forgotten words back. `clearLearnedWords` bumps a generation counter that open
+  keyboards check.
+- Only words the keyboard typed are learned, as the Non-goals say. Text that was pasted, dictated or already in
+  the field is not learned when a space follows it.
+- A tap on the bar while another finger holds a key commits that key first, as a second key would. The tap then
+  picks the word that was shown when the finger landed.

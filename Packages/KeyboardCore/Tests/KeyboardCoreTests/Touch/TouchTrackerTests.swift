@@ -151,3 +151,10 @@ let globe = Key(id: "nextKeyboard", action: .nextKeyboard, width: .units(1.2))
     #expect(t.activeKey == ka)
     #expect(t.ended(2) == [.commit(ka), .highlight(nil)])
 }
+@Test func aFingerOutsideTheKeysRollsOverThePendingKey() {  // final review I-4: a tap on the suggestion bar
+    var t = TouchTracker()
+    _ = t.began(1, on: ka)
+    #expect(t.rollOver() == [.commit(ka)])
+    #expect(t.rollOver() == [])
+    #expect(t.ended(1) == [.highlight(nil)])
+}

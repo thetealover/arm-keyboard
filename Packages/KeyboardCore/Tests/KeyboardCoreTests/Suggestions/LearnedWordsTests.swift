@@ -52,8 +52,18 @@ import Testing
     }
     #expect(w.candidateCount == LearnedWords.candidateCapacity && w.learnedCount == LearnedWords.capacity)
 }
-@Test func survivesARoundTripThroughJSON() throws {
+@Test func survivesARoundTripThroughItsStoredForm() {
     var w = LearnedWords()
-    w.recordUse(of: "բարև", isKnown: true, startsCapitalised: nil)
-    #expect(try JSONDecoder().decode(LearnedWords.self, from: JSONEncoder().encode(w)) == w)
+    w.recordUse(of: "Երևան", isKnown: true, startsCapitalised: true)
+    w.recordUse(of: "Երեվան", isKnown: true, startsCapitalised: nil)
+    w.recordUse(of: "նոր", isKnown: false, startsCapitalised: false)
+    #expect(LearnedWords(serialized: w.serialized()) == w)
+    #expect(LearnedWords(serialized: Data("{}".utf8)) == nil)
+    #expect(LearnedWords(serialized: Data()) == nil)
+}
+@Test func wordsWithTabsOrNewlinesAreNotKept() {
+    var w = LearnedWords()
+    w.recordUse(of: "բա\tրև", isKnown: true, startsCapitalised: nil)
+    w.recordUse(of: "բա\nրև", isKnown: true, startsCapitalised: nil)
+    #expect(w.learnedCount == 0)
 }

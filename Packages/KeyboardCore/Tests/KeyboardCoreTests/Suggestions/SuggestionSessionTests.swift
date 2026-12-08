@@ -161,16 +161,23 @@ private func type(_ s: KeyboardSession, _ text: String) {
     proxy.capitalization = .sentences
     let s = suggesting(proxy)
     s.textDidChange()
-    _ = s.perform(.letter(Letter(lower: "ա", title: "Ա", upper: "Ա")), at: 0)
-    #expect(proxy.text == "x ա")  // mid-sentence: no auto-capital
-    proxy.text = "x Արամ"
     for _ in 0..<3 {
+        _ = s.perform(.shift, at: 0)
+        type(s, "արամ")
         _ = s.perform(.space, at: 0)
-        proxy.text += "Արամ"
     }
-    _ = s.perform(.space, at: 0)
+    #expect(proxy.text == "x Արամ Արամ Արամ ")  // mid-sentence: the capitals came from shift
     type(s, "ար")
     #expect(s.suggestions.first == "Արամ")
+}
+@MainActor @Test func wordsTheKeyboardDidNotTypeAreNotLearned() {  // final review I-3
+    let proxy = plainField()
+    let s = suggesting(proxy)
+    proxy.text = "x բարձր"  // pasted, dictated or already in the field
+    s.textDidChange()
+    _ = s.perform(.space, at: 0)
+    type(s, "բար")
+    #expect(s.suggestions.first == "բարև")
 }
 @MainActor @Test func suggestionsOffShowsNothing() {
     let settings = SharedSettings(defaults: writable())

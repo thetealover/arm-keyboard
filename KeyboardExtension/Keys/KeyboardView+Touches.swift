@@ -21,7 +21,12 @@ extension KeyboardView {
     @discardableResult
     func began(touchID id: Int, at point: CGPoint) -> Key? {
         if barHasWords, let slot = suggestionSlots.firstIndex(where: { $0.contains(point) }) {
-            suggestionTouch = (id, slot, true)
+            // The word the finger landed on; rolling over a held key below changes the bar.
+            let word = suggestions[slot]
+            let generation = interactionGeneration
+            apply(tracker.rollOver())
+            guard generation == interactionGeneration else { return nil }
+            suggestionTouch = (id, slot, word, true)
             overlay.setNeedsDisplay()
             return nil
         }
@@ -83,7 +88,7 @@ extension KeyboardView {
         if let bar = suggestionTouch, bar.id == id {
             suggestionTouch = nil
             overlay.setNeedsDisplay()
-            if suggestionSlots[bar.slot].contains(point), let word = suggestions[bar.slot] {
+            if suggestionSlots[bar.slot].contains(point), let word = bar.word {
                 delegate?.keyboardView(self, didPickSuggestion: word)
             }
             return

@@ -38,12 +38,8 @@ public struct TouchTracker {
     public var activeKey: Key? { highlightOwner.flatMap { touches[$0]?.key } }
 
     public mutating func began(_ id: Int, on key: Key) -> [Output] {
-        var out: [Output] = []
         // Rollover: a new finger commits whichever key is still pending.
-        for (otherID, touch) in touches where !touch.committed && touch.mode == .normal && otherID != id {
-            out.append(.commit(touch.key))
-            touches[otherID]?.committed = true
-        }
+        var out = rollOver()
         var touch = Touch(key: key)
         if key.action == .backspace {
             touch.committed = true
@@ -54,6 +50,17 @@ public struct TouchTracker {
         touches[id] = touch
         highlightOwner = id
         out.append(.highlight(key))
+        return out
+    }
+
+    /// Commits every key still pending, as a new finger does; for a finger that lands outside the keys (the
+    /// suggestion bar), so two-thumb typing keeps its order.
+    public mutating func rollOver() -> [Output] {
+        var out: [Output] = []
+        for (id, touch) in touches where !touch.committed && touch.mode == .normal {
+            out.append(.commit(touch.key))
+            touches[id]?.committed = true
+        }
         return out
     }
 

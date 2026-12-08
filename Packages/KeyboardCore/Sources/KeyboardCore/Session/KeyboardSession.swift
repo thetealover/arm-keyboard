@@ -54,6 +54,7 @@ public final class KeyboardSession {
     public func perform(_ action: KeyAction, at time: TimeInterval) -> [SystemRequest] {
         isEditing = true
         defer { isEditing = false }
+        let typedByKeyboard = pending?.word.letters
         switch action {
         case .backspace, .space, .returnKey, .symbol: pending = nil  // edits; keys like shift leave it waiting
         default: break
@@ -64,7 +65,11 @@ public final class KeyboardSession {
             proxy.deleteBackward()
         }
         textAfterPick = nil
-        if Self.endsWord(action), let word = currentWord() { learn(word, startsCapitalised: startsCapitalised(word)) }
+        // Only a word this keyboard typed is learned: not pasted, dictated or earlier text, nor a tapped
+        // suggestion again (learned when tapped).
+        if Self.endsWord(action), let word = currentWord(), word.letters == typedByKeyboard {
+            learn(word, startsCapitalised: startsCapitalised(word))
+        }
 
         var requests: [SystemRequest] = []
         for effect in engine.handle(action, at: time) {
