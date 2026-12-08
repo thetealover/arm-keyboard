@@ -521,6 +521,16 @@
         }
       }
     },
+    "The word list is built from Armenian Wikipedia and OpenSubtitles (FrequencyWords), CC BY-SA 4.0.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բառացանկը կազմված է հայերեն Վիքիպեդիայից և OpenSubtitles-ից (FrequencyWords), CC BY-SA 4.0։"
+          }
+        }
+      }
+    },
     "This keyboard never connects to the internet and never stores what you type, except your recent emoji and the words it has learned, kept only on this phone.": {
       "localizations": {
         "hy": {
