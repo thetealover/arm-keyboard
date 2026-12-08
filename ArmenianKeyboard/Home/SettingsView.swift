@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @State private var confirmingClear = false
+    @State private var confirmingForget = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -43,11 +44,25 @@ struct SettingsView: View {
                 Button("Cancel", role: .cancel) {}
             }
             Section {
+                Toggle("Word suggestions", isOn: $settings.wordSuggestions)
+                    .accessibilityIdentifier("settings.wordSuggestions")
+                Toggle("Remember my words", isOn: $settings.rememberWords)
+                    .disabled(!settings.wordSuggestions)
+                Button("Forget learned words", role: .destructive) { confirmingForget = true }
+                    .disabled(!settings.wordSuggestions || !settings.rememberWords)
+            } footer: {
+                Text("Learned words are kept only on this phone.")
+            }
+            .alert("Forget learned words?", isPresented: $confirmingForget) {
+                Button("Forget", role: .destructive) { settings.clearLearnedWords() }
+                Button("Cancel", role: .cancel) {}
+            }
+            Section {
                 KeyboardSettingsButton(status: settings.status)
             }
             Section("Privacy") {
                 Label(
-                    "This keyboard never connects to the internet and never stores what you type, except your recent emoji, kept only on this phone.",
+                    "This keyboard never connects to the internet and never stores what you type, except your recent emoji and the words it has learned, kept only on this phone.",
                     systemImage: "lock.shield"
                 )
                 .font(.callout)

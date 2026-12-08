@@ -14,6 +14,9 @@ final class AppSettings {
     var onboardingCompleted: Bool { didSet { store.onboardingCompleted = onboardingCompleted } }
     var letterLayout: LetterLayout { didSet { store.letterLayout = letterLayout } }
     var autoCapitalization: Bool { didSet { store.autoCapitalization = autoCapitalization } }
+    var wordSuggestions: Bool { didSet { store.wordSuggestions = wordSuggestions } }
+    /// Turning it off deletes the learned words (in `SharedSettings`).
+    var rememberWords: Bool { didSet { store.rememberWords = rememberWords } }
 
     init(store: SharedSettings = SharedSettings()) {
         self.store = store
@@ -24,7 +27,10 @@ final class AppSettings {
         onboardingCompleted = store.onboardingCompleted
         letterLayout = store.letterLayout
         autoCapitalization = store.autoCapitalization
+        wordSuggestions = store.wordSuggestions
+        rememberWords = store.rememberWords
     }
 
     func clearRecentEmoji() { store.clearEmojiMemory() }
+    func clearLearnedWords() { store.clearLearnedWords() }
 }

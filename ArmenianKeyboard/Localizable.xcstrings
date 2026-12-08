@@ -191,6 +191,36 @@
         }
       }
     },
+    "Forget": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մոռանալ"
+          }
+        }
+      }
+    },
+    "Forget learned words": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մոռանալ սովորած բառերը"
+          }
+        }
+      }
+    },
+    "Forget learned words?": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մոռանա՞լ սովորած բառերը"
+          }
+        }
+      }
+    },
     "Full Access not seen (optional)": {
       "localizations": {
         "hy": {
@@ -311,6 +341,16 @@
         }
       }
     },
+    "Learned words are kept only on this phone.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սովորած բառերը պահվում են միայն այս հեռախոսում։"
+          }
+        }
+      }
+    },
     "Needs Allow Full Access": {
       "localizations": {
         "hy": {
@@ -367,6 +407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Գաղտնիություն"
+          }
+        }
+      }
+    },
+    "Remember my words": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հիշել իմ բառերը"
           }
         }
       }
@@ -471,12 +521,12 @@
         }
       }
     },
-    "This keyboard never connects to the internet and never stores what you type, except your recent emoji, kept only on this phone.": {
+    "This keyboard never connects to the internet and never stores what you type, except your recent emoji and the words it has learned, kept only on this phone.": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս ստեղնաշարը երբեք չի միանում ինտերնետին և երբեք չի պահում այն, ինչ գրում եք, բացի ձեր վերջին էմոջիներից, որոնք պահվում են միայն այս հեռախոսում։"
+            "value": "Այս ստեղնաշարը երբեք չի միանում ինտերնետին և երբեք չի պահում այն, ինչ գրում եք, բացի ձեր վերջին էմոջիներից և իր սովորած բառերից, որոնք պահվում են միայն այս հեռախոսում։"
           }
         }
       }
@@ -567,6 +617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Թրթռում"
+          }
+        }
+      }
+    },
+    "Word suggestions": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բառերի առաջարկներ"
           }
         }
       }
