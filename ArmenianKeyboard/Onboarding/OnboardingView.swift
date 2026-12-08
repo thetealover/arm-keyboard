@@ -30,7 +30,7 @@ struct OnboardingView: View {
         }
         .background(
             LinearGradient(
-                colors: [Color.apricot.opacity(0.10), Color(.systemBackground)],
+                colors: [Color.accentColor.opacity(0.10), Color(.systemBackground)],
                 startPoint: .top, endPoint: .center
             )
             .ignoresSafeArea()
@@ -148,7 +148,7 @@ struct OnboardingView: View {
             HStack(spacing: 8) {
                 ForEach(0...Self.lastStep, id: \.self) { index in
                     Capsule()
-                        .fill(index == step ? Color.apricot : Color(.tertiaryLabel))
+                        .fill(index == step ? Color.accentColor : Color(.tertiaryLabel))
                         .frame(width: index == step ? 22 : 8, height: 8)
                 }
             }

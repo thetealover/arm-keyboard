@@ -11,7 +11,7 @@ struct StepCard: View {
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(width: 30, height: 30)
-                .background(Color.apricot, in: Circle())
+                .background(Color.accentColor, in: Circle())
             Text(text).font(.body.weight(.medium))
             Spacer(minLength: 0)
         }

@@ -7,9 +7,9 @@ struct Hero: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 46, weight: .medium))
-            .foregroundStyle(Color.apricot)
+            .foregroundStyle(Color.accentColor)
             .frame(width: 104, height: 104)
-            .background(Color.apricot.opacity(0.14), in: Circle())
+            .background(Color.accentColor.opacity(0.14), in: Circle())
             .accessibilityHidden(true)
     }
 }

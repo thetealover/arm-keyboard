@@ -10,8 +10,9 @@ paths:
   shows them; `make l10n` fails on a translated Settings path.
 - Settings go through `AppSettings` from the environment (`@Environment(AppSettings.self)`); no view creates
   `SharedSettings()`.
-- SwiftUI system styles and semantic colours; check light and dark. The one brand colour is `Color.apricot`
-  (`ArmenianKeyboard/Style/Brand.swift`), set as the app's tint; no other custom colours. No image assets.
+- SwiftUI system styles and semantic colours; check light and dark. The accent is the system tint (blue, adapts to
+  dark mode and Increase Contrast): use `Color.accentColor` or `.tint`, never a custom colour (owner, 2026-12-08).
+  No image assets.
 - Status shown to the user is only what the keyboard has recorded ("on when last used"), never a guess.
 - Large text and VoiceOver: content scrolls rather than clips; single words (buttons, links, titles) shrink with
   `minimumScaleFactor` rather than split or truncate; decorative views are `accessibilityHidden`.

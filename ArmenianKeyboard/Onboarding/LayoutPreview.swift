@@ -32,7 +32,7 @@ struct LayoutPreview: View {
                 let pressed = keyFrame.key.id == highlighted
                 context.fill(
                     Path(roundedRect: rect, cornerRadius: 5 * scale),
-                    with: .color(pressed ? .apricot : Color(.secondarySystemBackground)))
+                    with: .color(pressed ? Color.accentColor : Color(.secondarySystemBackground)))
                 let center = CGPoint(x: rect.midX, y: rect.midY)
                 if let label = engine.label(for: keyFrame.key) {
                     context.draw(

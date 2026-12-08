@@ -33,3 +33,10 @@ Exact spacing, font weights and animation timing, close to the spike.
 ## To verify
 
 Simulator screenshots of all steps in light/dark × en/hy on iPhone 18 Pro and iPhone 17e; then the owner's device check (Show setup guide).
+
+## Changes from the owner's colour request (2026-12-08)
+
+- The apricot accent is gone. The app uses the system tint (`Color.accentColor`, blue, which adapts to dark mode
+  and Increase Contrast) wherever apricot was: buttons and links, symbols, step numbers, page dots, the top wash
+  and the pressed key in the typing demo. iOS has no user-chosen accent colour, so the system default is the
+  closest thing. Home's orange "!" stays: it is the system warning colour, not the accent.
