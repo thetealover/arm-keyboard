@@ -145,7 +145,8 @@ The owner asked for the colours of Apple's keyboard and supplied a dark-mode scr
   The first ten top-row letters hold 1…0 with corner hints, and շ holds nothing (owner). ու holds ւ, մ holds
   ?, ծ holds !. ։ holds the Armenian marks ՞ ՜ ՛ ՝ « » and ? ! : ;. Nothing sits between space and return.
 - The 123 and #+= pages are the same under both layouts (owner), so on the 11-column layout the letter keys are
-  slightly narrower than the number keys.
+  slightly narrower than the number keys. The bottom row's 123 key, the key after it and return stay where they
+  are on the 123 page (owner's earlier rule), so the 11-column bottom-row keys are sized in tenths of the width.
 
 ## Left to confirm on device
 

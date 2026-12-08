@@ -26,7 +26,7 @@ public struct ElevenColumnLayout: KeyboardLayout {
                 KeyRow(center: row1), KeyRow(center: row2), KeyRow(center: row3), row4,
                 B.bottomRow(
                     first: B.fn("switchPage.numbers", .switchPage(.numbers), .units(1.5)),
-                    left: B.fn("emojiKeyboard", .emojiKeyboard, .units(1.2)), right: nil, o),
+                    left: B.fn("emojiKeyboard", .emojiKeyboard, .units(1.2)), right: nil, columns: 11, o),
             ])
     }
 }

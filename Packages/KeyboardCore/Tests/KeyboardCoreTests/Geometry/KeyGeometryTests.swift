@@ -152,6 +152,36 @@ let secondRowKey = CGRect(x: 180, y: 56, width: 30, height: 39)
         #expect(f.filter { $0.row == 3 }.map(\.frame) == letterBottom)  // bottom row does not move
     }
 }
+// Owner: the bottom row sits where it does on the letters page. On 11 columns the letters page has no key
+// beside return, so the page switch, the key after it and return must line up with the 123 page's.
+@Test(arguments: [false, true])
+func elevenColumnBottomRowLinesUpWithTheNumbersPage(withGlobeAndDismiss: Bool) {
+    let o = LayoutOptions(showsGlobe: withGlobeAndDismiss, showsDismiss: withGlobeAndDismiss)
+    func bottom(_ page: Page) -> [KeyFrame] {
+        let l = LetterLayout.elevenColumns.layout(for: page, options: o)
+        let metrics = KeyboardMetrics(
+            rowPitch: (size.height - m.topMargin - m.bottomMargin) / CGFloat(l.rows.count), gap: m.gap,
+            topMargin: m.topMargin, bottomMargin: m.bottomMargin)
+        let f = KeyGeometry.frames(for: l, in: size, metrics: metrics, maxKeyHeight: m.rowPitch - m.gap)
+        return f.filter { $0.row == l.rows.count - 1 }
+    }
+    let letterRow = bottom(.letters)
+    let numberRow = bottom(.numbers)
+    func same(_ a: ArraySlice<KeyFrame>, _ b: ArraySlice<KeyFrame>) -> Bool {
+        a.count == b.count
+            && zip(a, b).allSatisfy { x, y in
+                [
+                    x.frame.minX - y.frame.minX, x.frame.minY - y.frame.minY, x.frame.width - y.frame.width,
+                    x.frame.height - y.frame.height,
+                ].allSatisfy { abs($0) < 0.01 }
+            }
+    }
+    let lead = withGlobeAndDismiss ? 3 : 2  // page switch, [globe], emoji / `,`
+    #expect(
+        same(letterRow.prefix(lead), numberRow.prefix(lead)), "\(letterRow.map(\.frame)) vs \(numberRow.map(\.frame))")
+    let tail = withGlobeAndDismiss ? 2 : 1  // return, [dismiss]
+    #expect(same(letterRow.suffix(tail), numberRow.suffix(tail)))
+}
 @Test func digitKeysLineUpWithTopRowLetters() {
     let numbers = TenColumnLayout().layout(for: .numbers, options: .init(showsGlobe: false, showsDismiss: false))
     let f = KeyGeometry.frames(for: numbers, in: size, metrics: m)

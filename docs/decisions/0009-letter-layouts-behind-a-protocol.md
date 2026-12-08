@@ -11,14 +11,16 @@ The 123 and #+= pages stay shared. Three ways were weighed:
 2. One type per layout, behind a common protocol.
 3. Layouts as JSON files loaded when the keyboard opens.
 
-Options 1 and 2 cost the same at runtime: a layout is built when the keyboard appears or changes page, never per
-touch. Option 3 parses a file every time the keyboard opens.
+Options 1 and 2 cost the same at runtime: the keyboard rebuilds the current page from code after each committed
+key, as it did before, and picking the layout is one switch. Option 3 parses a file every time the keyboard
+opens.
 
 ## Decision
 
 Option 2, the owner's choice. `KeyboardLayout` (in `KeyboardCore`) asks each layout for its letters page, and
 its protocol extension builds the shared 123 and #+= pages (`SharedPages`). `TenColumnLayout` and
-`ElevenColumnLayout` share their key builders (`KeyBuilders`). `LetterLayout` is the stored choice: its raw
+`ElevenColumnLayout` share their key builders (`KeyBuilders`). The bottom row's widths are tenths of the page
+width whatever its column count, so it doesn't move between the letters page and the 123 and #+= pages. `LetterLayout` is the stored choice: its raw
 value is kept in `SharedSettings`, and a missing or unknown value reads as `.tenColumns`.
 
 ## Consequences

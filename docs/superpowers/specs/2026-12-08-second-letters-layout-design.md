@@ -39,7 +39,8 @@ comes back from git.
 - Anything that needs Full Access. The keyboard only reads the setting, and reading the App Group works
   without Full Access, as it already does for vibration and sound.
 - Users who never open Settings see a change. Default: today's 10-column layout.
-- Any extra work per touch. A layout is built when the keyboard appears or changes page, never per tap.
+- Any extra work per touch. The choice is read only when the keyboard appears; building the page after each
+  committed key costs what it did before.
 
 ## Approaches
 

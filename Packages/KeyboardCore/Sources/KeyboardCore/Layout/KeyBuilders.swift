@@ -23,15 +23,21 @@ enum KeyBuilders {
     }
 
     /// Bottom row: page switch, globe (when iOS asks for one), `left`, space, `right` (if any), return,
-    /// dismiss (iPad).
-    static func bottomRow(first: Key, left: Key, right: Key?, _ o: LayoutOptions) -> KeyRow {
+    /// dismiss (iPad). Widths are in tenths of the page width whatever its `columns`, so the row sits where it does
+    /// on the 10-column 123 and #+= pages (owner: the bottom row doesn't move between pages).
+    static func bottomRow(first: Key, left: Key, right: Key?, columns: Int = 10, _ o: LayoutOptions) -> KeyRow {
+        let scale = Double(columns) / 10
+        func sized(_ k: Key) -> Key {
+            guard case .units(let u) = k.width else { return k }
+            return Key(id: k.id, action: k.action, width: .units(u * scale), longPress: k.longPress, hint: k.hint)
+        }
         var lead = [first]
         if o.showsGlobe { lead.append(fn("nextKeyboard", .nextKeyboard, .units(1.2))) }
         lead.append(left)
         var trail = right.map { [$0] } ?? []
         trail.append(fn("return", .returnKey, .units(2)))
         if o.showsDismiss { trail.append(fn("dismissKeyboard", .dismissKeyboard, .units(1.2))) }
-        return KeyRow(leading: lead, center: [fn("space", .space, .flexible)], trailing: trail)
+        return KeyRow(leading: lead.map(sized), center: [fn("space", .space, .flexible)], trailing: trail.map(sized))
     }
 
     /// Armenian marks first, then everyday punctuation: held behind `,` (10 columns, after `։`), `։` (11
