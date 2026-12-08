@@ -213,3 +213,9 @@ Consequences:
 2. App Store publishing: developer account, icon, screenshots, privacy materials.
 3. Word suggestions and autocorrect. Suggestions: `2026-12-08-word-suggestions-design.md`. Autocorrect was
    dropped by the owner (2026-12-08: a word changes only with a tap). Next-word prediction comes after.
+
+## Changes from the owner's device check (2026-12-08, ու and backspace)
+
+- One backspace deletes `ու` (`Ու`, `ՈՒ`) whole when it stands right before the cursor, since it is one letter on
+  one key; before, it left `ո`. This applies to any `ու` before the cursor, not only one just typed. With text
+  selected, backspace deletes only the selection.

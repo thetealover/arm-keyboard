@@ -104,3 +104,18 @@ let ev = Letter(lower: "և", title: "Եվ", upper: "ԵՎ")
     #expect(!e.state.showsEmoji)
     #expect(!KeyAction.emojiKeyboard.isSystemKeyboardSwitch && KeyAction.nextKeyboard.isSystemKeyboardSwitch)
 }
+@Test func oneBackspaceDeletesTheLetterOuWhole() {  // owner, 2026-12-08: ու is one key, one letter
+    for before in ["կու", "Ու", "ԿՈՒ", "ու"] {
+        var e = TypingEngine()
+        e.contextDidChange(TextContext(before: before, mode: .none))
+        #expect(e.handle(.backspace, at: 0) == [.deleteBackward, .deleteBackward], "\(before)")
+    }
+    var e = TypingEngine()
+    e.contextDidChange(TextContext(before: "կւ", mode: .none))
+    #expect(e.handle(.backspace, at: 0) == [.deleteBackward])
+}
+@Test func withASelectionBackspaceDeletesOnlyTheSelection() {
+    var e = TypingEngine()
+    e.contextDidChange(TextContext(before: "կու", mode: .none, hasSelection: true))
+    #expect(e.handle(.backspace, at: 0) == [.deleteBackward])
+}

@@ -114,7 +114,8 @@ public final class KeyboardSession {
     /// Re-reads the context into the engine and recomputes the suggestions.
     private func refresh() {
         let mode = autoCapitalization ? proxy.capitalization : .none
-        engine.contextDidChange(TextContext(before: proxy.textBeforeCursor, mode: mode))
+        engine.contextDidChange(
+            TextContext(before: proxy.textBeforeCursor, mode: mode, hasSelection: proxy.hasSelection))
         suggestions = computeSuggestions()
     }
 

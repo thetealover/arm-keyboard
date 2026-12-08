@@ -3,9 +3,12 @@ public enum CapitalizationMode: Sendable { case none, words, sentences, allChara
 public struct TextContext: Equatable, Sendable {
     public var before: String?  // text before the cursor; nil when the host gives none
     public var mode: CapitalizationMode
-    public init(before: String?, mode: CapitalizationMode) {
+    /// Text is selected: backspace then deletes the selection and nothing more.
+    public var hasSelection: Bool
+    public init(before: String?, mode: CapitalizationMode, hasSelection: Bool = false) {
         self.before = before
         self.mode = mode
+        self.hasSelection = hasSelection
     }
 }
 

@@ -59,6 +59,13 @@ public struct TypingEngine: Sendable {
         case .returnKey:
             return [.insert("\n")]
         case .backspace:
+            // ու is one letter on one key, so one backspace takes both characters (owner, 2026-12-08). With a
+            // selection, backspace deletes only the selection.
+            if let context = lastContext, !context.hasSelection, let before = context.before,
+                before.suffix(2).lowercased() == "ու"
+            {
+                return [.deleteBackward, .deleteBackward]
+            }
             return [.deleteBackward]
         case .nextKeyboard:
             return [.advanceToNextKeyboard]

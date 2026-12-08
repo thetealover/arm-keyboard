@@ -110,3 +110,14 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
     _ = s.perform(.letter(Letter("բ")), at: 1)
     #expect(proxy.text == "Բ")
 }
+@MainActor @Test func theOuKeyIsUndoneByOneBackspace() {  // owner, 2026-12-08
+    let proxy = FakeTextProxy()
+    proxy.capitalization = .none
+    proxy.text = "կ"
+    let s = session(proxy)
+    s.textDidChange()
+    _ = s.perform(.letter(Letter(lower: "ու", title: "Ու", upper: "ՈՒ")), at: 0)
+    #expect(proxy.text == "կու")
+    _ = s.perform(.backspace, at: 1)
+    #expect(proxy.text == "կ")
+}
