@@ -1,0 +1,14 @@
+words.txt — the keyboard's built-in Armenian word list
+
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+words.txt is a list of words with their order derived from word counts in these sources, by
+Tools/words/generate.py in this repository:
+
+- Armenian Wikipedia (https://hy.wikipedia.org), article dump of 1 December 2026
+  (https://dumps.wikimedia.org/hywiki/latest/hywiki-latest-pages-articles.xml.bz2), CC BY-SA 4.0.
+- FrequencyWords by Hermit Dave, Armenian list from OpenSubtitles 2018
+  (https://github.com/hermitdave/FrequencyWords, content/2018/hy/hy_full.txt), CC BY-SA 4.0.
+
+words.txt is shared under the same licence. The rest of this app's code is not covered by it.

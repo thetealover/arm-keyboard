@@ -10,7 +10,8 @@ Run with `make words` (downloads the dump once), or:
     python3 -I Tools/words/generate.py --wiki DUMP.xml.bz2 --subs Tools/words/hy_full.txt --out FILE
 
 Words are counted by folded form (lowercase, every և as եվ), so և/եվ spellings and capitals merge; each word is
-written in its most common spelling, with a capital first letter when most Wikipedia uses have one.
+written in its most common spelling, with a capital first letter when most Wikipedia uses away from sentence
+starts have one (names).
 """
 import argparse
 import bz2
@@ -23,20 +24,32 @@ SIZE = 50_000
 WIKI_MINIMUM = 5  # Wikipedia uses a word needs; drops typos and subtitle-only junk such as նչ
 SUBTITLE_WEIGHT = 3  # everyday words over encyclopedic ones
 SUBTITLE_MINIMUM = 3  # subtitle uses below this are noise: the whole list is 24,458 words
+SUBTITLE_BOOST_NEEDS = 50  # Wikipedia uses a word needs before subtitles may boost it (keeps subtitle junk low)
+ABBREVIATION_LENGTH = 3  # a word this short right before "." is an abbreviation (պր. 1); Armenian ends with ։
 CAPITAL_SHARE = 0.6  # a word keeps a capital first letter when this share of Wikipedia uses have one
 MIN_FOLDED_LENGTH = 2  # one-letter words are never completions; և (folded եվ) stays
+PER_ARTICLE_CAP = 3  # uses of a word counted per article: long lists (asteroids: Սփեյսուոչ ×63,000) don't dominate
 
 LETTERS = "Ա-Ֆա-և"
 MARKS = "՚՛՜՞"  # ՚ ՛ ՜ ՞, inside words
 WORD = re.compile(f"[{LETTERS}{MARKS}]+")
 MARK = re.compile(f"[{MARKS}]")
 HAS_LETTER = re.compile(f"[{LETTERS}]")
-# Some Wikipedia text puts a look-alike where the Armenian mark belongs (Ի˜նչ, ի’նչ, ի´նչ); between two letters
-# they are marks inside a word, not word breaks.
-LOOK_ALIKE_MARK = re.compile(f"(?<=[{LETTERS}])[\u02DC\u2019\u00B4\u0027\u0060\u02BC](?=[{LETTERS}])")
+# Some Wikipedia text puts a look-alike where the Armenian mark belongs (Ի˜նչ, ի’նչ, ի´նչ, ի՝նչ, Ի˚նչ, Ի°նչ);
+# between two letters they are marks inside a word, not word breaks.
+LOOK_ALIKE_MARK = re.compile(
+    f"(?<=[{LETTERS}])[\u02DC\u2019\u00B4\u0027\u0060\u02BC\u055D\u02DA\u00B0](?=[{LETTERS}])")
+ABBREVIATION_DOTS = ".\u2024"  # full stop and the one-dot leader some text uses for it
+SENTENCE_ENDS = "։:.!?…\u2024\n"
+SPACES = " \t"
+QUOTES = "«\"'„“‘"  # a word right after an opening quote starts a title or quoted speech: a sentence start
+LIST_MARKERS = "*#(["  # skipped when looking back, so a list item's first word starts a line
+NUMBER_DASHES = "-–—"
+ROMAN = "IVXLCDM"
 # Armenian presentation-form ligatures (ﬓ ﬔ ﬕ ﬖ ﬗ), spelled out; not full NFKC, which would also split և.
 LIGATURES = str.maketrans({"\uFB13": "մն", "\uFB14": "մե", "\uFB15": "մի", "\uFB16": "վն", "\uFB17": "մխ"})
 
+HEADING = re.compile(r"^=+[^\n]*=+[ \t]*$", re.MULTILINE)
 TEMPLATE = re.compile(r"\{\{[^{}]*\}\}")
 TABLE = re.compile(r"\{\|.*?\|\}", re.DOTALL)
 REF = re.compile(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>", re.DOTALL | re.IGNORECASE)
@@ -60,7 +73,8 @@ def capitalized(word):
 
 
 def strip_markup(wikitext):
-    text = COMMENT.sub(" ", wikitext)
+    text = HEADING.sub(" ", wikitext)  # headings are capitalised and repetitive, not running text
+    text = COMMENT.sub(" ", text)
     text = REF.sub(" ", text)
     while True:
         stripped = TEMPLATE.sub(" ", text)
@@ -74,25 +88,60 @@ def strip_markup(wikitext):
     return TAG.sub(" ", text)
 
 
-def words_in(text):
+def words_and_starts(text):
+    """(word, at a sentence start) in order, marks removed. Skips abbreviations (պր.) and number endings
+    (1990-ական, XIX-ական)."""
     text = LOOK_ALIKE_MARK.sub("", text.translate(LIGATURES))
-    return [MARK.sub("", run) for run in WORD.findall(text) if HAS_LETTER.search(run)]
+    found = []
+    for match in WORD.finditer(text):
+        word = MARK.sub("", match.group())
+        if not HAS_LETTER.search(word):
+            continue
+        start, end = match.start(), match.end()
+        if len(word) <= ABBREVIATION_LENGTH and end < len(text) and text[end] in ABBREVIATION_DOTS:
+            continue
+        if start >= 2 and text[start - 1] in NUMBER_DASHES and (text[start - 2].isdigit() or text[start - 2] in ROMAN):
+            continue
+        i = start - 1
+        while i >= 0 and text[i] in SPACES + LIST_MARKERS:
+            i -= 1
+        found.append((word, i < 0 or text[i] in SENTENCE_ENDS + QUOTES))
+    return found
+
+
+def words_in(text):
+    return [word for word, _ in words_and_starts(text)]
 
 
 class Counts:
-    """Per folded word: total uses, uses with a capital first letter, and uses of each lowercased spelling."""
+    """Per folded word: total uses, uses of each lowercased spelling, and, away from sentence starts (where a
+    capital says nothing about names), how many uses there were and how many had a capital first letter."""
 
     def __init__(self):
         self.total = Counter()
+        self.informative = Counter()
         self.capitalised = Counter()
         self.spellings = defaultdict(Counter)
 
-    def add(self, word, times=1):
+    def add(self, word, times=1, sentence_start=False):
         key = fold(word)
         self.total[key] += times
-        if word[:1].isupper():
-            self.capitalised[key] += times
         self.spellings[key][word.lower()] += times
+        if not sentence_start:
+            self.informative[key] += times
+            if word[:1].isupper():
+                self.capitalised[key] += times
+
+
+def count_text(counts, text, cap=None):
+    """Adds the words of one text; with `cap`, at most that many uses of each word."""
+    seen = Counter()
+    for word, at_start in words_and_starts(text):
+        key = fold(word)
+        if cap is not None and seen[key] >= cap:
+            continue
+        seen[key] += 1
+        counts.add(word, sentence_start=at_start)
 
 
 def _local(tag):
@@ -118,8 +167,7 @@ def count_wikipedia(path):
             elif name == "text":
                 text = child.text or ""
         if namespace == "0" and not redirect:
-            for word in words_in(strip_markup(text)):
-                counts.add(word)
+            count_text(counts, strip_markup(text), cap=PER_ARTICLE_CAP)
             pages += 1
             if pages % 10_000 == 0:
                 print(f"{pages} articles, {len(counts.total)} distinct words", file=sys.stderr)
@@ -144,10 +192,14 @@ def build(wiki, subs, size):
     for key, uses in wiki.total.items():
         if uses < WIKI_MINIMUM or len(key) < MIN_FOLDED_LENGTH:
             continue
-        spoken = subs.total[key] if subs.total[key] >= SUBTITLE_MINIMUM else 0
+        informative = wiki.informative[key]
+        name = informative > 0 and wiki.capitalised[key] >= CAPITAL_SHARE * informative
+        # Subtitles boost everyday words, not names: film names (Ռոմեո) would crowd the top.
+        boosted = subs.total[key] >= SUBTITLE_MINIMUM and uses >= SUBTITLE_BOOST_NEEDS and not name
+        spoken = subs.total[key] if boosted else 0
         score = uses / wiki_total * 1e6 + SUBTITLE_WEIGHT * spoken / subs_total * 1e6
         spelling = (wiki.spellings[key] + subs.spellings[key]).most_common(1)[0][0]
-        if wiki.capitalised[key] >= CAPITAL_SHARE * uses:
+        if name:
             spelling = capitalized(spelling)
         scored.append((-score, key, spelling))
     scored.sort()
