@@ -4,7 +4,7 @@ import Testing
 @testable import KeyboardCore
 
 let m = KeyboardMetrics.standard(device: .phone, isLandscape: false)
-let letters = ArmenianLayout.layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false))
+let letters = TenColumnLayout().layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false))
 let size = CGSize(width: 393, height: m.height(rows: 5))
 var frames: [KeyFrame] { KeyGeometry.frames(for: letters, in: size, metrics: m) }
 
@@ -70,7 +70,7 @@ var frames: [KeyFrame] { KeyGeometry.frames(for: letters, in: size, metrics: m) 
     for page in Page.allCases {
         for g in [false, true] {
             for d in [false, true] {
-                let l = ArmenianLayout.layout(for: page, options: .init(showsGlobe: g, showsDismiss: d))
+                let l = TenColumnLayout().layout(for: page, options: .init(showsGlobe: g, showsDismiss: d))
                 let f = KeyGeometry.frames(for: l, in: CGSize(width: 320, height: 270), metrics: m)
                 #expect(f.allSatisfy { $0.frame.width > 10 })
             }
@@ -145,7 +145,7 @@ let secondRowKey = CGRect(x: 180, y: 56, width: 30, height: 39)
     let letterCap = frames.first { $0.key.id == "letter.է" }!.frame.size
     let letterBottom = frames.filter { $0.row == 4 }.map(\.frame)
     for page in [Page.numbers, .symbols] {
-        let l = ArmenianLayout.layout(for: page, options: .init(showsGlobe: false, showsDismiss: false))
+        let l = TenColumnLayout().layout(for: page, options: .init(showsGlobe: false, showsDismiss: false))
         let f = KeyGeometry.frames(for: l, in: size, metrics: stretched, maxKeyHeight: m.rowPitch - m.gap)
         for k in f where k.key.width == .unit { #expect(abs(k.frame.width - letterCap.width) < 0.01) }
         #expect(f.allSatisfy { abs($0.frame.height - letterCap.height) < 0.01 })
@@ -153,7 +153,7 @@ let secondRowKey = CGRect(x: 180, y: 56, width: 30, height: 39)
     }
 }
 @Test func digitKeysLineUpWithTopRowLetters() {
-    let numbers = ArmenianLayout.layout(for: .numbers, options: .init(showsGlobe: false, showsDismiss: false))
+    let numbers = TenColumnLayout().layout(for: .numbers, options: .init(showsGlobe: false, showsDismiss: false))
     let f = KeyGeometry.frames(for: numbers, in: size, metrics: m)
     let letterTop = frames.filter { $0.row == 0 }.map(\.frame.minX)
     #expect(f.filter { $0.row == 0 }.map(\.frame.minX) == letterTop)
@@ -169,7 +169,7 @@ func everyPageFitsAtRealKeyboardWidths(width: CGFloat, device: DeviceClass, land
     let metrics = KeyboardMetrics.standard(device: device, isLandscape: landscape)
     let bounds = CGRect(x: 0, y: 0, width: width, height: metrics.height(rows: 5))
     for page in Page.allCases {
-        let layout = ArmenianLayout.layout(
+        let layout = TenColumnLayout().layout(
             for: page, options: .init(showsGlobe: device == .phone, showsDismiss: device == .pad))
         var m = metrics
         m.rowPitch = (bounds.height - m.topMargin - m.bottomMargin) / CGFloat(layout.rows.count)

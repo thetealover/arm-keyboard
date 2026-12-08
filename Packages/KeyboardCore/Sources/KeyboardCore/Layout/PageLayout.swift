@@ -19,7 +19,7 @@ public struct LayoutOptions: Equatable, Sendable {
 }
 
 public struct PageLayout: Equatable, Sendable {
-    public let columns: Int  // 10 on every page, so keys are the same size everywhere
+    public let columns: Int  // 10 or 11 on the letters page; the 123 and #+= pages always 10
     public let rows: [KeyRow]
     public init(columns: Int, rows: [KeyRow]) {
         self.columns = columns

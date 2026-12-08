@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The letters page drawn from the same layout data and geometry the keyboard uses (no image asset).
 struct LayoutPreview: View {
-    private let layout = ArmenianLayout.layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false))
+    private let layout = LetterLayout.tenColumns.layout(
+        for: .letters, options: .init(showsGlobe: false, showsDismiss: false))
     private let metrics = KeyboardMetrics.standard(device: .phone, isLandscape: false)
     private let engine = TypingEngine()
     /// Key ID drawn as pressed, in the accent colour (the typing demo).

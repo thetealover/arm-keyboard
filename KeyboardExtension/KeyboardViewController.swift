@@ -171,7 +171,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let options = LayoutOptions(showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad)
         let session = self.session
         keyboardView.configure(
-            layout: ArmenianLayout.layout(for: session.state.page, options: options),
+            layout: LetterLayout.tenColumns.layout(for: session.state.page, options: options),
             metrics: currentMetrics(),
             labels: { session.label(for: $0) },
             shift: session.state.shift,

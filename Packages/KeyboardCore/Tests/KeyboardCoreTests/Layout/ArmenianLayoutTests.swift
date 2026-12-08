@@ -5,7 +5,7 @@ import Testing
 let opts = LayoutOptions(showsGlobe: false, showsDismiss: false)
 
 private func rows(_ page: Page, _ o: LayoutOptions = opts) -> [KeyRow] {
-    ArmenianLayout.layout(for: page, options: o).rows
+    TenColumnLayout().layout(for: page, options: o).rows
 }
 private func allKeys(_ page: Page, _ o: LayoutOptions = opts) -> [Key] { rows(page, o).flatMap(\.keys) }
 
@@ -31,7 +31,7 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 }
 
 @Test func lettersPageMatchesAndroidReference() {  // owner, 2026-12-08: 10 columns, from screenshots
-    let rows = ArmenianLayout.layout(for: .letters, options: opts).rows
+    let rows = TenColumnLayout().layout(for: .letters, options: opts).rows
     #expect(rows.count == 5)
     #expect(outputs(rows[0]) == ["է", "թ", "փ", "ձ", "ջ", "ր", "չ", "ճ", "ժ", "ծ"])
     #expect(outputs(rows[1]) == ["ք", "ո", "ե", "ռ", "տ", "ը", "ու", "ի", "օ", "պ"])
@@ -47,7 +47,7 @@ func allLetterKeys(_ page: Page) -> [Letter] {
         ["`", "\\", "%", "*", "\"", "'", ":", ";", "!", "?"],
         ["/", "~", "[", "]", "{", "}", "<", ">"],
     ]
-    let rows = ArmenianLayout.layout(for: .letters, options: opts).rows
+    let rows = TenColumnLayout().layout(for: .letters, options: opts).rows
     for (row, expected) in zip(rows, hints) {
         let letterKeys = row.keys.filter { if case .letter = $0.action { true } else { false } }
         #expect(letterKeys.map(\.hint) == expected)
@@ -82,14 +82,14 @@ func allLetterKeys(_ page: Page) -> [Letter] {
     }
 }
 @Test func numbersPageMatchesAndroidReference() {
-    let rows = ArmenianLayout.layout(for: .numbers, options: opts).rows
+    let rows = TenColumnLayout().layout(for: .numbers, options: opts).rows
     #expect(outputs(rows[0]) == ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"])
     #expect(outputs(rows[1]) == ["@", "#", "֏", "_", "&", "-", "+", "(", ")", "/"])
     #expect(outputs(rows[2]) == ["*", "\"", "'", ":", ";", "!", "?"])
     #expect(rows[2].keys.first!.action == .switchPage(.symbols) && rows[2].keys.last!.action == .backspace)
 }
 @Test func symbolsPageMatchesAndroidReference() {
-    let rows = ArmenianLayout.layout(for: .symbols, options: opts).rows
+    let rows = TenColumnLayout().layout(for: .symbols, options: opts).rows
     #expect(outputs(rows[0]) == ["~", "`", "|", "•", "√", "π", "÷", "×", "¶", "Δ"])
     #expect(outputs(rows[1]) == ["£", "€", "$", "¢", "^", "°", "=", "{", "}", "\\"])
     #expect(outputs(rows[2]) == ["%", "©", "®", "™", "✓", "[", "]"])
@@ -98,7 +98,7 @@ func allLetterKeys(_ page: Page) -> [Letter] {
 private let marks = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";"].map(KeyAction.symbol)
 @Test func bottomRows() {  // owner: emoji only on letters, no comma there; «Հայերեն» on space is a label
     let globe = LayoutOptions(showsGlobe: true, showsDismiss: false)
-    func bottom(_ p: Page) -> [Key] { ArmenianLayout.layout(for: p, options: globe).rows.last!.keys }
+    func bottom(_ p: Page) -> [Key] { TenColumnLayout().layout(for: p, options: globe).rows.last!.keys }
     #expect(
         bottom(.letters).map(\.action) == [
             .switchPage(.numbers), .nextKeyboard, .emojiKeyboard, .space, .symbol(","), .returnKey,
@@ -115,7 +115,7 @@ private let marks = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";"].map
         ])
 }
 @Test func everyPageUsesTheTenColumnGrid() {
-    for page in Page.allCases { #expect(ArmenianLayout.layout(for: page, options: opts).columns == 10) }
+    for page in Page.allCases { #expect(TenColumnLayout().layout(for: page, options: opts).columns == 10) }
 }
 @Test func armenianMarksAreHeldBesideReturn() {
     #expect(Set(everything(.letters)).isSuperset(of: ["։", "՞", "՜", "՛", "՝", "«", "»"]))
@@ -123,7 +123,7 @@ private let marks = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";"].map
 }
 /// Every string a page can type: key outputs plus everything held behind them.
 private func everything(_ page: Page) -> [String] {
-    ArmenianLayout.layout(for: page, options: opts).rows.flatMap(\.keys).flatMap { k -> [KeyAction] in
+    TenColumnLayout().layout(for: page, options: opts).rows.flatMap(\.keys).flatMap { k -> [KeyAction] in
         switch k.longPress {
         case .none: [k.action]
         case .immediate(let a): [k.action, a]
@@ -135,4 +135,11 @@ private func everything(_ page: Page) -> [String] {
     let all = Page.allCases.flatMap(everything)
     for variant in ["֊", "–", "—", "․", "…", "₽"] { #expect(!all.contains(variant)) }
     #expect(all.filter { $0 == "-" }.count == 1)
+}
+@Test func letterLayoutForwardsToItsKeyboardLayout() {
+    for page in Page.allCases {
+        #expect(
+            LetterLayout.tenColumns.layout(for: page, options: opts)
+                == TenColumnLayout().layout(for: page, options: opts))
+    }
 }

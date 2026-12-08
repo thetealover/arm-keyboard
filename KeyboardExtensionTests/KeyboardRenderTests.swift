@@ -21,7 +21,7 @@ func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass,
             view.overrideUserInterfaceStyle = isDark ? .dark : .light
             let options = LayoutOptions(showsGlobe: device == .phone, showsDismiss: device == .pad)
             view.configure(
-                layout: ArmenianLayout.layout(for: page, options: options), metrics: metrics,
+                layout: LetterLayout.tenColumns.layout(for: page, options: options), metrics: metrics,
                 labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: isDark)
             view.layoutIfNeeded()
             let image = UIGraphicsImageRenderer(bounds: view.bounds).image { ctx in

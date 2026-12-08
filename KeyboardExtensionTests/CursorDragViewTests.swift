@@ -25,7 +25,7 @@ private final class RecordsCursor: KeyboardViewDelegate {
     view.delegate = delegate
     let engine = TypingEngine()
     view.configure(
-        layout: ArmenianLayout.layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false)),
+        layout: LetterLayout.tenColumns.layout(for: .letters, options: .init(showsGlobe: false, showsDismiss: false)),
         metrics: metrics, labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: false)
     view.layoutIfNeeded()
 
