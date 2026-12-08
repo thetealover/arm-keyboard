@@ -18,7 +18,7 @@ var frames: [KeyFrame] { KeyGeometry.frames(for: letters, in: size, metrics: m) 
     #expect(KeyboardMetrics.standard(device: .pad, isLandscape: true).height(rows: 5) == 382)
 }
 @Test func topRowPopupAndMenuFitAboveTheKey() {  // owner: pop-ups straight above, not beside
-    let sha = frames.first { $0.key.id == "letter.շ" }!.frame
+    let sha = frames.first { $0.key.id == "letter.ծ" }!.frame  // top-right key
     let bounds = CGRect(origin: .zero, size: size)
     let p = KeyGeometry.popupFrame(size: CGSize(width: sha.width * 1.3, height: sha.height * 1.5), for: sha, in: bounds)
     #expect(abs(p.midX - min(sha.midX, bounds.maxX - p.width / 2)) < 0.01)
@@ -37,11 +37,11 @@ var frames: [KeyFrame] { KeyGeometry.frames(for: letters, in: size, metrics: m) 
 @Test func framesDoNotOverlap() {
     for (i, a) in frames.enumerated() { for b in frames.dropFirst(i + 1) { #expect(!a.frame.intersects(b.frame)) } }
 }
-@Test func topRowHasElevenEqualKeys() {
+@Test func topRowHasTenEqualKeys() {
     let row = frames.filter { $0.row == 0 }
-    #expect(row.count == 11)
+    #expect(row.count == 10)
     #expect(Set(row.map { ($0.frame.width * 100).rounded() }).count == 1)
-    #expect(abs(row[0].frame.width - (393.0 / 11 - 6)) < 0.01)
+    #expect(abs(row[0].frame.width - (393.0 / 10 - 6)) < 0.01)
 }
 @Test func fourthRowLettersAreCentredAndUnitWidth() {
     let row = frames.filter { $0.row == 3 }

@@ -70,6 +70,13 @@ let ev = Letter(lower: "և", title: "Եվ", upper: "ԵՎ")
     _ = e.handle(.shift, at: 0)
     #expect(e.label(for: k) == "Ու")
 }
+@Test func pageSwitchAndSpaceLabelsFollowTheAndroidReference() {  // owner, 2026-12-08
+    let e = TypingEngine()
+    #expect(e.label(for: Key(id: "a", action: .switchPage(.numbers))) == "?123")
+    #expect(e.label(for: Key(id: "b", action: .switchPage(.symbols))) == "=\\<")
+    #expect(e.label(for: Key(id: "c", action: .switchPage(.letters))) == "ԱԲԳ")
+    #expect(e.label(for: Key(id: "space", action: .space)) == "Հայերեն")
+}
 
 @Test func menuAndHoldSymbolsLeaveShiftAlone() {  // Review Focus 4
     var e = TypingEngine()

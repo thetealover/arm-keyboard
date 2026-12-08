@@ -84,6 +84,8 @@ extension KeyboardView {
         let color: UIColor = isShiftOn ? .black : style.text
         if let symbol = symbolName(for: key), key.action != .returnKey || returnLabel == nil {
             drawSymbol(symbol, in: cap, color: color)
+        } else if key.action == .space, let text = labels(key) {
+            drawText(text, in: cap, size: KeyboardStyle.functionFontSize, color: style.hintText)  // «Հայերեն»
         } else if let text = (key.action == .returnKey ? returnLabel : labels(key)) {
             // Keys with a corner hint draw their letter 2 pt lower so the two never touch.
             drawText(

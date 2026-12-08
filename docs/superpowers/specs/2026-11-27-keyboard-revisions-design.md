@@ -88,6 +88,30 @@ public enum LongPress: Equatable, Hashable, Sendable {
 - **Digits and dashes (owner):** the `123` page's top row lines up with the letters: each digit sits under the letter that holds it (1 under `է` … 0 under `ժ`), and a `-` sits under `շ`. Its old place in row 3 is now `+`. Owner: one dash and one ellipsis across the keyboard, so `֊ – —` and `․` are gone, and `…` is only in the `.` hold menu. The places `֊` and `—` used to take now hold `₽` and `£`.
 - **Emoji:** the system hand-over (option B) was rejected in use. Approach A, our own emoji page, gets a design of its own.
 
+## Changes from the Android reference (owner, 2026-12-08)
+
+The owner supplied screenshots of the Android Armenian phonetic keyboard and asked for the layout to follow them.
+This replaces the 11-column layout above. Every page now uses a **10-column** grid.
+
+- **Letters**, each letter holding the symbol in its corner hint (typed straight away):
+  - row 1: `է1 թ2 փ3 ձ4 ջ5 ր6 չ7 ճ8 ժ9 ծ0`
+  - row 2: `ք@ ո# ե(և) ռ֏ տ_ ը& ու ի+ օ( պ)`
+  - row 3: ``ա` ս\ դ% ֆ* գ" հ' յ: կ; լ! խ?``
+  - row 4: `⇧ զ/ ղ~ ց[ վ] բ{ ն} մ< շ> ⌫`. Shift and backspace are letter-width.
+- **և and ու (owner):** `ու` keeps its own key, in the place Android gives `ւ`, and holding it still offers `ւ`.
+  The `և` key goes. Holding `ե` types `և`, and with shift on it types `Եվ`/`ԵՎ`.
+- **Bottom row:** letters `?123 · emoji · space · ։ · return`. The `123` page has `ԱԲԳ · , · space · . · return`.
+  The symbols page has `ԱԲԳ · < · space · > · return`. The emoji key is on the letters page only, and `,` is on
+  the `123` page only (owner: no comma on the letters page). The space bar reads «Հայերեն». Page switches read
+  `?123`, `=\<` and `ԱԲԳ`.
+- **Hold menu:** `։` on the letters page and `.` on the `123` page hold `՞ ՜ ՛ ՝ « » ? ! : ;`. Owner: drop `…`.
+  The keyboard now has no ellipsis and still has one dash: `-`, on the `123` page.
+- **123 page:** `1 2 3 4 5 6 7 8 9 0` / `@ # ֏ _ & - + ( ) /` / `=\<  * " ' : ; ! ?  ⌫`. Digits still sit under
+  the letters that hold them.
+- **Symbols page:** `` ~ ` | • √ π ÷ × ¶ Δ `` / `£ € $ ¢ ^ ° = { } \` / `?123  % © ® ™ ✓ [ ]  ⌫`.
+- **Dropped:** `₽`, `…`, the separate `,` and `։` keys in row 3, the `-`/`+` menu on `շ`, and Android's `12 34`
+  number-pad key (owner: leave it out).
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

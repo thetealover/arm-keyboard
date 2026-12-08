@@ -102,9 +102,10 @@ public struct TypingEngine: Sendable {
         switch key.action {
         case .letter(let letter): output(for: letter)
         case .symbol(let s): s
-        case .switchPage(.numbers): "123"
-        case .switchPage(.symbols): "#+="
+        case .switchPage(.numbers): "?123"
+        case .switchPage(.symbols): "=\\<"
         case .switchPage(.letters): "ԱԲԳ"
+        case .space: "Հայերեն"
         default: nil
         }
     }

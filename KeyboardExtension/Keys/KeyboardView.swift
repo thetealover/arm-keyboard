@@ -23,7 +23,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
     weak var delegate: KeyboardViewDelegate?
 
-    var layout = PageLayout(columns: 11, rows: [])
+    var layout = PageLayout(columns: 10, rows: [])
     var metrics = KeyboardMetrics.standard(device: .phone, isLandscape: false)
     var labels: (Key) -> String? = { _ in nil }
     var shift: ShiftState = .off
