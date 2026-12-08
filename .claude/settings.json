@@ -30,7 +30,8 @@
     "deny": [
       "Edit(**/*.xcodeproj/**)",
       "Edit(**/*.entitlements)",
-      "Edit(**/EmojiData.swift)"
+      "Edit(**/EmojiData.swift)",
+      "Edit(**/Words/words.txt)"
     ]
   },
   "hooks": {

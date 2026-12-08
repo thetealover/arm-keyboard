@@ -12,7 +12,7 @@ DEVICE_APP = $(DERIVED)/Build/Products/Debug-iphoneos/ArmenianKeyboard.app
 SWIFT_FILES = $(shell find ArmenianKeyboard ArmenianKeyboardUITests KeyboardExtension KeyboardExtensionTests Packages/KeyboardCore \
 	-name '*.swift' -not -name EmojiData.swift -not -path '*/.build/*')
 
-.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run hooks-test profile walkthrough-shots
+.PHONY: help generate test test-core test-sim build device l10n lint format check-bundle snapshots sim-run hooks-test profile walkthrough-shots words
 
 help: ## List the targets
 	@grep -E "^[a-z0-9-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/"
@@ -86,3 +86,11 @@ sim-run: generate ## Build, install and launch the app on the simulator ($(SIM))
 	@$(XCB) build -destination "platform=iOS Simulator,name=$(SIM)" > $(LOGS)/sim-run.log 2>&1 || { grep -E "error:" $(LOGS)/sim-run.log | head; exit 1; }
 	@xcrun simctl install "$(SIM)" $(DERIVED)/Build/Products/Debug-iphonesimulator/ArmenianKeyboard.app
 	@xcrun simctl launch "$(SIM)" $$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" $(DERIVED)/Build/Products/Debug-iphonesimulator/ArmenianKeyboard.app/Info.plist)
+
+WIKI_DUMP := .build/words/hywiki-latest-pages-articles.xml.bz2
+words: ## Regenerate KeyboardExtension/Words/words.txt (downloads ~612 MB of Armenian Wikipedia once; tens of minutes)
+	@mkdir -p .build/words
+	@test -f $(WIKI_DUMP) || { curl -L --fail -o $(WIKI_DUMP).part \
+		https://dumps.wikimedia.org/hywiki/latest/hywiki-latest-pages-articles.xml.bz2 && mv $(WIKI_DUMP).part $(WIKI_DUMP); }
+	@python3 -I Tools/words/generate.py --wiki $(WIKI_DUMP) --subs Tools/words/hy_full.txt \
+		--out KeyboardExtension/Words/words.txt

@@ -12,7 +12,8 @@ enabling it. Owner's iPhone 15 Pro is the reference device. Read `docs/architect
 - `ArmenianKeyboard/` — the app (SwiftUI): walkthrough, home, settings, `ArmenianKeyboard/Localizable.xcstrings`
 - `Config/Identifiers.xcconfig` — bundle IDs, App Group, team, defined once (`scripts/check-bundle.py` keeps its
   own copy on purpose, to catch an accidental change)
-- `Tools/emoji/` — the emoji data generator; `scripts/` — checks and helpers the Makefile runs
+- `Tools/emoji/`, `Tools/words/` — the emoji data and word list generators; `scripts/` — checks and helpers the
+  Makefile runs
 - `.claude/` — rules per folder, skills, and hooks that block edits to generated files and format Swift
 - `project.yml` — XcodeGen spec; the Xcode project is generated from it
 - `docs/decisions/` — why things are the way they are; `docs/superpowers/` — specs and plans
@@ -30,7 +31,9 @@ Always use the Makefile (`make help` lists everything):
 - `make walkthrough-shots` — the app's UI test (`ArmenianKeyboardUITests/`, own `Walkthrough` scheme so Cmd-U
   skips it) on a fresh install, one screenshot per step plus Home in `.build/walkthrough-shots/`.
   `WALKTHROUGH_LANG=hy`, `APPEARANCE=dark`, `TEXT=accessibility-extra-extra-extra-large`, `SIM=…`.
-- `make hooks-test` — tests for `.claude/` hooks and the scripts in `scripts/`.
+- `make hooks-test` — tests for `.claude/` hooks, the scripts in `scripts/` and the word list generator.
+- `make words` — regenerate the keyboard's word list (downloads Armenian Wikipedia once). Use the `regenerate-words`
+  skill.
 - `make device` — install on the owner's iPhone (cable or same Wi-Fi). Use the `device-install` skill.
 
 ## Hard rules
@@ -42,7 +45,8 @@ Always use the Makefile (`make help` lists everything):
 - `KeyboardCore` imports Foundation and CoreGraphics only.
 - Everything except haptics must work with Full Access off.
 - Never hand-edit generated files: `ArmenianKeyboard.xcodeproj`, `*.entitlements` (both from `project.yml`),
-  `Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiData.swift` (from `Tools/emoji/generate.py`).
+  `Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiData.swift` (from `Tools/emoji/generate.py`),
+  `KeyboardExtension/Words/words.txt` (from `Tools/words/generate.py` via `make words`).
 - Never change identifiers in `Config/Identifiers.xcconfig` without the owner: it makes iOS treat the app as new.
 - Don't capture or view the owner's screen yourself. If a screenshot would help, ask the owner to run
   `/device-screenshot` (it captures only the keyboard band).

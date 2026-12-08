@@ -36,6 +36,8 @@ for path, wanted in [
     (f"{REPO}/KeyboardExtension/Info.ENTITLEMENTS", 2),
     (f"{REPO}/KeyboardExtension/KeyboardExtension.entitlements", 2),
     (f"{REPO}/Packages/KeyboardCore/Sources/KeyboardCore/Emoji/EmojiData.swift", 2),
+    (f"{REPO}/KeyboardExtension/Words/words.txt", 2),
+    (f"{REPO}/KeyboardExtension/Words/words-LICENSE.txt", 0),
     (f"{REPO}/project.yml", 0),
     (f"{REPO}/KeyboardExtension/Keys/KeyboardView.swift", 0),
 ]:
