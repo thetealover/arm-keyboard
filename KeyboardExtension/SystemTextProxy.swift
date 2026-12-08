@@ -12,6 +12,7 @@ final class SystemTextProxy: TextProxy {
 
     var textBeforeCursor: String? { proxy?.documentContextBeforeInput }
     var textAfterCursor: String? { proxy?.documentContextAfterInput }
+    var hasSelection: Bool { !(proxy?.selectedText ?? "").isEmpty }
 
     var capitalization: CapitalizationMode {
         switch proxy?.autocapitalizationType {

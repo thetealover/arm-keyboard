@@ -67,3 +67,9 @@ import Testing
     w.recordUse(of: "բա\nրև", isKnown: true, startsCapitalised: nil)
     #expect(w.learnedCount == 0)
 }
+@Test func allCapitalsDoNotVoteForASpelling() {
+    var w = LearnedWords()
+    w.recordUse(of: "երևան", isKnown: true, startsCapitalised: nil)
+    for _ in 0..<3 { w.recordUse(of: "ԵՐԵՎԱՆ", isKnown: true, startsCapitalised: nil) }
+    #expect(w.completions(ofFolded: "երե", limit: 1) == ["երևան"])
+}

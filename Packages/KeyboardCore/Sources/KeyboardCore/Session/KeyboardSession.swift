@@ -55,16 +55,14 @@ public final class KeyboardSession {
         isEditing = true
         defer { isEditing = false }
         let typedByKeyboard = pending?.word.letters
-        switch action {
-        case .backspace, .space, .returnKey, .symbol: pending = nil  // edits; keys like shift leave it waiting
-        default: break
-        }
+        // A finished word or a backspace ends the pending word; shift, pages and marks like ՜ leave it waiting.
+        if action == .backspace || Self.endsWord(action) { pending = nil }
         if case .symbol(let mark) = action, Self.spaceTakers.contains(mark), let after = textAfterPick,
             proxy.textBeforeCursor == after
         {
             proxy.deleteBackward()
         }
-        textAfterPick = nil
+        if action != .shift, !Self.isPageSwitch(action) { textAfterPick = nil }  // the 123 page's . still takes it
         // Only a word this keyboard typed is learned: not pasted, dictated or earlier text, nor a tapped
         // suggestion again (learned when tapped).
         if Self.endsWord(action), let word = currentWord(), word.letters == typedByKeyboard {
@@ -140,7 +138,7 @@ public final class KeyboardSession {
 
     /// Replaces the typed part of the word with `word` and a space, and counts it as a use.
     public func pickSuggestion(_ word: String) {
-        guard let typed = currentWord() else { return }
+        guard !proxy.hasSelection, let typed = currentWord() else { return }
         isEditing = true
         pending = nil
         let informative = startsCapitalised(typed) != nil
@@ -167,7 +165,8 @@ public final class KeyboardSession {
     }
 
     private func computeSuggestions() -> [String] {
-        guard suggestionsOn, !engine.state.showsEmoji, !proxy.autocorrectionDisabled, let typed = currentWord()
+        guard suggestionsOn, !engine.state.showsEmoji, !proxy.autocorrectionDisabled, !proxy.hasSelection,
+            let typed = currentWord()
         else { return [] }
         let prefix = ArmenianWord.folded(typed.letters)
         var words = learned.current.completions(ofFolded: prefix, limit: 3)
@@ -189,13 +188,19 @@ public final class KeyboardSession {
         }
     }
 
-    /// nil when auto-capitalisation would have capitalised the word anyway; otherwise whether it starts with a
-    /// capital. `word` must end at the cursor.
+    /// nil when the capital says nothing about names: at a sentence start (whatever the app's auto-capitalisation
+    /// switch says) or in all capitals. Otherwise whether the word starts with a capital. `word` must end at the
+    /// cursor.
     private func startsCapitalised(_ word: TypedWord) -> Bool? {
+        if word.letters.count >= 2, word.letters.allSatisfy(\.isUppercase) { return nil }
         let before = String((proxy.textBeforeCursor ?? "").dropLast(word.text.count))
-        let mode = autoCapitalization ? proxy.capitalization : .none
+        let mode: CapitalizationMode = proxy.capitalization == .none ? .sentences : proxy.capitalization
         if AutoCapitalization.shouldCapitalize(TextContext(before: before, mode: mode)) { return nil }
         return word.letters.first?.isUppercase
+    }
+
+    private static func isPageSwitch(_ action: KeyAction) -> Bool {
+        if case .switchPage = action { true } else { false }
     }
 
     private func learn(_ word: TypedWord, startsCapitalised: Bool?) {

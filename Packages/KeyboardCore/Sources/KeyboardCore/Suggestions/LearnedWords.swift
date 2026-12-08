@@ -67,7 +67,9 @@ public struct LearnedWords: Equatable, Sendable {
     private func use(_ entry: inout Entry, _ word: String, _ startsCapitalised: Bool?) {
         entry.count += 1
         entry.last = clock
-        entry.spellings[word.lowercased(), default: 0] += 1
+        // All capitals say nothing about spelling (ԵՎ could be և or եվ); they only count when nothing else has.
+        let allCapitals = word.count >= 2 && word.allSatisfy(\.isUppercase)
+        if !allCapitals || entry.spellings.isEmpty { entry.spellings[word.lowercased(), default: 0] += 1 }
         if let capital = startsCapitalised { entry.isName = (entry.isName ?? true) && capital }
     }
 
@@ -190,6 +192,13 @@ extension SharedSettings {
             return words
         }
         nonmutating set { _ = storeLearnedWords(newValue) }
+    }
+
+    /// Like `learnedWords`, but nil when something is stored that can't be read (e.g. from a later version), so
+    /// the keyboard can leave it alone instead of saving over it.
+    func readLearnedWords() -> LearnedWords? {
+        guard let data = defaultsStore?.data(forKey: Self.learnedWordsKey) else { return LearnedWords() }
+        return LearnedWords(serialized: data)
     }
 
     /// Writes and reads the bytes back; false when the store kept nothing (Full Access off). Comparing bytes

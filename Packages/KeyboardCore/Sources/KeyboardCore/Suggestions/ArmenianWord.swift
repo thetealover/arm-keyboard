@@ -25,10 +25,10 @@ public enum ArmenianWord {
     }
 
     /// The run of letters and marks ending at the cursor. nil when the host gives no text, the run has no letter,
-    /// or the cursor is inside a word (`after` starts with a letter).
+    /// or the cursor is inside a word (`after` starts with a letter or a mark, as in `ինչո|՞ւ`).
     public static func current(before: String?, after: String?) -> TypedWord? {
         guard let before else { return nil }
-        if let next = after?.first, isLetter(next) { return nil }
+        if let next = after?.first, isLetter(next) || isIgnoredMark(next) { return nil }
         let run = before.reversed().prefix { isLetter($0) || isIgnoredMark($0) }
         let text = String(run.reversed())
         let letters = text.filter(isLetter)

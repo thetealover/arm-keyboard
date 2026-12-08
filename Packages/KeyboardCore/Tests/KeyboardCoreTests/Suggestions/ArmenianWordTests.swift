@@ -27,3 +27,7 @@ import Testing
     #expect(ArmenianWord.matchCase("բարև", typed: "Բ", capsLock: true) == "ԲԱՐԵՎ")
     #expect(ArmenianWord.matchCase("Երևան", typed: "եր", capsLock: false) == "Երևան")
 }
+@Test func aMarkRightAfterTheCursorMeansInsideAWord() {  // ինչո|՞ւ
+    #expect(ArmenianWord.current(before: "ինչո", after: "՞ւ") == nil)
+    #expect(ArmenianWord.current(before: "ինչո", after: "՞") == nil)
+}

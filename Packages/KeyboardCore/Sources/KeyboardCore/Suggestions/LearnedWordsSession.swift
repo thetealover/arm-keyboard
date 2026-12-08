@@ -76,7 +76,11 @@ public struct LearnedWordsSession {
         generation = settings.learnedWordsGeneration
         guard !health.isBroken else { return }
         let settings = settings
-        words = Self.storeQueue.sync { settings.learnedWords }
+        guard let stored = Self.storeQueue.sync(execute: { settings.readLearnedWords() }) else {
+            health.markBroken()  // unreadable: learn for this session, never save over it
+            return
+        }
+        words = stored
     }
 
     /// The app cleared the words while this keyboard was open: forget this copy too.

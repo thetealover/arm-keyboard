@@ -6,6 +6,8 @@ public protocol TextProxy: AnyObject {
     var textBeforeCursor: String? { get }
     /// Text after the cursor; nil when the host gives none.
     var textAfterCursor: String? { get }
+    /// Text is selected: a tap on a suggestion would delete the selection, so the bar stays empty.
+    var hasSelection: Bool { get }
     var capitalization: CapitalizationMode { get }
     var returnKind: ReturnKeyKind { get }
     /// The field asks for no autocorrection (`autocorrectionType == .no`): no suggestions, no learning.

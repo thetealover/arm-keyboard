@@ -113,3 +113,14 @@ private func fullStore() -> LearnedWords {
     await s.waitForSaves()
     #expect(settings.learnedWords.contains(folded: "բարեվ"))
 }
+@Test func aStoreThatCannotBeReadIsNotOverwritten() async {
+    let defaults = writable()
+    let unreadable = Data("from a later version".utf8)
+    defaults.set(unreadable, forKey: "learnedWords")
+    var s = LearnedWordsSession(settings: SharedSettings(defaults: defaults))
+    for _ in 0..<LearnedWordsSession.saveEvery { s.recordUse(of: "բարև", isKnown: true, startsCapitalised: nil) }
+    s.flush()
+    await s.waitForSaves()
+    #expect(defaults.data(forKey: "learnedWords") == unreadable)
+    #expect(s.current.contains(folded: "բարեվ"))  // still learned for the session
+}

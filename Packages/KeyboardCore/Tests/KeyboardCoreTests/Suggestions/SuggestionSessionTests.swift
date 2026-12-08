@@ -206,3 +206,56 @@ private func type(_ s: KeyboardSession, _ text: String) {
     type(s, "բար")
     #expect(s.suggestions.first?.lowercased() == "բարձր")
 }
+@MainActor @Test func noSuggestionsWhileTextIsSelected() {
+    let proxy = plainField()
+    let s = suggesting(proxy)
+    type(s, "բար")
+    proxy.selected = "x"
+    s.textDidChange()
+    #expect(s.suggestions == [])
+    s.pickSuggestion("բարև")
+    #expect(proxy.text == "x բար")
+}
+@MainActor @Test func capsLockSaysNothingAboutNames() {
+    let proxy = plainField()
+    let s = suggesting(proxy)
+    _ = s.perform(.shift, at: 0)
+    _ = s.perform(.shift, at: 0.1)  // caps lock
+    type(s, "բարի")
+    _ = s.perform(.space, at: 1)
+    _ = s.perform(.shift, at: 2)  // off
+    type(s, "բա")
+    #expect(s.suggestions.first == "բարի")
+}
+@MainActor @Test func aSentenceStartSaysNothingAboutNamesEvenWithAutoCapitalsOff() {
+    let settings = SharedSettings(defaults: writable())
+    settings.autoCapitalization = false
+    let proxy = FakeTextProxy()  // sentences field, empty: a sentence start
+    let s = suggesting(proxy, settings: settings)
+    s.textDidChange()
+    _ = s.perform(.shift, at: 0)
+    type(s, "բարի")
+    #expect(proxy.text == "Բարի")
+    _ = s.perform(.space, at: 1)
+    type(s, "բա")
+    #expect(s.suggestions.first == "բարի")
+}
+@MainActor @Test func aMarkAtTheEndKeepsTheLastWordForLearning() {
+    let proxy = plainField()
+    let s = suggesting(proxy)
+    type(s, "բարձր")
+    _ = s.perform(.symbol("՜"), at: 0)
+    proxy.text = ""  // the app's Send button
+    s.textDidChange()
+    type(s, "բար")
+    #expect(s.suggestions.first == "բարձր")
+}
+@MainActor @Test func punctuationOnThe123PageStillTakesTheTapsSpace() {
+    let proxy = plainField()
+    let s = suggesting(proxy)
+    type(s, "բար")
+    s.pickSuggestion("բարև")
+    _ = s.perform(.switchPage(.numbers), at: 0)
+    _ = s.perform(.symbol("."), at: 0)
+    #expect(proxy.text == "x բարև.")
+}
