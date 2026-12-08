@@ -135,6 +135,18 @@ The owner asked for the colours of Apple's keyboard and supplied a dark-mode scr
 - Columns count characters. Offsets sent to iOS count UTF-16 units, so an emoji counts as 2. To check on device
   across a line with an emoji.
 
+## Changes from the second layout (owner, 2026-12-08)
+
+- **Two letters layouts, chosen in the app.** Settings has a Layout section with a picture of each: "10
+  columns" (the Android layout above, the default) and "11 columns", from the owner's screenshot of an
+  iPhone Armenian keyboard. The keyboard switches the next time it opens. Design:
+  `docs/superpowers/specs/2026-12-08-second-letters-layout-design.md`.
+- **11 columns:** է թ փ ձ ջ և ր չ ճ ժ շ / ք ո ե ռ տ ը ու ի օ պ խ / ա ս դ ֆ գ հ յ կ լ , ։ / զ ղ ց վ բ ն մ ծ.
+  The first ten top-row letters hold 1…0 with corner hints, and շ holds nothing (owner). ու holds ւ, մ holds
+  ?, ծ holds !. ։ holds the Armenian marks ՞ ՜ ՛ ՝ « » and ? ! : ;. Nothing sits between space and return.
+- The 123 and #+= pages are the same under both layouts (owner), so on the 11-column layout the letter keys are
+  slightly narrower than the number keys.
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

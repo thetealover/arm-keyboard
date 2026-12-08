@@ -25,10 +25,11 @@ the pure Swift package; the two UI targets stay thin.
 | `Config/Identifiers.xcconfig` | Build settings | Bundle IDs, App Group, team — defined once |
 | `project.yml` | XcodeGen spec | The Xcode project is generated from it (`make generate`); never edit `ArmenianKeyboard.xcodeproj` |
 
-Folders in `Packages/KeyboardCore/Sources/KeyboardCore/`: **Layout** (keys and the Armenian pages as data),
-**Typing** (shift, caps lock, auto-capitalisation, delete repeat), **Geometry** (metrics, key frames, nearest-key
-hit test, pop-up and menu placement), **Touch** (`TouchTracker`), **Emoji** (catalog generated from Unicode data,
-memory, session), **Settings** (`SharedSettings`), **Session** (`KeyboardSession`, `TextProxy`). Tests mirror them.
+Folders in `Packages/KeyboardCore/Sources/KeyboardCore/`: **Layout** (keys and pages as data: the `KeyboardLayout`
+protocol, the 10- and 11-column letters layouts, the shared 123 and #+= pages), **Typing** (shift, caps lock,
+auto-capitalisation, delete repeat), **Geometry** (metrics, key frames, nearest-key hit test, pop-up and menu
+placement), **Touch** (`TouchTracker`), **Emoji** (catalog generated from Unicode data, memory, session),
+**Settings** (`SharedSettings`), **Session** (`KeyboardSession`, `TextProxy`). Tests mirror them.
 
 ## A keypress, end to end
 
@@ -45,8 +46,8 @@ memory, session), **Settings** (`SharedSettings`), **Session** (`KeyboardSession
 
 - Typing state (page, shift, emoji page open): `TypingEngine`, inside `KeyboardSession`, for the life of the
   keyboard process.
-- Settings, recent emoji, "keyboard seen": `SharedSettings` in the App Group. The keyboard can only write there
-  with Full Access on; without it, recent emoji last for the session (`EmojiSession`).
+- Settings (including the letters layout), recent emoji, "keyboard seen": `SharedSettings` in the App Group. The
+  keyboard can only write there with Full Access on; without it, recent emoji last for the session (`EmojiSession`).
 - Nothing typed is stored, except up to 30 recent emoji and 30 tone choices while "Remember recent emoji" is on.
 
 ## Performance budget
