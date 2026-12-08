@@ -250,3 +250,19 @@ start-up.
   - A stored value the keyboard can't read is left alone; learning lasts for the session.
   - The word list loads once per process even if two keyboards ask at the same time.
   - The bar is drawn on its own layer, so key presses don't redraw it.
+
+## Changes from step 2, the built-in list (2026-12-09)
+
+- `make words` generates `KeyboardExtension/Words/words.txt` (50,000 words, about 0.9 MB, about 270 KB compressed)
+  with `Tools/words/generate.py`. Wikipedia is read from the markup dump: the plain-text CirrusSearch dumps stopped
+  in December 2025. The list and its licence file (`words-LICENSE.txt`) live in `KeyboardExtension/Words/`, not
+  in `KeyboardCore`; Settings › Privacy credits both sources.
+- Values: Wikipedia minimum 5 uses; score = Wikipedia per-million + 3 × subtitles per-million; at most 3 uses of a
+  word counted per article (long lists such as asteroids would dominate); subtitle counts below 3 ignored, and only
+  words with 50+ Wikipedia uses that are not names get the subtitle boost; a capital first letter is kept when 60 %
+  of Wikipedia uses away from sentence starts have one; folded length ≥ 2.
+- Not counted as running text: headings, abbreviations (a word of up to 3 letters before `.`), number endings
+  (`1990-ական`, `XIX-ական`). Look-alike marks between letters (`˜ ’ ´ ՝ ˚ °`) and Armenian ligatures are read as
+  part of the word. A word after an opening quote or a list marker counts as a sentence start.
+- Measured on a Mac (M2, optimised build): the list loads in about 160 ms off the main thread; a lookup takes
+  0.7 ms after one letter and 0.1 ms after three.
