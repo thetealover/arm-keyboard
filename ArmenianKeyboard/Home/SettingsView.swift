@@ -16,6 +16,12 @@ struct SettingsView: View {
                 }
             }
             Section {
+                Toggle("Auto-capitalization", isOn: $settings.autoCapitalization)
+                    .accessibilityIdentifier("settings.autoCapitalization")
+            } footer: {
+                Text("A capital letter at the start of a sentence: after ։ : . ? ! and a new line.")
+            }
+            Section {
                 Toggle("Vibration", isOn: $settings.hapticsEnabled)
             } footer: {
                 Text("Needs Allow Full Access")

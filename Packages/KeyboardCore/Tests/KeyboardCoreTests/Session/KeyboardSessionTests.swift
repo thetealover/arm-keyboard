@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import KeyboardCore
@@ -91,4 +92,21 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
 @MainActor private final class SessionHolder {
     let session: KeyboardSession
     init(proxy: FakeTextProxy) { session = KeyboardSession(proxy: proxy, settings: SharedSettings(defaults: nil)) }
+}
+@MainActor @Test func noAutoCapitalWhenTurnedOffInTheApp() {  // owner: a toggle in the app, on by default
+    let proxy = FakeTextProxy()
+    let d = UserDefaults(suiteName: "test.\(UUID().uuidString)")!
+    let settings = SharedSettings(defaults: d)
+    settings.autoCapitalization = false
+    let s = KeyboardSession(proxy: proxy, settings: settings)
+    s.textDidChange()
+    _ = s.perform(.letter(Letter("բ")), at: 0)
+    #expect(proxy.text == "բ")
+    // Turned back on: the next time the keyboard appears, the field start capitalises again.
+    settings.autoCapitalization = true
+    proxy.text = ""
+    s.settingsDidChange(settings)
+    s.textDidChange()
+    _ = s.perform(.letter(Letter("բ")), at: 1)
+    #expect(proxy.text == "Բ")
 }

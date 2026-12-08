@@ -13,6 +13,7 @@ final class AppSettings {
     var rememberEmoji: Bool { didSet { store.rememberEmoji = rememberEmoji } }
     var onboardingCompleted: Bool { didSet { store.onboardingCompleted = onboardingCompleted } }
     var letterLayout: LetterLayout { didSet { store.letterLayout = letterLayout } }
+    var autoCapitalization: Bool { didSet { store.autoCapitalization = autoCapitalization } }
 
     init(store: SharedSettings = SharedSettings()) {
         self.store = store
@@ -22,6 +23,7 @@ final class AppSettings {
         rememberEmoji = store.rememberEmoji
         onboardingCompleted = store.onboardingCompleted
         letterLayout = store.letterLayout
+        autoCapitalization = store.autoCapitalization
     }
 
     func clearRecentEmoji() { store.clearEmojiMemory() }

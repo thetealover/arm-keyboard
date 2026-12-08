@@ -65,6 +65,11 @@ final class WalkthroughUITests: XCTestCase {
         XCTAssertTrue(eleven.isSelected, "11 columns selected after the tap")
         XCTAssertFalse(ten.isSelected, "only one layout selected")
         attachScreenshot(of: app, named: "step5-settings")
+        // Owner: auto-capitalisation can be turned off in the app, and is on by default.
+        let autoCaps = app.switches["settings.autoCapitalization"]
+        for _ in 0..<8 where !autoCaps.isHittable { app.swipeUp() }
+        XCTAssertEqual(autoCaps.value as? String, "1", "auto-capitalisation on by default")
+        for _ in 0..<8 where !ten.isHittable { app.swipeDown() }
         ten.tap()
         XCTAssertTrue(ten.isSelected, "back to the default")
     }

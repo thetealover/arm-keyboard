@@ -16,6 +16,7 @@ public struct SharedSettings: @unchecked Sendable {
         static let keyboardSeen = "keyboardLastSeen"
         static let fullAccessSeen = "fullAccessLastSeen"
         static let letterLayout = "letterLayout"
+        static let autoCapitalization = "autoCapitalizationEnabled"
     }
 
     private let defaults: UserDefaults?
@@ -45,6 +46,11 @@ public struct SharedSettings: @unchecked Sendable {
     public var letterLayout: LetterLayout {
         get { (defaults?.string(forKey: Key.letterLayout)).flatMap(LetterLayout.init(rawValue:)) ?? .tenColumns }
         nonmutating set { defaults?.set(newValue.rawValue, forKey: Key.letterLayout) }
+    }
+    /// Capital letter at the start of a field and of a sentence. On by default (owner, 2026-12-08).
+    public var autoCapitalization: Bool {
+        get { bool(Key.autoCapitalization, default: true) }
+        nonmutating set { defaults?.set(newValue, forKey: Key.autoCapitalization) }
     }
     public var onboardingCompleted: Bool {
         get { bool(Key.onboarding, default: false) }

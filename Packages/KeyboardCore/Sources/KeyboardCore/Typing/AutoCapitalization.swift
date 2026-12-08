@@ -10,6 +10,8 @@ public struct TextContext: Equatable, Sendable {
 }
 
 public enum AutoCapitalization {
+    static let sentenceEnds: Set<Character> = ["։", ":", "?", "!", "."]
+
     public static func shouldCapitalize(_ context: TextContext) -> Bool {
         switch context.mode {
         case .none: return false
@@ -23,10 +25,11 @@ public enum AutoCapitalization {
             return last.isWhitespace
         default:
             if last.isNewline { return true }
-            // `։` followed by one or more spaces
+            // A sentence end followed by one or more spaces. Owner, 2026-12-08: `:` counts (often typed for ։),
+            // and so do `?`, `!` and `.`.
             let trailing = before.reversed().prefix { $0 == " " }
-            guard !trailing.isEmpty else { return false }
-            return before.dropLast(trailing.count).last == "։"
+            guard !trailing.isEmpty, let end = before.dropLast(trailing.count).last else { return false }
+            return Self.sentenceEnds.contains(end)
         }
     }
 }

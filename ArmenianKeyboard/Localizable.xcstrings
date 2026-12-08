@@ -21,6 +21,16 @@
         }
       }
     },
+    "A capital letter at the start of a sentence: after ։ : . ? ! and a new line.": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մեծատառ նախադասության սկզբում՝ ։ : . ? ! նշաններից և նոր տողից հետո։"
+          }
+        }
+      }
+    },
     "About the warning": {
       "localizations": {
         "hy": {
@@ -67,6 +77,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Հայերեն տառերը համահունչ լատինական տառերի տեղում։"
+          }
+        }
+      }
+    },
+    "Auto-capitalization": {
+      "localizations": {
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ինքնաշխատ մեծատառ"
           }
         }
       }

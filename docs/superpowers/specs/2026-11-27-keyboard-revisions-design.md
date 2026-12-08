@@ -154,6 +154,14 @@ The owner asked for the colours of Apple's keyboard and supplied a dark-mode scr
 - On Home, a tap anywhere outside "Try it here" closes the keyboard, and so does dragging the list down. While
   the keyboard is open, the first tap on a row (e.g. Settings) closes the keyboard; the next one opens the row.
 
+## Changes from the owner's auto-capitalisation request (2026-12-08)
+
+- A sentence now ends with `։`, `:`, `?`, `!` or `.` followed by a space; the next letter is a capital.
+  (Before, only `։` counted: the first design's call.) `:` counts because it is often typed for `։`. No space,
+  no capital: «3.5», «what?» mid-word stay as typed.
+- Settings has an "Auto-capitalization" switch, on by default. Off, the keyboard never adds a capital by itself;
+  shift and caps lock work as usual. Fields that ask for no capitals (usernames, URLs) still get none.
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

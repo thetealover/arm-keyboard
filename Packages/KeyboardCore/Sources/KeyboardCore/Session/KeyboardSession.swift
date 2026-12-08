@@ -11,11 +11,14 @@ public final class KeyboardSession {
     private let proxy: TextProxy
     private var engine = TypingEngine()
     private var emoji: EmojiSession
+    /// The app's Auto-capitalisation toggle; when off, the field is treated as asking for no capitals.
+    private var autoCapitalization: Bool
     private var cursorDrag = CursorDrag(before: nil, after: nil)
 
     public init(proxy: TextProxy, settings: SharedSettings) {
         self.proxy = proxy
         self.emoji = EmojiSession(settings: settings)
+        self.autoCapitalization = settings.autoCapitalization
     }
 
     public var state: KeyboardState { engine.state }
@@ -56,12 +59,14 @@ public final class KeyboardSession {
 
     /// Re-reads the field's context into the engine; call when the host reports a text or selection change.
     public func textDidChange() {
-        engine.contextDidChange(TextContext(before: proxy.textBeforeCursor, mode: proxy.capitalization))
+        let mode = autoCapitalization ? proxy.capitalization : .none
+        engine.contextDidChange(TextContext(before: proxy.textBeforeCursor, mode: mode))
     }
 
     /// New shared settings (re-read each time the keyboard appears); page and shift state are kept.
     public func settingsDidChange(_ settings: SharedSettings) {
         emoji = EmojiSession(settings: settings)
+        autoCapitalization = settings.autoCapitalization
     }
 
     // MARK: Emoji page

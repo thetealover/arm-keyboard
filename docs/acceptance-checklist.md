@@ -24,7 +24,7 @@ Columns: **T** automated tests (`make test`: core package and simulator tests), 
 | Check | T | S | D-off | D-on |
 |---|---|---|---|---|
 | Shift: tap one capital, double-tap caps lock, tap again releases; tap at sentence start is not undone | ✓ | · | ✓ (owner, 2026-11-30) | ✓ (owner, 2026-11-30) |
-| Auto-capitalisation: empty field, after new line, after `։ `; none in username/URL fields | ✓ | · | ✓ (owner, 2026-11-30) | ✓ (owner, 2026-11-30) |
+| Auto-capitalisation: empty field, after new line, after `։ ` `: ` `. ` `? ` `! `; none in username/URL fields; off with the app's switch | ✓ | · | ✓ (owner, 2026-11-30) | ✓ (owner, 2026-11-30) |
 | Pop-up above the pressed key on iPhone; top-row pop-ups/menus in the header strip, clear of the finger; none on iPad | ✓ | · | ✓ (owner, 2026-11-30) | ✓ (owner, 2026-11-30) |
 | Rollover: fast two-thumb typing drops nothing | ✓ | · | ✓ (owner, 2026-11-30) | ✓ (owner, 2026-11-30) |
 | No dead zones: gaps and edges go to the nearest key; edge keys (է, շ) respond on time and hold reliably | ✓ | · | ✓ (owner, 2026-11-30) | ✓ (owner, 2026-11-30) |

@@ -19,9 +19,11 @@ func temp() -> UserDefaults { UserDefaults(suiteName: "test.\(UUID().uuidString)
     let s = SharedSettings(defaults: nil)
     s.hapticsEnabled = false
     s.letterLayout = .elevenColumns
+    s.autoCapitalization = false
     s.recordKeyboardSeen(hasFullAccess: true, at: .now)
     #expect(s.hapticsEnabled && s.soundEnabled && s.fullAccessLastSeen == nil)
     #expect(s.letterLayout == .tenColumns)
+    #expect(s.autoCapitalization)
 }
 @Test func fullAccessRecordedOnlyWhenOn() {
     let d = temp()
@@ -52,4 +54,10 @@ func temp() -> UserDefaults { UserDefaults(suiteName: "test.\(UUID().uuidString)
     let d = temp()
     d.set("twelveColumns", forKey: "letterLayout")
     #expect(SharedSettings(defaults: d).letterLayout == .tenColumns)
+}
+@Test func autoCapitalizationIsOnByDefaultAndRoundTrips() {
+    let d = temp()
+    #expect(SharedSettings(defaults: d).autoCapitalization)
+    SharedSettings(defaults: d).autoCapitalization = false
+    #expect(!SharedSettings(defaults: d).autoCapitalization)
 }

@@ -4,10 +4,14 @@ import Testing
 
 func ctx(_ s: String?, _ m: CapitalizationMode = .sentences) -> TextContext { .init(before: s, mode: m) }
 
-@Test(arguments: [nil, "", "   ", "Բարև։ ", "Բարև։  ", "տող\n"] as [String?])
+// Owner, 2026-12-08: a sentence also ends with `:` (often typed for ։), `?`, `!` and `.`.
+@Test(
+    arguments: [
+        nil, "", "   ", "Բարև։ ", "Բարև։  ", "տող\n", "Բարև: ", "Ինչու? ", "Վայ! ", "end. ", "Բարև:  ",
+    ] as [String?])
 func capitalisesAtSentenceStart(before: String?) { #expect(AutoCapitalization.shouldCapitalize(ctx(before))) }
 
-@Test(arguments: ["Բարև", "Բարև ", "Բարև։", "end. ", "what? ", "wow! "])
+@Test(arguments: ["Բարև", "Բարև ", "Բարև։", "Բարև:", "what?", "wow!", "3.5", "a, ", "a; "])
 func doesNotCapitaliseMidSentence(before: String) { #expect(!AutoCapitalization.shouldCapitalize(ctx(before))) }
 
 @Test func modes() {
