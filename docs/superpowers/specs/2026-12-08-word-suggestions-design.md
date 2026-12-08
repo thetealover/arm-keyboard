@@ -257,12 +257,19 @@ start-up.
   with `Tools/words/generate.py`. Wikipedia is read from the markup dump: the plain-text CirrusSearch dumps stopped
   in December 2025. The list and its licence file (`words-LICENSE.txt`) live in `KeyboardExtension/Words/`, not
   in `KeyboardCore`; Settings › Privacy credits both sources.
-- Values: Wikipedia minimum 5 uses; score = Wikipedia per-million + 3 × subtitles per-million; at most 3 uses of a
-  word counted per article (long lists such as asteroids would dominate); subtitle counts below 3 ignored, and only
-  words with 50+ Wikipedia uses that are not names get the subtitle boost; a capital first letter is kept when 60 %
-  of Wikipedia uses away from sentence starts have one; folded length ≥ 2.
-- Not counted as running text: headings, abbreviations (a word of up to 3 letters before `.`), number endings
-  (`1990-ական`, `XIX-ական`). Look-alike marks between letters (`˜ ’ ´ ՝ ˚ °`) and Armenian ligatures are read as
-  part of the word. A word after an opening quote or a list marker counts as a sentence start.
+- Values: Wikipedia minimum 5 uses; score = Wikipedia per-million + 3 × subtitles per-million, the subtitle part
+  capped at 100 × the Wikipedia part (the subtitle corpus is only 24,458 words, so one film's words would crowd
+  in); subtitle counts below 3 ignored, and only words with 50+ Wikipedia uses that are not names or acronyms get
+  the boost; at most 3 uses of a word counted per article; articles under 150 words (mostly bot-written stubs) not
+  counted; folded length ≥ 2.
+- Case: a capital says nothing about names at a sentence start, after an opening quote or list marker, right
+  after another capitalised word (Միացյալ Նահանգներ), or in an all-capitals word. A word is written as a name when
+  90 % of the remaining uses have a capital, and all in capitals when 90 % of all uses are (ԱՄՆ, ԽՍՀՄ).
+- Not counted as running text: headings, reference sections (Ծանոթագրություններ, Աղբյուրներ, Գրականություն,
+  Արտաքին հղումներ, Տես նաև), abbreviations (a word of up to 3 letters before `.`), and endings hyphenated to a
+  non-letter (`ԱՊՀ-ին`, `20֊րդ`, `1990-ական`). Look-alike marks between letters (`˜ ’ ´ ˚ °`, and `՝` after a
+  single letter) and Armenian ligatures are read as part of the word; classical `եւ` is read as `և`.
+- `make words` caches the dump's counts in `.build/words/counts.pickle` and prints what the bar would offer after
+  about 50 common prefixes; Settings › Privacy links the licence.
 - Measured on a Mac (M2, optimised build): the list loads in about 160 ms off the main thread; a lookup takes
   0.7 ms after one letter and 0.1 ms after three.
