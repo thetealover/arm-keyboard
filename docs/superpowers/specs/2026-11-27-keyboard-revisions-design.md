@@ -148,6 +148,12 @@ The owner asked for the colours of Apple's keyboard and supplied a dark-mode scr
   slightly narrower than the number keys. The bottom row's 123 key, the key after it and return stay where they
   are on the 123 page (owner's earlier rule), so the 11-column bottom-row keys are sized in tenths of the width.
 
+
+## Changes from the owner's Try it report (2026-12-08)
+
+- On Home, a tap anywhere outside "Try it here" closes the keyboard, and so does dragging the list down. While
+  the keyboard is open, the first tap on a row (e.g. Settings) closes the keyboard; the next one opens the row.
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

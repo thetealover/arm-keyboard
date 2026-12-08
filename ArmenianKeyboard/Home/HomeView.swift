@@ -4,6 +4,9 @@ struct HomeView: View {
     @Environment(AppSettings.self) private var settings
     private var status: SetupStatus { settings.status }
     @State private var tryText = ""
+    @FocusState private var tryFocused: Bool
+    /// Where the Try it field is, in the list's coordinates: a tap anywhere else closes the keyboard.
+    @State private var tryFieldFrame = CGRect.zero
     @State private var showsGuide = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -41,6 +44,13 @@ struct HomeView: View {
                 Section("Try it here") {
                     TextField("Type something", text: $tryText, axis: .vertical)
                         .lineLimit(3...6)
+                        .accessibilityIdentifier("home.tryField")
+                        .focused($tryFocused)
+                        .onGeometryChange(for: CGRect.self) {
+                            $0.frame(in: .named("home"))
+                        } action: {
+                            tryFieldFrame = $0
+                        }
                         .onChange(of: tryText) { status.refresh() }
                 }
 
@@ -58,6 +68,16 @@ struct HomeView: View {
                     }
                 }
             }
+            .coordinateSpace(.named("home"))
+            // Owner: a tap outside Try it here closes the keyboard; dragging the list down does too, as in iOS.
+            .scrollDismissesKeyboard(.interactively)
+            // Only while typing: on a List the extra gesture would otherwise swallow row taps (Settings).
+            .simultaneousGesture(
+                SpatialTapGesture(coordinateSpace: .named("home")).onEnded { tap in
+                    if !tryFieldFrame.contains(tap.location) { tryFocused = false }
+                },
+                including: tryFocused ? .all : .subviews
+            )
             .navigationTitle(Text(verbatim: "ABoard"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showsGuide) {

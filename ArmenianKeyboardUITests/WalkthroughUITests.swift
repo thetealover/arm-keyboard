@@ -42,6 +42,16 @@ final class WalkthroughUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["home.title"].waitForExistence(timeout: 5), "Home after Done")
         attachScreenshot(of: app, named: "step4-home")
 
+        // Owner: after typing in Try it here, a tap outside the field closes the keyboard.
+        let field = app.descendants(matching: .any)["home.tryField"].firstMatch
+        for _ in 0..<8 where !field.isHittable { app.swipeUp() }  // below the screen at accessibility sizes
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "keyboard opens for Try it here")
+        field.typeText("a")
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -0.6)).tap()  // just above it, in the list
+        let closed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.keyboards.firstMatch)
+        wait(for: [closed], timeout: 5)
+
         // Settings: pick the 11-column layout, then put the default back so a rerun starts from it.
         // At accessibility text sizes the link starts below the screen, and the list creates it only once near.
         let settingsLink = app.buttons["home.settings"]
