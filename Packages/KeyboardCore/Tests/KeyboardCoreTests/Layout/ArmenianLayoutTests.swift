@@ -101,9 +101,9 @@ private let marks = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";"].map
     func bottom(_ p: Page) -> [Key] { ArmenianLayout.layout(for: p, options: globe).rows.last!.keys }
     #expect(
         bottom(.letters).map(\.action) == [
-            .switchPage(.numbers), .nextKeyboard, .emojiKeyboard, .space, .symbol("։"), .returnKey,
+            .switchPage(.numbers), .nextKeyboard, .emojiKeyboard, .space, .symbol(","), .returnKey,
         ])
-    #expect(bottom(.letters)[4].longPress == .menu(marks))
+    #expect(bottom(.letters)[4].longPress == .menu([.symbol("։")] + marks))  // owner: `,` beside return
     #expect(
         bottom(.numbers).map(\.action) == [
             .switchPage(.letters), .nextKeyboard, .symbol(","), .space, .symbol("."), .returnKey,
@@ -117,8 +117,8 @@ private let marks = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";"].map
 @Test func everyPageUsesTheTenColumnGrid() {
     for page in Page.allCases { #expect(ArmenianLayout.layout(for: page, options: opts).columns == 10) }
 }
-@Test func armenianMarksAreHeldOnTheFullStop() {
-    #expect(Set(everything(.letters)).isSuperset(of: ["՞", "՜", "՛", "՝", "«", "»"]))
+@Test func armenianMarksAreHeldBesideReturn() {
+    #expect(Set(everything(.letters)).isSuperset(of: ["։", "՞", "՜", "՛", "՝", "«", "»"]))
     #expect(Set(everything(.numbers)).isSuperset(of: ["՞", "՜", "՛", "՝", "«", "»", "֏"]))
 }
 /// Every string a page can type: key outputs plus everything held behind them.

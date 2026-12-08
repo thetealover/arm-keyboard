@@ -41,7 +41,7 @@ public enum ArmenianLayout {
         return KeyRow(leading: lead, center: [fn("space", .space, .flexible)], trailing: trail)
     }
 
-    /// Held behind the bottom-row `։` (letters) and `.` (123): Armenian marks first, then everyday punctuation.
+    /// Held behind the bottom-row `,` (letters, after `։`) and `.` (123): Armenian marks, then everyday punctuation.
     private static let fullStopMenu: [KeyAction] = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";"].map(
         KeyAction.symbol)
 
@@ -69,14 +69,16 @@ public enum ArmenianLayout {
             leading: [fn("shift", .shift)],
             center: heldRow(letters("զղցվբնմշ"), ["/", "~", "[", "]", "{", "}", "<", ">"]),
             trailing: [fn("backspace", .backspace)])
-        let fullStop = symbol("։", id: "fullStop", width: .units(1.2), longPress: .menu(fullStopMenu))
+        // Owner: `,` beside return; the Armenian full stop leads its hold menu.
+        let comma = symbol(
+            ",", id: "comma", width: .units(1.2), longPress: .menu([.symbol("։")] + fullStopMenu))
         return PageLayout(
             columns: 10,
             rows: [
                 KeyRow(center: row1), KeyRow(center: row2), KeyRow(center: row3), row4,
                 bottomRow(
                     first: fn("switchPage.numbers", .switchPage(.numbers), .units(1.5)),
-                    left: fn("emojiKeyboard", .emojiKeyboard, .units(1.2)), right: fullStop, o),
+                    left: fn("emojiKeyboard", .emojiKeyboard, .units(1.2)), right: comma, o),
             ])
     }
 

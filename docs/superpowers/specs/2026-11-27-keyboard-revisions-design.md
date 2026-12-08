@@ -109,6 +109,8 @@ This replaces the 11-column layout above. Every page now uses a **10-column** gr
 - **123 page:** `1 2 3 4 5 6 7 8 9 0` / `@ # ֏ _ & - + ( ) /` / `=\<  * " ' : ; ! ?  ⌫`. Digits still sit under
   the letters that hold them.
 - **Symbols page:** `` ~ ` | • √ π ÷ × ¶ Δ `` / `£ € $ ¢ ^ ° = { } \` / `?123  % © ® ™ ✓ [ ]  ⌫`.
+- **Comma beside return (owner, after the first device install):** the letters page's bottom row is
+  `?123 · emoji · space · , · return`. Holding `,` offers `։` first, then `՞ ՜ ՛ ՝ « » ? ! : ;`.
 - **Dropped:** `₽`, `…`, the separate `,` and `։` keys in row 3, the `-`/`+` menu on `շ`, and Android's `12 34`
   number-pad key (owner: leave it out).
 
