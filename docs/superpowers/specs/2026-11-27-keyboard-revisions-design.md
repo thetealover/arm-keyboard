@@ -125,6 +125,16 @@ The owner asked for the colours of Apple's keyboard and supplied a dark-mode scr
 - **Light:** unchanged until there is a light-mode screenshot to sample.
 - The snapshot test now renders each page in dark mode too (`*-dark.png`).
 
+## Changes from the owner's cursor question (2026-12-08)
+
+- **Cursor drag in two directions:** holding space and dragging moves the cursor sideways one character per 9 pt
+  as before, and now also one line per 20 pt up or down. Diagonal drags do both.
+- Up and down follow only lines ended by Return, and keep the column, the way a text editor does. A short line
+  in between doesn't reset it. A paragraph that wraps on screen counts as one line, and a drag past the text iOS
+  shared with the keyboard stops moving vertically. See `docs/decisions/0008-cursor-drag-follows-return-lines.md`.
+- Columns count characters. Offsets sent to iOS count UTF-16 units, so an emoji counts as 2. To check on device
+  across a line with an emoji.
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

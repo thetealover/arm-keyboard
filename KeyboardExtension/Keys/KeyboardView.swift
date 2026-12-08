@@ -6,7 +6,9 @@ protocol KeyboardViewDelegate: AnyObject {
     func keyboardView(_ view: KeyboardView, didCommit key: Key)
     func keyboardView(_ view: KeyboardView, didPress key: Key)  // touch-down, for feedback
     func keyboardView(_ view: KeyboardView, didCommitAlternate action: KeyAction)
-    func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int)
+    func keyboardViewDidBeginCursorDrag(_ view: KeyboardView)
+    func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int)  // one step sideways, ±1
+    func keyboardView(_ view: KeyboardView, didMoveCursorLines lines: Int)  // one line up (-1) or down (+1)
     func keyboardViewDidRepeatDelete(_ view: KeyboardView)
     /// Touches on the globe and emoji keys go to the system's input-mode handling.
     func keyboardView(_ view: KeyboardView, forwardSystemSwitchTouch event: UIEvent)
@@ -40,12 +42,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     // Long press, delete repeat, cursor drag, alternates menu
     static let holdDelay: TimeInterval = 0.4
     static let cursorStep: CGFloat = 9
+    static let cursorLineStep: CGFloat = 20  // vertical drag per line
     var holdTimers: [Int: Timer] = [:]
     var deleteTimer: Timer?
     var deleteTouchID: Int?
     var deleteStart: CFTimeInterval = 0
     var cursorDragTouchID: Int?
-    var cursorAnchorX: CGFloat = 0
+    var cursorAnchor: CGPoint = .zero
     var alternatesTouchID: Int?
     var alternates: (items: [KeyAction], cells: [CGRect], selection: Int?)?
     /// What a hold just typed; the pop-up shows it until the highlight clears.

@@ -59,6 +59,18 @@ private func session(_ proxy: FakeTextProxy) -> KeyboardSession {
     s.moveCursor(by: -1)
     #expect(proxy.cursorMoves == [-1])
 }
+@MainActor @Test func verticalCursorDragUsesTheTextAroundTheCursorAtDragStart() {
+    let proxy = FakeTextProxy()
+    proxy.text = "ab\ncd"
+    proxy.after = "ef"
+    let s = session(proxy)
+    s.beginCursorDrag()
+    proxy.text = "stale"  // hosts update their shared text late; the drag keeps its own copy
+    s.moveCursor(lines: -1)
+    s.moveCursor(lines: -1)  // no line above: nothing sent
+    s.moveCursor(by: 1)
+    #expect(proxy.cursorMoves == [-3, 1])
+}
 @MainActor @Test func settingsChangeKeepsPageAndShift() {
     let proxy = FakeTextProxy()
     let s = session(proxy)

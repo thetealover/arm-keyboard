@@ -9,7 +9,9 @@ private final class TearsDownOnCommit: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didCommit key: Key) { view.cancelInteraction() }
     func keyboardView(_ view: KeyboardView, didPress key: Key) {}
     func keyboardView(_ view: KeyboardView, didCommitAlternate action: KeyAction) {}
+    func keyboardViewDidBeginCursorDrag(_ view: KeyboardView) {}
     func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int) {}
+    func keyboardView(_ view: KeyboardView, didMoveCursorLines lines: Int) {}
     func keyboardViewDidRepeatDelete(_ view: KeyboardView) {}
     func keyboardView(_ view: KeyboardView, forwardSystemSwitchTouch event: UIEvent) {}
 }

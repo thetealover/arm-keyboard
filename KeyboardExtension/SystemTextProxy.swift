@@ -11,6 +11,7 @@ final class SystemTextProxy: TextProxy {
     private var proxy: UITextDocumentProxy? { controller?.textDocumentProxy }
 
     var textBeforeCursor: String? { proxy?.documentContextBeforeInput }
+    var textAfterCursor: String? { proxy?.documentContextAfterInput }
 
     var capitalization: CapitalizationMode {
         switch proxy?.autocapitalizationType {

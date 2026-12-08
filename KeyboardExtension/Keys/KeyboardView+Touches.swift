@@ -22,7 +22,7 @@ extension KeyboardView {
     func began(touchID id: Int, at point: CGPoint) -> Key? {
         guard let hit = KeyGeometry.nearest(to: point, in: frames) else { return nil }
         let generation = interactionGeneration
-        apply(tracker.began(id, on: hit.key), touchID: id, x: point.x)
+        apply(tracker.began(id, on: hit.key), touchID: id, point: point)
         delegate?.keyboardView(self, didPress: hit.key)
         // A commit above may have torn the interaction down; then this touch is no longer tracked
         // and must not start timers that nothing would stop.
@@ -50,7 +50,7 @@ extension KeyboardView {
             if id == alternatesTouchID {
                 apply(tracker.movedOverAlternate(id, index: alternateIndex(at: point)), touchID: id)
             } else if id == cursorDragTouchID {
-                dragCursor(to: point.x)
+                dragCursor(to: point)
             } else if let hit = KeyGeometry.nearest(to: point, in: frames) {
                 let outputs = tracker.moved(id, to: hit.key)
                 apply(outputs, touchID: id)
@@ -79,7 +79,7 @@ extension KeyboardView {
         }
     }
 
-    func apply(_ outputs: [TouchTracker.Output], touchID: Int? = nil, x: CGFloat = 0) {
+    func apply(_ outputs: [TouchTracker.Output], touchID: Int? = nil, point: CGPoint = .zero) {
         for output in outputs {
             switch output {
             case .highlight(let key):
@@ -98,7 +98,8 @@ extension KeyboardView {
                 alternatesTouchID = nil
             case .beginCursorDrag:
                 cursorDragTouchID = touchID
-                cursorAnchorX = x
+                cursorAnchor = point
+                delegate?.keyboardViewDidBeginCursorDrag(self)
             case .endCursorDrag:
                 cursorDragTouchID = nil
             case .showHeldOutput(let action):
@@ -118,15 +119,15 @@ extension KeyboardView {
                 guard let self else { return }
                 self.holdTimers[id] = nil
                 // The tracker ignores the call unless this touch is still active on a key that cares.
-                self.apply(self.tracker.heldLongEnough(id), touchID: id, x: self.lastX(of: id))
+                self.apply(self.tracker.heldLongEnough(id), touchID: id, point: self.lastPoint(of: id))
             }
         }
         RunLoop.main.add(timer, forMode: .common)
         holdTimers[id] = timer
     }
 
-    func lastX(of id: Int) -> CGFloat {
-        touchIDs.first { $0.value == id }?.key.location(in: self).x ?? 0
+    func lastPoint(of id: Int) -> CGPoint {
+        touchIDs.first { $0.value == id }?.key.location(in: self) ?? .zero
     }
 
     func stopTimers(for id: Int) {
@@ -162,11 +163,18 @@ extension KeyboardView {
 
     // MARK: Cursor drag and alternates
 
-    func dragCursor(to x: CGFloat) {
-        while abs(x - cursorAnchorX) >= Self.cursorStep {
-            let direction: CGFloat = x > cursorAnchorX ? 1 : -1
-            cursorAnchorX += direction * Self.cursorStep
+    /// Sideways: one character per `cursorStep`. Up and down: one line per `cursorLineStep` (the session moves
+    /// only across lines ended by Return; see `CursorDrag`).
+    func dragCursor(to point: CGPoint) {
+        while abs(point.x - cursorAnchor.x) >= Self.cursorStep {
+            let direction: CGFloat = point.x > cursorAnchor.x ? 1 : -1
+            cursorAnchor.x += direction * Self.cursorStep
             delegate?.keyboardView(self, didMoveCursorBy: Int(direction))
+        }
+        while abs(point.y - cursorAnchor.y) >= Self.cursorLineStep {
+            let direction: CGFloat = point.y > cursorAnchor.y ? 1 : -1
+            cursorAnchor.y += direction * Self.cursorLineStep
+            delegate?.keyboardView(self, didMoveCursorLines: Int(direction))
         }
     }
 

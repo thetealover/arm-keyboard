@@ -11,6 +11,7 @@ public final class KeyboardSession {
     private let proxy: TextProxy
     private var engine = TypingEngine()
     private var emoji: EmojiSession
+    private var cursorDrag = CursorDrag(before: nil, after: nil)
 
     public init(proxy: TextProxy, settings: SharedSettings) {
         self.proxy = proxy
@@ -39,7 +40,19 @@ public final class KeyboardSession {
         return requests
     }
 
-    public func moveCursor(by offset: Int) { proxy.moveCursor(by: offset) }
+    /// Takes a copy of the text around the cursor for this drag on space (see `CursorDrag`).
+    public func beginCursorDrag() {
+        cursorDrag = CursorDrag(before: proxy.textBeforeCursor, after: proxy.textAfterCursor)
+    }
+
+    /// One step sideways (±1) during a drag.
+    public func moveCursor(by offset: Int) { proxy.moveCursor(by: cursorDrag.move(horizontally: offset)) }
+
+    /// One line up (-1) or down (+1) during a drag; nothing happens when there is no such line.
+    public func moveCursor(lines: Int) {
+        let offset = cursorDrag.move(lines: lines)
+        if offset != 0 { proxy.moveCursor(by: offset) }
+    }
 
     /// Re-reads the field's context into the engine; call when the host reports a text or selection change.
     public func textDidChange() {

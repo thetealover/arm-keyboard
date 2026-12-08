@@ -4,6 +4,8 @@
 public protocol TextProxy: AnyObject {
     /// Text before the cursor; nil when the host gives none (secure fields, some web views).
     var textBeforeCursor: String? { get }
+    /// Text after the cursor; nil when the host gives none.
+    var textAfterCursor: String? { get }
     var capitalization: CapitalizationMode { get }
     var returnKind: ReturnKeyKind { get }
     func insert(_ text: String)

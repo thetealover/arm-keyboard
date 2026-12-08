@@ -1,9 +1,10 @@
 @testable import KeyboardCore
 
-/// A host text field for tests: the whole text is "before the cursor".
+/// A host text field for tests: `text` is before the cursor, `after` after it.
 @MainActor
 final class FakeTextProxy: TextProxy {
     var text = ""
+    var after = ""
     var capitalization: CapitalizationMode = .sentences
     var returnKind: ReturnKeyKind = .default
     var cursorMoves: [Int] = []
@@ -11,6 +12,7 @@ final class FakeTextProxy: TextProxy {
     var onEdit: () -> Void = {}
 
     var textBeforeCursor: String? { text }
+    var textAfterCursor: String? { after }
     func insert(_ string: String) {
         text += string
         onEdit()

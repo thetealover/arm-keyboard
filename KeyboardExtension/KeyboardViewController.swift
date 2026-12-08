@@ -101,8 +101,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         perform(action)
     }
 
+    func keyboardViewDidBeginCursorDrag(_ view: KeyboardView) {
+        session.beginCursorDrag()
+    }
+
     func keyboardView(_ view: KeyboardView, didMoveCursorBy offset: Int) {
         session.moveCursor(by: offset)
+    }
+
+    func keyboardView(_ view: KeyboardView, didMoveCursorLines lines: Int) {
+        session.moveCursor(lines: lines)
     }
 
     func keyboardView(_ view: KeyboardView, forwardSystemSwitchTouch event: UIEvent) {
