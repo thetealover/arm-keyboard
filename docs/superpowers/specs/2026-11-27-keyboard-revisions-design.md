@@ -114,6 +114,17 @@ This replaces the 11-column layout above. Every page now uses a **10-column** gr
 - **Dropped:** `₽`, `…`, the separate `,` and `։` keys in row 3, the `-`/`+` menu on `շ`, and Android's `12 34`
   number-pad key (owner: leave it out).
 
+## Changes from Apple's colours (owner, 2026-12-08)
+
+The owner asked for the colours of Apple's keyboard and supplied a dark-mode screenshot (iOS 26).
+
+- **Dark:** every key, letter or function, is `#444444` with white text and no shadow. Apple draws the
+  keyboard background around them at `#202020`. A pressed key turns `#6B6B6B` (our call: the screenshot shows
+  no pressed key). With shift on, the key stays grey and the arrow fills in, instead of the key turning white.
+- **Corners:** 8.5 pt in both modes, up from 5.
+- **Light:** unchanged until there is a light-mode screenshot to sample.
+- The snapshot test now renders each page in dark mode too (`*-dark.png`).
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

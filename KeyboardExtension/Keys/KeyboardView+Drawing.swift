@@ -72,16 +72,14 @@ extension KeyboardView {
         let function = isFunctionKey(key)
         let isShiftOn = key.action == .shift && shift != .off
 
-        var fill = function ? style.functionKey : style.letterKey
-        if pressed { fill = function ? style.letterKey : style.functionKey }
-        if isShiftOn { fill = .white }
+        let fill = style.keyFill(function: function, pressed: pressed, shiftOn: isShiftOn)
 
         style.shadow.setFill()
         UIBezierPath(roundedRect: cap.offsetBy(dx: 0, dy: 1), cornerRadius: KeyboardStyle.keyCornerRadius).fill()
         fill.setFill()
         UIBezierPath(roundedRect: cap, cornerRadius: KeyboardStyle.keyCornerRadius).fill()
 
-        let color: UIColor = isShiftOn ? .black : style.text
+        let color: UIColor = isShiftOn ? style.shiftOnGlyph : style.text
         if let symbol = symbolName(for: key), key.action != .returnKey || returnLabel == nil {
             drawSymbol(symbol, in: cap, color: color)
         } else if key.action == .space, let text = labels(key) {

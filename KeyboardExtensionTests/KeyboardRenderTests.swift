@@ -16,22 +16,25 @@ func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass,
     let metrics = KeyboardMetrics.standard(device: device, isLandscape: landscape)
     let engine = TypingEngine()
     for page in Page.allCases {
-        let view = KeyboardView(frame: CGRect(x: 0, y: 0, width: width, height: metrics.height(rows: 5)))
-        view.overrideUserInterfaceStyle = .light
-        let options = LayoutOptions(showsGlobe: device == .phone, showsDismiss: device == .pad)
-        view.configure(
-            layout: ArmenianLayout.layout(for: page, options: options), metrics: metrics,
-            labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: false)
-        view.layoutIfNeeded()
-        let image = UIGraphicsImageRenderer(bounds: view.bounds).image { ctx in
-            UIColor.systemGray5.setFill()
-            ctx.fill(view.bounds)
-            view.layer.render(in: ctx.cgContext)
-        }
-        let png = try #require(image.pngData())
-        #expect(png.count > 2_000)
-        if let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] {
-            try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name)-\(page).png"))
+        for isDark in [false, true] {
+            let view = KeyboardView(frame: CGRect(x: 0, y: 0, width: width, height: metrics.height(rows: 5)))
+            view.overrideUserInterfaceStyle = isDark ? .dark : .light
+            let options = LayoutOptions(showsGlobe: device == .phone, showsDismiss: device == .pad)
+            view.configure(
+                layout: ArmenianLayout.layout(for: page, options: options), metrics: metrics,
+                labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: isDark)
+            view.layoutIfNeeded()
+            let image = UIGraphicsImageRenderer(bounds: view.bounds).image { ctx in
+                (isDark ? UIColor(white: 32 / 255, alpha: 1) : UIColor.systemGray5).setFill()  // dark: Apple's
+                ctx.fill(view.bounds)
+                view.layer.render(in: ctx.cgContext)
+            }
+            let png = try #require(image.pngData())
+            #expect(png.count > 2_000)
+            if let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] {
+                try png.write(
+                    to: URL(fileURLWithPath: dir).appendingPathComponent("\(name)-\(page)\(isDark ? "-dark" : "").png"))
+            }
         }
     }
 }
