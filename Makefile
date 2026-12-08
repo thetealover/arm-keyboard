@@ -74,10 +74,11 @@ profile: ## Record 30 s of Time Profiler on the iPhone while the owner types, th
 walkthrough-shots: generate ## Tap through the walkthrough on a fresh install and save a screenshot per step (WALKTHROUGH_LANG=hy APPEARANCE=dark TEXT=accessibility-extra-large SIM=...)
 	@SIM="$(SIM)" scripts/walkthrough-shots.sh
 
-hooks-test: ## Tests for the Claude Code setup in .claude/ and for the scripts (walkthrough-shots, check-localization)
+hooks-test: ## Tests for the Claude Code setup in .claude/ and for the scripts (walkthrough-shots, check-localization, words)
 	@python3 -I scripts/test-hooks.py
 	@python3 -I scripts/test-walkthrough-shots.py
 	@python3 -I scripts/test-check-localization.py
+	@python3 -I Tools/words/test_generate.py
 
 sim-run: generate ## Build, install and launch the app on the simulator ($(SIM))
 	@mkdir -p $(LOGS)
