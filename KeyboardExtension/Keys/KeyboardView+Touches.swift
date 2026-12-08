@@ -20,6 +20,11 @@ extension KeyboardView {
     /// Returns the key it landed on, or nil if there is none.
     @discardableResult
     func began(touchID id: Int, at point: CGPoint) -> Key? {
+        if barHasWords, let slot = suggestionSlots.firstIndex(where: { $0.contains(point) }) {
+            suggestionTouch = (id, slot, true)
+            overlay.setNeedsDisplay()
+            return nil
+        }
         guard let hit = KeyGeometry.nearest(to: point, in: frames) else { return nil }
         let generation = interactionGeneration
         apply(tracker.began(id, on: hit.key), touchID: id, point: point)
@@ -47,7 +52,10 @@ extension KeyboardView {
                 delegate?.keyboardView(self, forwardSystemSwitchTouch: event)
             }
             let point = touch.location(in: self)
-            if id == alternatesTouchID {
+            if let bar = suggestionTouch, bar.id == id {
+                suggestionTouch?.inside = suggestionSlots[bar.slot].contains(point)
+                overlay.setNeedsDisplay()
+            } else if id == alternatesTouchID {
                 apply(tracker.movedOverAlternate(id, index: alternateIndex(at: point)), touchID: id)
             } else if id == cursorDragTouchID {
                 dragCursor(to: point)
@@ -65,15 +73,34 @@ extension KeyboardView {
             if systemSwitchTouches.remove(touch) != nil, let event {
                 delegate?.keyboardView(self, forwardSystemSwitchTouch: event)
             }
-            stopTimers(for: id)
-            apply(tracker.ended(id), touchID: id)
+            ended(touchID: id, at: touch.location(in: self))
         }
+    }
+
+    /// The lift of one touch, by id (internal so tests can drive it without UITouch). A bar touch picks its word
+    /// when it lifts inside the slot it began in.
+    func ended(touchID id: Int, at point: CGPoint) {
+        if let bar = suggestionTouch, bar.id == id {
+            suggestionTouch = nil
+            overlay.setNeedsDisplay()
+            if suggestionSlots[bar.slot].contains(point), let word = suggestions[bar.slot] {
+                delegate?.keyboardView(self, didPickSuggestion: word)
+            }
+            return
+        }
+        stopTimers(for: id)
+        apply(tracker.ended(id), touchID: id)
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
             guard let id = touchIDs.removeValue(forKey: touch) else { continue }
             systemSwitchTouches.remove(touch)
+            if suggestionTouch?.id == id {
+                suggestionTouch = nil
+                overlay.setNeedsDisplay()
+                continue
+            }
             stopTimers(for: id)
             apply(tracker.cancelled(id), touchID: id)
         }

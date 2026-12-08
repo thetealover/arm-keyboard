@@ -12,6 +12,8 @@ protocol KeyboardViewDelegate: AnyObject {
     func keyboardViewDidRepeatDelete(_ view: KeyboardView)
     /// Touches on the globe and emoji keys go to the system's input-mode handling.
     func keyboardView(_ view: KeyboardView, forwardSystemSwitchTouch event: UIEvent)
+    /// A tap on a word in the suggestion bar.
+    func keyboardView(_ view: KeyboardView, didPickSuggestion word: String)
 }
 
 /// One touch surface that draws every key itself. It knows nothing about Armenian:
@@ -31,6 +33,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     var shift: ShiftState = .off
     var returnLabel: String?
     var isDark = false
+    /// The suggestion bar's words in slot order (see `SuggestionBar.slots`); nil where a slot is empty.
+    var suggestions: [String?] = [nil, nil, nil]
 
     var frames: [KeyFrame] = []
     var highlighted: Key?
@@ -54,6 +58,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     /// What a hold just typed; the pop-up shows it until the highlight clears.
     var heldOutput: KeyAction?
     var systemSwitchTouches: Set<UITouch> = []
+    /// A touch that began in the suggestion bar: its slot, and whether the finger is still inside that slot.
+    var suggestionTouch: (id: Int, slot: Int, inside: Bool)?
 
     /// Bumped by `cancelInteraction()`. Touch handling compares it across delegate calls, because a delegate
     /// (the controller switching pages on a rollover commit) can cancel everything re-entrantly mid-touch.
@@ -87,7 +93,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
     func configure(
         layout: PageLayout, metrics: KeyboardMetrics, labels: @escaping (Key) -> String?,
-        shift: ShiftState, returnLabel: String?, isDark: Bool
+        shift: ShiftState, returnLabel: String?, isDark: Bool, suggestions: [String?] = [nil, nil, nil]
     ) {
         self.layout = layout
         self.metrics = metrics
@@ -95,12 +101,18 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         self.shift = shift
         self.returnLabel = returnLabel
         self.isDark = isDark
+        self.suggestions = suggestions  // drawn in the overlay: the cached caps don't depend on it
         recomputeFrames()
         renderCapsIfNeeded()
         overlay.setNeedsDisplay()
     }
 
     // MARK: Geometry
+
+    var suggestionSlots: [CGRect] { KeyGeometry.suggestionSlots(width: bounds.width, metrics: metrics) }
+
+    /// While the bar shows a word, touches that begin in the strip are the bar's; otherwise the top row's.
+    var barHasWords: Bool { suggestions.contains { $0 != nil } }
 
     /// The row pitch follows the view height so pages with fewer rows (numbers, symbols) fill the same height.
     func recomputeFrames() {
@@ -156,6 +168,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         apply(tracker.cancelAll())
         touchIDs.removeAll()
         systemSwitchTouches.removeAll()
+        suggestionTouch = nil
         stopAllTimers()
     }
 

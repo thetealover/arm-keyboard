@@ -25,9 +25,14 @@ struct KeyboardStyle {
     var shadow: UIColor { UIColor(white: 0, alpha: isDark ? 0 : 0.3) }
     var text: UIColor { isDark ? .white : .black }
     var hintText: UIColor { text.withAlphaComponent(0.6) }
+    /// Between neighbouring words in the suggestion bar.
+    var separator: UIColor { text.withAlphaComponent(0.25) }
+    /// Behind a suggestion while a finger is on it.
+    var suggestionPressed: UIColor { isDark ? UIColor(white: 1, alpha: 0.15) : UIColor(white: 0, alpha: 0.1) }
 
     var letterFontSize: CGFloat { isPad ? 26 : 22 }
     static let functionFontSize: CGFloat = 16
+    static let suggestionFontSize: CGFloat = 16
     static let hintFontSize: CGFloat = 10
     static let popupFontSize: CGFloat = 30
     static let symbolPointSize: CGFloat = 18

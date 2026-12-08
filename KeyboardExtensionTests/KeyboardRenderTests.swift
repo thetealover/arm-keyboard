@@ -16,21 +16,26 @@ func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass,
     let metrics = KeyboardMetrics.standard(device: device, isLandscape: landscape)
     let engine = TypingEngine()
     // Every page under the default layout; the 11-column layout's letters and 123 pages too (#+= is shared,
-    // which the core tests check).
+    // which the core tests check); and the suggestion bar, with a word long enough to shrink and be cut.
+    let none: [String?] = [nil, nil, nil]
+    let words: [String?] = ["բարի", "բարև", "շնորհակալությունների"]
     let cases =
-        Page.allCases.map { (LetterLayout.tenColumns, $0, "\($0)") } + [
-            (LetterLayout.elevenColumns, Page.letters, "letters-11col"),
-            (LetterLayout.elevenColumns, Page.numbers, "numbers-11col"),
+        Page.allCases.map { (LetterLayout.tenColumns, $0, "\($0)", none) } + [
+            (LetterLayout.elevenColumns, Page.letters, "letters-11col", none),
+            (LetterLayout.elevenColumns, Page.numbers, "numbers-11col", none),
+            (LetterLayout.tenColumns, Page.letters, "letters-suggestions", words),
         ]
-    for (letterLayout, page, label) in cases {
+    for (letterLayout, page, label, suggestions) in cases {
         for isDark in [false, true] {
             let view = KeyboardView(frame: CGRect(x: 0, y: 0, width: width, height: metrics.height(rows: 5)))
             view.overrideUserInterfaceStyle = isDark ? .dark : .light
             let options = LayoutOptions(showsGlobe: device == .phone, showsDismiss: device == .pad)
             view.configure(
                 layout: letterLayout.layout(for: page, options: options), metrics: metrics,
-                labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: isDark)
+                labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: isDark,
+                suggestions: suggestions)
             view.layoutIfNeeded()
+            view.overlay.layer.displayIfNeeded()  // the bar is drawn in the overlay
             let image = UIGraphicsImageRenderer(bounds: view.bounds).image { ctx in
                 (isDark ? UIColor(white: 32 / 255, alpha: 1) : UIColor.systemGray5).setFill()  // dark: Apple's
                 ctx.fill(view.bounds)

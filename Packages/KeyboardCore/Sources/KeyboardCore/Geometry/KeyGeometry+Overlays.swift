@@ -89,3 +89,13 @@ extension KeyGeometry {
         return CGPoint(x: clamp(x, bounds.minX, bounds.maxX - size.width), y: bounds.minY)
     }
 }
+
+extension KeyGeometry {
+    /// The suggestion bar's three slots, left to right: equal widths across the strip above the top row
+    /// (`topMargin` less 8 pt, so 32 pt).
+    public static func suggestionSlots(width: CGFloat, metrics: KeyboardMetrics) -> [CGRect] {
+        let slotWidth = width / 3
+        let height = max(metrics.topMargin - 8, 0)
+        return (0..<3).map { CGRect(x: CGFloat($0) * slotWidth, y: 0, width: slotWidth, height: height) }
+    }
+}

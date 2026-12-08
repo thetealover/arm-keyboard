@@ -14,6 +14,7 @@ private final class TearsDownOnCommit: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didMoveCursorLines lines: Int) {}
     func keyboardViewDidRepeatDelete(_ view: KeyboardView) {}
     func keyboardView(_ view: KeyboardView, forwardSystemSwitchTouch event: UIEvent) {}
+    func keyboardView(_ view: KeyboardView, didPickSuggestion word: String) {}
 }
 
 @MainActor

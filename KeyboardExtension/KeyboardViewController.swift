@@ -122,6 +122,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         handleInputModeList(from: view, with: event)
     }
 
+    func keyboardView(_ view: KeyboardView, didPickSuggestion word: String) {
+        feedback.keyPressed()
+        session.pickSuggestion(word)
+        reload()
+    }
+
     func keyboardViewDidRepeatDelete(_ view: KeyboardView) {
         feedback.keyPressed()
         perform(.backspace)

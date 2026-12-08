@@ -214,3 +214,9 @@ func everyPageFitsAtRealKeyboardWidths(width: CGFloat, device: DeviceClass, land
         }
     }
 }
+@Test func threeEqualSuggestionSlotsFillTheStrip() {
+    let slots = KeyGeometry.suggestionSlots(width: 402, metrics: .standard(device: .phone, isLandscape: false))
+    #expect(slots.count == 3)
+    #expect(slots[0].minX == 0 && slots[1].minX == 134 && slots[2].maxX == 402)
+    #expect(slots.allSatisfy { $0.minY == 0 && $0.height == 32 })
+}
