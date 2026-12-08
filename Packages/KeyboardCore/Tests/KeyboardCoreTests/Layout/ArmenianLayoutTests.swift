@@ -4,10 +4,12 @@ import Testing
 
 let opts = LayoutOptions(showsGlobe: false, showsDismiss: false)
 
-private func rows(_ page: Page, _ o: LayoutOptions = opts) -> [KeyRow] {
-    TenColumnLayout().layout(for: page, options: o).rows
+private func rows(_ page: Page, _ o: LayoutOptions = opts, _ l: LetterLayout = .tenColumns) -> [KeyRow] {
+    l.layout(for: page, options: o).rows
 }
-private func allKeys(_ page: Page, _ o: LayoutOptions = opts) -> [Key] { rows(page, o).flatMap(\.keys) }
+private func allKeys(_ page: Page, _ o: LayoutOptions = opts, _ l: LetterLayout = .tenColumns) -> [Key] {
+    rows(page, o, l).flatMap(\.keys)
+}
 
 /// Lowercase text of the letter keys in a row (non-letter keys skipped).
 func lowers(_ row: KeyRow) -> [String] {
@@ -24,7 +26,9 @@ func outputs(_ row: KeyRow) -> [String] {
     }
 }
 func outputs(_ page: Page) -> [String] { rows(page).flatMap(outputs) }
-func ids(_ page: Page, _ o: LayoutOptions = opts) -> [String] { allKeys(page, o).map(\.id) }
+func ids(_ page: Page, _ o: LayoutOptions = opts, _ l: LetterLayout = .tenColumns) -> [String] {
+    allKeys(page, o, l).map(\.id)
+}
 func key(_ id: String, _ page: Page = .letters) -> Key { allKeys(page).first { $0.id == id }! }
 func allLetterKeys(_ page: Page) -> [Letter] {
     allKeys(page).compactMap { if case .letter(let l) = $0.action { l } else { nil } }
@@ -75,9 +79,9 @@ func allLetterKeys(_ page: Page) -> [Letter] {
         Set(ids(.letters, LayoutOptions(showsGlobe: true, showsDismiss: true)))
             .isSuperset(of: ["nextKeyboard", "dismissKeyboard"]))
 }
-@Test func keyIDsAreUniquePerPage() {
+@Test(arguments: LetterLayout.allCases) func keyIDsAreUniquePerPage(layout: LetterLayout) {
     for page in Page.allCases {
-        let i = ids(page, opts)
+        let i = ids(page, LayoutOptions(showsGlobe: true, showsDismiss: true), layout)
         #expect(Set(i).count == i.count)
     }
 }
@@ -122,8 +126,8 @@ private let marks = ["՞", "՜", "՛", "՝", "«", "»", "?", "!", ":", ";"].map
     #expect(Set(everything(.numbers)).isSuperset(of: ["՞", "՜", "՛", "՝", "«", "»", "֏"]))
 }
 /// Every string a page can type: key outputs plus everything held behind them.
-private func everything(_ page: Page) -> [String] {
-    TenColumnLayout().layout(for: page, options: opts).rows.flatMap(\.keys).flatMap { k -> [KeyAction] in
+func everything(_ page: Page, _ l: LetterLayout = .tenColumns) -> [String] {
+    l.layout(for: page, options: opts).rows.flatMap(\.keys).flatMap { k -> [KeyAction] in
         switch k.longPress {
         case .none: [k.action]
         case .immediate(let a): [k.action, a]
@@ -131,8 +135,9 @@ private func everything(_ page: Page) -> [String] {
         }
     }.compactMap { if case .symbol(let s) = $0 { s } else { nil } }
 }
-@Test func oneDashAndNoEllipsisAcrossTheKeyboard() {  // owner: no look-alike variants; 2026-12-08: drop …
-    let all = Page.allCases.flatMap(everything)
+// owner: no look-alike variants; 2026-12-08: drop …
+@Test(arguments: LetterLayout.allCases) func oneDashAndNoEllipsisAcrossTheKeyboard(layout: LetterLayout) {
+    let all = Page.allCases.flatMap { everything($0, layout) }
     for variant in ["֊", "–", "—", "․", "…", "₽"] { #expect(!all.contains(variant)) }
     #expect(all.filter { $0 == "-" }.count == 1)
 }

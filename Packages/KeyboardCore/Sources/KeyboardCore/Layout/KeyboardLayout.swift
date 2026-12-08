@@ -15,11 +15,12 @@ extension KeyboardLayout {
 
 /// The letters layout the user picks in the app; stored by its raw value in `SharedSettings`.
 public enum LetterLayout: String, CaseIterable, Sendable {
-    case tenColumns
+    case tenColumns, elevenColumns
 
     public var keyboardLayout: any KeyboardLayout {
         switch self {
         case .tenColumns: TenColumnLayout()
+        case .elevenColumns: ElevenColumnLayout()
         }
     }
 

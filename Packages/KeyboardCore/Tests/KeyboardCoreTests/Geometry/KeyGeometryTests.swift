@@ -168,15 +168,17 @@ let secondRowKey = CGRect(x: 180, y: 56, width: 30, height: 39)
 func everyPageFitsAtRealKeyboardWidths(width: CGFloat, device: DeviceClass, landscape: Bool) {
     let metrics = KeyboardMetrics.standard(device: device, isLandscape: landscape)
     let bounds = CGRect(x: 0, y: 0, width: width, height: metrics.height(rows: 5))
-    for page in Page.allCases {
-        let layout = TenColumnLayout().layout(
-            for: page, options: .init(showsGlobe: device == .phone, showsDismiss: device == .pad))
-        var m = metrics
-        m.rowPitch = (bounds.height - m.topMargin - m.bottomMargin) / CGFloat(layout.rows.count)
-        let f = KeyGeometry.frames(
-            for: layout, in: bounds.size, metrics: m, maxKeyHeight: metrics.rowPitch - metrics.gap)
-        #expect(f.count == layout.rows.flatMap(\.keys).count)
-        #expect(f.allSatisfy { bounds.contains($0.frame) && $0.frame.width > 10 })
-        for (i, a) in f.enumerated() { for b in f.dropFirst(i + 1) { #expect(!a.frame.intersects(b.frame)) } }
+    for letterLayout in LetterLayout.allCases {
+        for page in Page.allCases {
+            let layout = letterLayout.layout(
+                for: page, options: .init(showsGlobe: device == .phone, showsDismiss: device == .pad))
+            var m = metrics
+            m.rowPitch = (bounds.height - m.topMargin - m.bottomMargin) / CGFloat(layout.rows.count)
+            let f = KeyGeometry.frames(
+                for: layout, in: bounds.size, metrics: m, maxKeyHeight: metrics.rowPitch - metrics.gap)
+            #expect(f.count == layout.rows.flatMap(\.keys).count)
+            #expect(f.allSatisfy { bounds.contains($0.frame) && $0.frame.width > 10 })
+            for (i, a) in f.enumerated() { for b in f.dropFirst(i + 1) { #expect(!a.frame.intersects(b.frame)) } }
+        }
     }
 }
