@@ -240,3 +240,13 @@ start-up.
   the field is not learned when a space follows it.
 - A tap on the bar while another finger holds a key commits that key first, as a second key would. The tap then
   picks the word that was shown when the finger landed.
+- Smaller fixes (owner: "proceed with the smaller issues"):
+  - A mark right after the cursor (`ինչո|՞ւ`) counts as inside a word: no suggestions.
+  - The bar is empty while text is selected.
+  - Words in all capitals, and capitals at a sentence start (whatever the auto-capitalisation switch says), say
+    nothing about names; all-capital uses don't vote for a spelling.
+  - A mark typed after the last word (`բարձր՜`) keeps it for learning when the message is sent.
+  - Punctuation typed on the 123 page right after a tap still takes the tap's space.
+  - A stored value the keyboard can't read is left alone; learning lasts for the session.
+  - The word list loads once per process even if two keyboards ask at the same time.
+  - The bar is drawn on its own layer, so key presses don't redraw it.

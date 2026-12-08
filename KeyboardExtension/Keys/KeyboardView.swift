@@ -35,6 +35,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     var isDark = false
     /// The suggestion bar's words in slot order (see `SuggestionBar.slots`); nil where a slot is empty.
     var suggestions: [String?] = [nil, nil, nil]
+    /// The appearance the bar was last drawn for; a change redraws it.
+    var barDrawnDark = false
 
     var frames: [KeyFrame] = []
     var highlighted: Key?
@@ -66,6 +68,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
     /// (the controller switching pages on a rollover commit) can cancel everything re-entrantly mid-touch.
     var interactionGeneration = 0
 
+    let suggestionBar = SuggestionBarView()
     let overlay = OverlayView()
     /// Everything the cached key caps depend on; the caps are re-rendered only when this changes.
     struct CapsState: Equatable {
@@ -79,12 +82,15 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         isMultipleTouchEnabled = true
         isOpaque = false
         backgroundColor = .clear
+        for layer in [suggestionBar, overlay] as [UIView] {
+            layer.isUserInteractionEnabled = false
+            layer.isOpaque = false
+            layer.backgroundColor = .clear
+            layer.contentMode = .redraw
+            addSubview(layer)  // the bar below the overlay, so pop-ups draw over it
+        }
+        suggestionBar.owner = self
         overlay.owner = self
-        overlay.isUserInteractionEnabled = false
-        overlay.isOpaque = false
-        overlay.backgroundColor = .clear
-        overlay.contentMode = .redraw
-        addSubview(overlay)
         // Display scale or idiom changes invalidate the cached caps.
         registerForTraitChanges([UITraitDisplayScale.self, UITraitUserInterfaceIdiom.self]) { (self: Self, _) in
             self.renderCapsIfNeeded()
@@ -102,7 +108,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         self.shift = shift
         self.returnLabel = returnLabel
         self.isDark = isDark
-        self.suggestions = suggestions  // drawn in the overlay: the cached caps don't depend on it
+        if self.suggestions != suggestions || isDark != barDrawnDark {
+            self.suggestions = suggestions  // drawn on its own layer: the cached caps don't depend on it
+            barDrawnDark = isDark
+            suggestionBar.setNeedsDisplay()
+        }
         recomputeFrames()
         renderCapsIfNeeded()
         overlay.setNeedsDisplay()
@@ -131,6 +141,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
             lastBoundsSize = bounds.size
             cancelInteraction()
         }
+        suggestionBar.frame = bounds
         overlay.frame = bounds
         recomputeFrames()
         renderCapsIfNeeded()
@@ -169,7 +180,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
         apply(tracker.cancelAll())
         touchIDs.removeAll()
         systemSwitchTouches.removeAll()
-        suggestionTouch = nil
+        if suggestionTouch != nil {
+            suggestionTouch = nil
+            suggestionBar.setNeedsDisplay()
+        }
         stopAllTimers()
     }
 

@@ -14,7 +14,6 @@ extension KeyboardView {
 
     /// Called by the overlay: only what changes with touches.
     func drawOverlay() {
-        drawSuggestions()  // first, so pop-ups and menus draw over the bar
         if let key = highlighted, let keyFrame = frames.first(where: { $0.key == key }) {
             drawKey(keyFrame, pressed: true)
         }
@@ -44,7 +43,7 @@ extension KeyboardView {
         drawText(text, in: rect, size: min(KeyboardStyle.popupFontSize, rect.height * 0.7), color: style.text)
     }
 
-    /// The bar's words, a separator between neighbouring words, and the pressed slot.
+    /// The bar's words, a separator between neighbouring words, and the pressed slot (on `suggestionBar`).
     func drawSuggestions() {
         guard barHasWords else { return }
         let slots = suggestionSlots

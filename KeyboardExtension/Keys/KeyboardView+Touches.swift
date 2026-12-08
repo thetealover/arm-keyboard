@@ -27,7 +27,7 @@ extension KeyboardView {
             apply(tracker.rollOver())
             guard generation == interactionGeneration else { return nil }
             suggestionTouch = (id, slot, word, true)
-            overlay.setNeedsDisplay()
+            suggestionBar.setNeedsDisplay()
             return nil
         }
         guard let hit = KeyGeometry.nearest(to: point, in: frames) else { return nil }
@@ -59,7 +59,7 @@ extension KeyboardView {
             let point = touch.location(in: self)
             if let bar = suggestionTouch, bar.id == id {
                 suggestionTouch?.inside = suggestionSlots[bar.slot].contains(point)
-                overlay.setNeedsDisplay()
+                suggestionBar.setNeedsDisplay()
             } else if id == alternatesTouchID {
                 apply(tracker.movedOverAlternate(id, index: alternateIndex(at: point)), touchID: id)
             } else if id == cursorDragTouchID {
@@ -87,7 +87,7 @@ extension KeyboardView {
     func ended(touchID id: Int, at point: CGPoint) {
         if let bar = suggestionTouch, bar.id == id {
             suggestionTouch = nil
-            overlay.setNeedsDisplay()
+            suggestionBar.setNeedsDisplay()
             if suggestionSlots[bar.slot].contains(point), let word = bar.word {
                 delegate?.keyboardView(self, didPickSuggestion: word)
             }
@@ -103,7 +103,7 @@ extension KeyboardView {
             systemSwitchTouches.remove(touch)
             if suggestionTouch?.id == id {
                 suggestionTouch = nil
-                overlay.setNeedsDisplay()
+                suggestionBar.setNeedsDisplay()
                 continue
             }
             stopTimers(for: id)

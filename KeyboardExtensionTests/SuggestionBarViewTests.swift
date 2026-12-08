@@ -100,3 +100,15 @@ private func slotCentre(_ i: Int) -> CGPoint {
     view.ended(touchID: 1, at: slotCentre(1))
     #expect(delegate.picked == ["բարև"])
 }
+@MainActor @Test func aKeyPressDoesNotRedrawTheBar() throws {  // the bar has its own layer
+    let delegate = Records()
+    let view = barView([nil, "բարև", nil], delegate: delegate)
+    view.suggestionBar.layer.displayIfNeeded()
+    let letter = try #require(view.frames.first { if case .letter = $0.key.action { true } else { false } })
+    view.began(touchID: 1, at: CGPoint(x: letter.frame.midX, y: letter.frame.midY))
+    #expect(!view.suggestionBar.layer.needsDisplay())
+    view.ended(touchID: 1, at: CGPoint(x: letter.frame.midX, y: letter.frame.midY))
+    view.began(touchID: 2, at: slotCentre(1))
+    #expect(view.suggestionBar.layer.needsDisplay())
+    view.cancelInteraction()
+}

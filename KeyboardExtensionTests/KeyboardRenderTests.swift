@@ -35,7 +35,7 @@ func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass,
                 labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: isDark,
                 suggestions: suggestions)
             view.layoutIfNeeded()
-            view.overlay.layer.displayIfNeeded()  // the bar is drawn in the overlay
+            view.suggestionBar.layer.displayIfNeeded()  // the bar is drawn on its own layer
             let image = UIGraphicsImageRenderer(bounds: view.bounds).image { ctx in
                 (isDark ? UIColor(white: 32 / 255, alpha: 1) : UIColor.systemGray5).setFill()  // dark: Apple's
                 ctx.fill(view.bounds)

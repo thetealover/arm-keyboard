@@ -67,3 +67,24 @@ public struct WordList: Sendable {
         return low
     }
 }
+
+/// Loads the built-in list once per keyboard process, however many keyboards ask while it is loading (iOS may
+/// create a new keyboard controller for each appearance).
+@MainActor
+public final class WordListLoader {
+    public static let shared = WordListLoader()
+
+    /// The one load, finished or still running.
+    private var loading: Task<WordList, Never>?
+
+    public init() {}
+
+    /// Runs `load` off the main thread the first time; later calls, including ones made while it runs, get the
+    /// same list.
+    public func list(_ load: @escaping @Sendable () -> WordList) async -> WordList {
+        if let loading { return await loading.value }
+        let task = Task.detached(priority: .userInitiated, operation: load)
+        loading = task
+        return await task.value
+    }
+}
