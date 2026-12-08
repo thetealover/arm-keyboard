@@ -15,10 +15,10 @@ struct HomeView: View {
                         Image(systemName: "keyboard")
                             .font(.system(size: 34))
                             .foregroundStyle(.tint)
-                        Text("Armenian Phonetic")
+                        Text(verbatim: "ABoard")
                             .font(.title2.bold())
                             .accessibilityIdentifier("home.title")
-                        Text("A phonetic Armenian keyboard for iPhone and iPad.")
+                        Text("An Armenian keyboard for iPhone and iPad.")
                             .foregroundStyle(.secondary)
                     }
                     .multilineTextAlignment(.center)
@@ -58,7 +58,7 @@ struct HomeView: View {
                     }
                 }
             }
-            .navigationTitle("Armenian Phonetic")
+            .navigationTitle(Text(verbatim: "ABoard"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showsGuide) {
                 OnboardingView { showsGuide = false }

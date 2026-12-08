@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 The phone's screen can show private messages. Capture only the keyboard band and never look at a full screenshot.
 
-1. Ask the owner to open an **empty** note with Armenian Phonetic showing (and to hold the key in question, if
+1. Ask the owner to open an **empty** note with ABoard showing (and to hold the key in question, if
    the problem is a pop-up or menu), then reply "ready".
 2. Run `"${CLAUDE_SKILL_DIR}/scripts/capture.sh" <scratch-dir> <offset-px> <height-px>`. On an iPhone 15 Pro
    (1179×2556 px) the keyboard's top strip starts around y = 1480 px in portrait; the whole keyboard fits in

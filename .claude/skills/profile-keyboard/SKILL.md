@@ -8,7 +8,7 @@ Measures main-thread work in the keyboard extension while the owner types. The t
 names only, never typed text.
 
 1. Install the build to measure (`device-install` skill) and ask the owner to open the keyboard in an app
-   (Notes is fine) with Armenian Phonetic showing.
+   (Notes is fine) with ABoard showing.
 2. Ask the owner to reply "ready" and then type (or use the page being measured) continuously for 30 seconds.
 3. On "ready", record and export (pick a scratch folder outside the repository):
    `"${CLAUDE_SKILL_DIR}/scripts/record.sh" <scratch-dir>` — prints the path of `time-profile.xml`.

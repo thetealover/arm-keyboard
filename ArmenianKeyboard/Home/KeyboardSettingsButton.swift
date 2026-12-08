@@ -19,7 +19,7 @@ struct KeyboardSettingsButton: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .accessibilityIdentifier("home.keyboardSettings")
-            Text("Settings › Armenian Phonetic › Keyboards › Allow Full Access")
+            Text("Settings › ABoard › Keyboards › Allow Full Access")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

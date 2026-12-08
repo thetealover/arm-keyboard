@@ -49,7 +49,7 @@ struct OnboardingView: View {
         OnboardingPage {
             TypingDemo().padding(.horizontal, -4)
         } title: {
-            Text("Armenian Phonetic").accessibilityIdentifier("walkthrough.welcome")
+            Text(verbatim: "ABoard").accessibilityIdentifier("walkthrough.welcome")
                 .accessibilityFocused($focusedTitle, equals: 0)
         } subtitle: {
             Text("Armenian letters where they sound like their Latin twins.")
@@ -80,7 +80,7 @@ struct OnboardingView: View {
             VStack(spacing: 12) {
                 StepCard(number: 1, text: "Open Settings")
                 StepCard(number: 2, text: "Tap Keyboards")
-                StepCard(number: 3, text: "Turn on Armenian Phonetic")
+                StepCard(number: 3, text: "Turn on ABoard")
                 StatusPill(
                     isDone: status.keyboardEnabled, doneText: "Keyboard added",
                     todoText: "Ticks once you use the keyboard"
@@ -121,7 +121,7 @@ struct OnboardingView: View {
             Text("Try it").accessibilityIdentifier("walkthrough.try")
                 .accessibilityFocused($focusedTitle, equals: 3)
         } subtitle: {
-            Text("Hold the globe key and choose Armenian Phonetic.")
+            Text("Hold the globe key and choose ABoard.")
         } content: {
             VStack(spacing: 8) {
                 TextField("Type here", text: $tryText, axis: .vertical)

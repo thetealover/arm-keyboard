@@ -13,6 +13,7 @@ APP_ID = "dev.armphonetic.k1b9daa00"
 EXTENSION_ID = APP_ID + ".keyboard"
 APP_GROUP = "group." + APP_ID
 TEAM = "6MHVYY8X2K"
+NAME = "ABoard"  # owner, 2026-12-08: the name under the icon, in Settings and in the keyboard list
 
 app = sys.argv[1]
 problems = []
@@ -40,6 +41,9 @@ if not str(ext.get("NSExtensionPrincipalClass", "")).endswith(".KeyboardViewCont
     problems.append(f"NSExtensionPrincipalClass: {ext.get('NSExtensionPrincipalClass')!r}")
 expect("PrimaryLanguage", ext.get("NSExtensionAttributes", {}).get("PrimaryLanguage"), "hy")
 expect("RequestsOpenAccess", ext.get("NSExtensionAttributes", {}).get("RequestsOpenAccess"), True)
+
+expect("app CFBundleDisplayName", app_info.get("CFBundleDisplayName"), NAME)
+expect("extension CFBundleDisplayName", ext_info.get("CFBundleDisplayName"), NAME)
 
 expect("app AppGroupIdentifier", app_info.get("AppGroupIdentifier"), APP_GROUP)
 expect("extension AppGroupIdentifier", ext_info.get("AppGroupIdentifier"), APP_GROUP)

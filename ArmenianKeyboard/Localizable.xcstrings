@@ -21,16 +21,6 @@
         }
       }
     },
-    "A phonetic Armenian keyboard for iPhone and iPad.": {
-      "localizations": {
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Հայերեն հնչյունային ստեղնաշար iPhone-ի և iPad-ի համար։"
-          }
-        }
-      }
-    },
     "About the warning": {
       "localizations": {
         "hy": {
@@ -61,12 +51,12 @@
         }
       }
     },
-    "Armenian Phonetic": {
+    "An Armenian keyboard for iPhone and iPad.": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հայերեն հնչյունային"
+            "value": "Հայերեն ստեղնաշար iPhone-ի և iPad-ի համար։"
           }
         }
       }
@@ -241,12 +231,12 @@
         }
       }
     },
-    "Hold the globe key and choose Armenian Phonetic.": {
+    "Hold the globe key and choose ABoard.": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Պահեք գլոբուսի ստեղնը և ընտրեք «Armenian Phonetic»-ը։"
+            "value": "Պահեք գլոբուսի ստեղնը և ընտրեք «ABoard»-ը։"
           }
         }
       }
@@ -391,12 +381,12 @@
         }
       }
     },
-    "Settings › Armenian Phonetic › Keyboards › Allow Full Access": {
+    "Settings › ABoard › Keyboards › Allow Full Access": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settings › Armenian Phonetic › Keyboards › Allow Full Access"
+            "value": "Settings › ABoard › Keyboards › Allow Full Access"
           }
         }
       }
@@ -511,12 +501,12 @@
         }
       }
     },
-    "Turn on Armenian Phonetic": {
+    "Turn on ABoard": {
       "localizations": {
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Միացրեք «Armenian Phonetic»-ը"
+            "value": "Միացրեք «ABoard»-ը"
           }
         }
       }

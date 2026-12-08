@@ -33,7 +33,7 @@ targets:
     info:
       path: ArmenianKeyboard/Info.plist
       properties:
-        CFBundleDisplayName: Armenian Phonetic
+        CFBundleDisplayName: ABoard
         AppGroupIdentifier: $(APP_GROUP_ID)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
@@ -67,7 +67,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).keyboard
         PRODUCT_NAME: KeyboardExtension
         INFOPLIST_FILE: KeyboardExtension/Info.plist
-        INFOPLIST_KEY_CFBundleDisplayName: Armenian Phonetic
+        INFOPLIST_KEY_CFBundleDisplayName: ABoard
         GENERATE_INFOPLIST_FILE: NO
   KeyboardExtensionTests:
     type: bundle.unit-test

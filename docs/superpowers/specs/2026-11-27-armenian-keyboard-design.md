@@ -200,6 +200,13 @@ Consequences:
 - App name, bundle identifier and team are single values in `project.yml`. Placeholders (`Armenian Phonetic`, `com.example.armkeyboard`) stand in until the owner chooses; the bundle identifier must be changed to something unique before the first device build.
 - App Store materials (icon, screenshots, privacy declaration, Full Access justification, privacy manifest) are a separate publishing stage after the first version works on device. Not part of this build.
 
+## Changes from the owner's rename (2026-12-08)
+
+- The app and the keyboard are named **ABoard**: under the icon, in iOS Settings, in the keyboard list, and as
+  the Home and walkthrough title, in both languages. Home's description reads "An Armenian keyboard for iPhone
+  and iPad." The walkthrough and Home instructions name ABoard. Bundle identifiers are unchanged, so iOS keeps
+  it as the same app. `scripts/check-bundle.py` checks both display names.
+
 ## Roadmap after the first version
 
 1. Tuning from real use (sizes, timings, haptic strength); revisit the symbols pages.
