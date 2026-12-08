@@ -28,3 +28,7 @@ value is kept in `SharedSettings`, and a missing or unknown value reads as `.ten
 A new layout is a new type and a new `LetterLayout` case. The layout tests that apply to every page (they fit at
 every width, unique key IDs, a single dash) run over `LetterLayout.allCases`, so the new layout is covered
 automatically. The keyboard only reads the choice, which works with Full Access off.
+
+Update (owner, 2026-12-08): the 11-column layout now has its own 123 page. `KeyboardLayout` has a
+`numbersPage` requirement whose default is the shared one, and `ElevenColumnLayout` overrides it; #+= stays
+shared.

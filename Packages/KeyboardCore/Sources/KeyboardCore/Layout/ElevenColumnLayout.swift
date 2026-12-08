@@ -29,4 +29,11 @@ public struct ElevenColumnLayout: KeyboardLayout {
                     left: B.fn("emojiKeyboard", .emojiKeyboard, .units(1.2)), right: nil, columns: 11, o),
             ])
     }
+
+    /// Owner, 2026-12-08: from a screenshot; the Armenian marks first, ։ last in the third row, emoji beside space.
+    public func numbersPage(_ o: LayoutOptions) -> PageLayout {
+        SharedPages.numberLikePage(
+            "1234567890", "՝՞՜՛()«»@\"", third: ".,?!-։", switchTo: .symbols,
+            left: B.fn("emojiKeyboard", .emojiKeyboard, .units(1.2)), right: nil, o)
+    }
 }

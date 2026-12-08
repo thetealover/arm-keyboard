@@ -162,6 +162,13 @@ The owner asked for the colours of Apple's keyboard and supplied a dark-mode scr
 - Settings has an "Auto-capitalization" switch, on by default. Off, the keyboard never adds a capital by itself;
   shift and caps lock work as usual. Fields that ask for no capitals (usernames, URLs) still get none.
 
+## Changes from the owner's 11-column 123 page (2026-12-08)
+
+- The 11-column layout gets its own 123 page, from the owner's screenshot (10 columns):
+  1 2 3 4 5 6 7 8 9 0 / ՝ ՞ ՜ ՛ ( ) « » @ " / #+= . , ? ! - ։ ⌫ / ԱԲԳ [🌐] ☺ space return. The last key is the
+  Armenian full stop ։ (owner). No holds on this page. The #+= page stays shared by both layouts; the
+  10-column layout's 123 page is unchanged. The bottom row lines up with the 11-column letters page.
+
 ## Left to confirm on device
 
 - With Full Access off, does `keyboardLastSeen` still update? If not, "Keyboard added" ticks only once Full Access is on, and the row's wording still holds.

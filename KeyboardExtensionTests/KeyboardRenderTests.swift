@@ -15,11 +15,12 @@ import UIKit
 func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass, landscape: Bool) throws {
     let metrics = KeyboardMetrics.standard(device: device, isLandscape: landscape)
     let engine = TypingEngine()
-    // Every page under the default layout; the 11-column layout's letters page too (its 123 and #+= pages are
-    // the same, which the core tests check).
+    // Every page under the default layout; the 11-column layout's letters and 123 pages too (#+= is shared,
+    // which the core tests check).
     let cases =
         Page.allCases.map { (LetterLayout.tenColumns, $0, "\($0)") } + [
-            (LetterLayout.elevenColumns, Page.letters, "letters-11col")
+            (LetterLayout.elevenColumns, Page.letters, "letters-11col"),
+            (LetterLayout.elevenColumns, Page.numbers, "numbers-11col"),
         ]
     for (letterLayout, page, label) in cases {
         for isDark in [false, true] {

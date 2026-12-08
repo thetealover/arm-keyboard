@@ -51,10 +51,24 @@ private func elevenKey(_ id: String) -> Key { letterRows().flatMap(\.keys).first
     #expect(letters.contains { $0.lower == "և" })
     #expect(!letters.contains { $0.lower == "ւ" })  // reachable through ու
 }
-@Test func numberPagesAreTheSameUnderEveryLayout() {
-    for page in [Page.numbers, .symbols] {
-        #expect(
-            LetterLayout.elevenColumns.layout(for: page, options: opts)
-                == LetterLayout.tenColumns.layout(for: page, options: opts))
-    }
+// Owner, 2026-12-08: the 11-column layout has its own 123 page, from a screenshot; #+= stays shared.
+@Test func elevenColumnNumbersPageMatchesTheScreenshot() {
+    let page = eleven.layout(for: .numbers, options: opts)
+    let rows = page.rows
+    #expect(page.columns == 10 && rows.count == 4)
+    #expect(outputs(rows[0]) == ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"])
+    #expect(outputs(rows[1]) == ["՝", "՞", "՜", "՛", "(", ")", "«", "»", "@", "\""])
+    #expect(outputs(rows[2]) == [".", ",", "?", "!", "-", "։"])
+    #expect(rows[2].keys.first!.action == .switchPage(.symbols) && rows[2].keys.last!.action == .backspace)
+    #expect(rows.flatMap(\.keys).allSatisfy { $0.longPress == .none && $0.hint == nil })
+    let bottom = eleven.layout(for: .numbers, options: LayoutOptions(showsGlobe: true, showsDismiss: true)).rows.last!
+    #expect(
+        bottom.keys.map(\.action) == [
+            .switchPage(.letters), .nextKeyboard, .emojiKeyboard, .space, .returnKey, .dismissKeyboard,
+        ])
+}
+@Test func symbolsPageIsSharedByEveryLayout() {
+    #expect(
+        LetterLayout.elevenColumns.layout(for: .symbols, options: opts)
+            == LetterLayout.tenColumns.layout(for: .symbols, options: opts))
 }

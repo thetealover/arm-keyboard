@@ -26,7 +26,7 @@ the pure Swift package; the two UI targets stay thin.
 | `project.yml` | XcodeGen spec | The Xcode project is generated from it (`make generate`); never edit `ArmenianKeyboard.xcodeproj` |
 
 Folders in `Packages/KeyboardCore/Sources/KeyboardCore/`: **Layout** (keys and pages as data: the `KeyboardLayout`
-protocol, the 10- and 11-column letters layouts, the shared 123 and #+= pages), **Typing** (shift, caps lock,
+protocol, the 10- and 11-column letters layouts, their 123 pages, the shared #+= page), **Typing** (shift, caps lock,
 auto-capitalisation, delete repeat), **Geometry** (metrics, key frames, nearest-key hit test, pop-up and menu
 placement), **Touch** (`TouchTracker`), **Emoji** (catalog generated from Unicode data, memory, session),
 **Settings** (`SharedSettings`), **Session** (`KeyboardSession`, `TextProxy`). Tests mirror them.

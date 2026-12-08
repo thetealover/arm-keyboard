@@ -1,4 +1,4 @@
-/// The 123 and #+= pages, the same under every letters layout. Owner, 2026-12-08: follow the Android Armenian
+/// The #+= page, shared by every letters layout, and the 123 page of layouts without their own. Owner, 2026-12-08: follow the Android Armenian
 /// phonetic keyboard, 10 columns.
 enum SharedPages {
     private typealias B = KeyBuilders
@@ -17,9 +17,11 @@ enum SharedPages {
             left: B.symbol("<", width: .units(1.2)), right: B.symbol(">", width: .units(1.2)), o)
     }
 
-    private static func numberLikePage(
+    /// Digits or symbols in two rows of 10, a shorter third row between the page switch and backspace, and the
+    /// bottom row with `left` and `right` (if any) beside space.
+    static func numberLikePage(
         _ r1: String, _ r2: String, third: String, switchTo: Page,
-        left: Key, right: Key, _ o: LayoutOptions
+        left: Key, right: Key?, _ o: LayoutOptions
     ) -> PageLayout {
         let row3 = KeyRow(
             leading: [B.fn("switchPage.\(switchTo)", .switchPage(switchTo), .units(1.5))],

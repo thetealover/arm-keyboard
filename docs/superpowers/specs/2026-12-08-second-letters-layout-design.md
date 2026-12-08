@@ -98,3 +98,8 @@ When asked, the owner confirmed that 1 and 2 perform the same and chose 2.
 
 On the 11-column layout, letter keys are slightly narrower than the 10-column 123-page keys. The owner kept those
 pages as they are.
+
+## Changes from the owner's 123 screenshot (2026-12-08)
+
+- Superseding "the 123 and #+= pages don't change": the 11-column layout now has its own 123 page (see the
+  revisions spec). Only #+= is shared.

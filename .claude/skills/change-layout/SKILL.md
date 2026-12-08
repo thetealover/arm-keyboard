@@ -9,7 +9,8 @@ letters layouts in the app's Settings; ask the owner which one a letters change 
 
 - `Packages/KeyboardCore/Sources/KeyboardCore/Layout/TenColumnLayout.swift`: the default (Android).
 - `Packages/KeyboardCore/Sources/KeyboardCore/Layout/ElevenColumnLayout.swift`: the 11-column one.
-- `Packages/KeyboardCore/Sources/KeyboardCore/Layout/SharedPages.swift`: the 123 and #+= pages, shared by both.
+- `Packages/KeyboardCore/Sources/KeyboardCore/Layout/SharedPages.swift`: the #+= page (shared by both) and the
+  10-column 123 page; the 11-column layout has its own 123 page in its file.
 - `Packages/KeyboardCore/Sources/KeyboardCore/Layout/KeyBuilders.swift`: the key builders both use.
 
 Work test-first:
