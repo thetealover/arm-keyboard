@@ -11,6 +11,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private let emojiView = EmojiView()
     private var heightConstraint: NSLayoutConstraint?
     private var feedback = Feedback(settings: SharedSettings(defaults: nil), hasFullAccess: { false })
+    /// The letters layout picked in the app; re-read each time the keyboard appears.
+    private var letterLayout = LetterLayout.tenColumns
 
     /// The root view must be a UIInputView that itself adopts UIInputViewAudioFeedback for
     /// `UIDevice.playInputClick()` to make a sound; adopting it on a subview is not enough.
@@ -47,8 +49,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // Settings are re-read here, so toggles changed in the app apply the next time the keyboard opens.
+        // Settings are re-read here, so toggles and the layout changed in the app apply the next time the
+        // keyboard opens.
         let settings = SharedSettings()
+        letterLayout = settings.letterLayout
         settings.recordKeyboardSeen(hasFullAccess: hasFullAccess, at: .now)
         session.settingsDidChange(settings)
         // The emoji page may still be showing from before the keyboard was dismissed: rebuild it from the
@@ -171,7 +175,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let options = LayoutOptions(showsGlobe: needsInputModeSwitchKey, showsDismiss: isPad)
         let session = self.session
         keyboardView.configure(
-            layout: LetterLayout.tenColumns.layout(for: session.state.page, options: options),
+            layout: letterLayout.layout(for: session.state.page, options: options),
             metrics: currentMetrics(),
             labels: { session.label(for: $0) },
             shift: session.state.shift,

@@ -15,13 +15,19 @@ import UIKit
 func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass, landscape: Bool) throws {
     let metrics = KeyboardMetrics.standard(device: device, isLandscape: landscape)
     let engine = TypingEngine()
-    for page in Page.allCases {
+    // Every page under the default layout; the 11-column layout's letters page too (its 123 and #+= pages are
+    // the same, which the core tests check).
+    let cases =
+        Page.allCases.map { (LetterLayout.tenColumns, $0, "\($0)") } + [
+            (LetterLayout.elevenColumns, Page.letters, "letters-11col")
+        ]
+    for (letterLayout, page, label) in cases {
         for isDark in [false, true] {
             let view = KeyboardView(frame: CGRect(x: 0, y: 0, width: width, height: metrics.height(rows: 5)))
             view.overrideUserInterfaceStyle = isDark ? .dark : .light
             let options = LayoutOptions(showsGlobe: device == .phone, showsDismiss: device == .pad)
             view.configure(
-                layout: LetterLayout.tenColumns.layout(for: page, options: options), metrics: metrics,
+                layout: letterLayout.layout(for: page, options: options), metrics: metrics,
                 labels: { engine.label(for: $0) }, shift: .off, returnLabel: nil, isDark: isDark)
             view.layoutIfNeeded()
             let image = UIGraphicsImageRenderer(bounds: view.bounds).image { ctx in
@@ -33,7 +39,8 @@ func keyboardDrawsAtRealSizes(name: String, width: CGFloat, device: DeviceClass,
             #expect(png.count > 2_000)
             if let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] {
                 try png.write(
-                    to: URL(fileURLWithPath: dir).appendingPathComponent("\(name)-\(page)\(isDark ? "-dark" : "").png"))
+                    to: URL(fileURLWithPath: dir).appendingPathComponent("\(name)-\(label)\(isDark ? "-dark" : "").png")
+                )
             }
         }
     }
