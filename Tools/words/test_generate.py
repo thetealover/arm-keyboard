@@ -32,6 +32,15 @@ def test_folds_ev_and_drops_marks():  # Review Focus 3
     assert build(of(("Երևան", 4), ("Երեվան", 2)), Counts(), 10) == ["Երևան"]
 
 
+def test_look_alike_marks_and_ligatures_inside_words():  # found in the real dump: Ի˜նչ, ի’նչ, ի´նչ, ﬕնչ
+    assert words_in("Ի˜նչ ոչի’նչ ի´նչ ﬕնչ «Բարև» ու՝") == ["Ինչ", "ոչինչ", "ինչ", "մինչ", "Բարև", "ու"]
+
+
+def test_rare_subtitle_words_get_no_boost():  # the subtitle list has 24,458 words; a single use is noise
+    wiki = of(("տարածք", 60), ("պարտեզի", 5))
+    assert build(wiki, of(("պարտեզի", 2)), 10) == ["տարածք", "պարտեզի"]
+
+
 def test_counts_only_articles_not_redirects_or_other_namespaces():  # Review Focus 2
     xml = """<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.11/">
   <page><title>Ա</title><ns>0</ns><revision><text>բարև բարև</text></revision></page>

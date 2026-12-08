@@ -22,6 +22,7 @@ from collections import Counter, defaultdict
 SIZE = 50_000
 WIKI_MINIMUM = 5  # Wikipedia uses a word needs; drops typos and subtitle-only junk such as նչ
 SUBTITLE_WEIGHT = 3  # everyday words over encyclopedic ones
+SUBTITLE_MINIMUM = 3  # subtitle uses below this are noise: the whole list is 24,458 words
 CAPITAL_SHARE = 0.6  # a word keeps a capital first letter when this share of Wikipedia uses have one
 MIN_FOLDED_LENGTH = 2  # one-letter words are never completions; և (folded եվ) stays
 
@@ -30,6 +31,11 @@ MARKS = "՚՛՜՞"  # ՚ ՛ ՜ ՞, inside words
 WORD = re.compile(f"[{LETTERS}{MARKS}]+")
 MARK = re.compile(f"[{MARKS}]")
 HAS_LETTER = re.compile(f"[{LETTERS}]")
+# Some Wikipedia text puts a look-alike where the Armenian mark belongs (Ի˜նչ, ի’նչ, ի´նչ); between two letters
+# they are marks inside a word, not word breaks.
+LOOK_ALIKE_MARK = re.compile(f"(?<=[{LETTERS}])[\u02DC\u2019\u00B4\u0027\u0060\u02BC](?=[{LETTERS}])")
+# Armenian presentation-form ligatures (ﬓ ﬔ ﬕ ﬖ ﬗ), spelled out; not full NFKC, which would also split և.
+LIGATURES = str.maketrans({"\uFB13": "մն", "\uFB14": "մե", "\uFB15": "մի", "\uFB16": "վն", "\uFB17": "մխ"})
 
 TEMPLATE = re.compile(r"\{\{[^{}]*\}\}")
 TABLE = re.compile(r"\{\|.*?\|\}", re.DOTALL)
@@ -69,6 +75,7 @@ def strip_markup(wikitext):
 
 
 def words_in(text):
+    text = LOOK_ALIKE_MARK.sub("", text.translate(LIGATURES))
     return [MARK.sub("", run) for run in WORD.findall(text) if HAS_LETTER.search(run)]
 
 
@@ -137,7 +144,8 @@ def build(wiki, subs, size):
     for key, uses in wiki.total.items():
         if uses < WIKI_MINIMUM or len(key) < MIN_FOLDED_LENGTH:
             continue
-        score = uses / wiki_total * 1e6 + SUBTITLE_WEIGHT * subs.total[key] / subs_total * 1e6
+        spoken = subs.total[key] if subs.total[key] >= SUBTITLE_MINIMUM else 0
+        score = uses / wiki_total * 1e6 + SUBTITLE_WEIGHT * spoken / subs_total * 1e6
         spelling = (wiki.spellings[key] + subs.spellings[key]).most_common(1)[0][0]
         if wiki.capitalised[key] >= CAPITAL_SHARE * uses:
             spelling = capitalized(spelling)
