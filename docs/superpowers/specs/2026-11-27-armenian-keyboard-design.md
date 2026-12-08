@@ -211,4 +211,5 @@ Consequences:
 
 1. Tuning from real use (sizes, timings, haptic strength); revisit the symbols pages.
 2. App Store publishing: developer account, icon, screenshots, privacy materials.
-3. Word suggestions and autocorrect.
+3. Word suggestions and autocorrect. Suggestions: `2026-12-08-word-suggestions-design.md`. Autocorrect was
+   dropped by the owner (2026-12-08: a word changes only with a tap). Next-word prediction comes after.

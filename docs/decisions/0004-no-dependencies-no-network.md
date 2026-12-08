@@ -12,4 +12,6 @@ No third-party code in any target, no network code, no logging (`print`, `os_log
 
 ## Consequences
 
-Some features cost more to build (our own emoji page). Privacy promises in the app are literally true.
+Some features cost more to build (our own emoji page, our own word suggestions). Privacy promises in the app are
+literally true. The two exceptions to "nothing typed is stored" are recent emoji (`0007`) and learned words
+(`0010`), both kept only on the phone.

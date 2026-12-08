@@ -36,7 +36,8 @@ Always use the Makefile (`make help` lists everything):
 ## Hard rules
 
 - No third-party dependencies in any target. No network code. No `print`, `os_log`, `Logger`.
-- Nothing typed is stored, except the capped emoji memory (`docs/decisions/0007-emoji-memory-on-device-session-fallback.md`).
+- Nothing typed is stored, except the capped emoji memory and learned words
+  (`docs/decisions/0007-emoji-memory-on-device-session-fallback.md`, `docs/decisions/0010-learned-words.md`).
 - Public iOS APIs only. iOS 17 minimum. Swift 6 language mode, zero warnings.
 - `KeyboardCore` imports Foundation and CoreGraphics only.
 - Everything except haptics must work with Full Access off.
